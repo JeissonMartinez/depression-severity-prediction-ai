@@ -1,0 +1,18 @@
+# Datos
+data/00_raw/
+data/01_processed/
+data/02_final/
+
+# Entorno
+.venv/
+*.env
+
+# Modelos
+models/
+
+# Caché de Python y Jupyter
+__pycache__/
+.ipynb_checkpoints/
+
+# Archivos de OS
+.DS_Store
