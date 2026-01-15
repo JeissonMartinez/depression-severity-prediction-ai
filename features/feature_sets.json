@@ -226,6 +226,90 @@
                 "aic": 2166.6875402930373,
                 "n_features": 35
             }
+        },
+        "tutor_lr": {
+            "features": [
+                "steps_awake_mean",
+                "sleep_asleep_weekday_mean",
+                "sleep_ratio_asleep_in_bed_weekday_mean",
+                "sleep_main_start_hour_adj_iqr",
+                "sleep_main_start_hour_adj_range",
+                "sleep__hyposomnia_count_",
+                "sex",
+                "race_black",
+                "money",
+                "comorbid_migraines",
+                "med_start",
+                "med_stop",
+                "med_dose",
+                "life_meditation",
+                "med_nonmed_dnu",
+                "life_activity_eating",
+                "comorbid_neuropathic",
+                "phq9_cat_start"
+            ],
+            "n_features": 18,
+            "metrics": {
+                "accuracy": 0.7971727105101414,
+                "aic": 3199.6122169153855,
+                "auprc": 0.3370414545207418
+            }
+        },
+        "tutor_svm": {
+            "features": [
+                "insurance"
+            ],
+            "n_features": 1,
+            "metrics": {
+                "accuracy": 0.7931776275353412,
+                "aic": 3321.232118046412,
+                "auprc": 0.20520122118634776
+            }
+        },
+        "tutor_rf": {
+            "features": [
+                "steps_awake_mean",
+                "sleep_asleep_weekday_mean",
+                "sleep_asleep_weekend_mean",
+                "sleep_ratio_asleep_in_bed_weekday_mean",
+                "sleep_in_bed_iqr",
+                "sleep_ratio_asleep_in_bed_iqr",
+                "steps_lpa_iqr",
+                "steps_awake_sum_iqr",
+                "sleep_main_start_hour_adj_median",
+                "sleep_main_start_hour_adj_iqr",
+                "sleep_main_start_hour_adj_range",
+                "sleep__hypersomnia_count_",
+                "sleep__hyposomnia_count_",
+                "steps__active_day_count_",
+                "steps__sedentary_day_count_",
+                "steps_mvpa_sum_recent",
+                "steps_lpa_sum_recent",
+                "steps_rolling_6_median_recent",
+                "steps_rolling_6_max_recent",
+                "educ",
+                "height",
+                "weight",
+                "trauma",
+                "money",
+                "money_assistance",
+                "household",
+                "comorbid_migraines",
+                "num_migraine_days",
+                "med_start",
+                "med_nonmed_dnu",
+                "life_activity_eating",
+                "comorbid_neuropathic",
+                "comorbid_arthritis",
+                "phq9_cat_start",
+                "age"
+            ],
+            "n_features": 35,
+            "metrics": {
+                "accuracy": 0.7919483712354026,
+                "aic": 3301.4545316668004,
+                "auprc": 0.2925781213404649
+            }
         }
     },
     "multiclass": {
