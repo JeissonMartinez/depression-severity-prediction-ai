@@ -1,3 +1,5 @@
+import pandas as pd
+
 feature_list = [
     {
         'feature_name': 'sex',
@@ -1024,5 +1026,385 @@ feature_list = [
         'definition': 'Count of days with <5,000 steps in the last week. Clinical red flag predicting anhedonia, fatigue, and social withdrawal.',
         'type': 'Quantitative Discrete',
         'range/values': '0 - 7 (Count of days)'
+    },
+    {
+        'feature_name': 'steps__awake__sum__score',
+        'category': 'Steps',
+        'subcategory': 'Linear_Regression',
+        'theme': 'Awake_Sum',
+        'definition': 'R^2 goodness-of-fit score indicating the trend consistency of total daily steps measured over the full month. High score implies a very marked change (up or down). Values are scaled.',
+        'type': 'Quantitative Continuous',
+        'range/values': '6.10e-12 - 0.92 (Scaled)'
+    },
+    {
+        'feature_name': 'steps__awake__sum__intercept',
+        'category': 'Steps',
+        'subcategory': 'Linear_Regression',
+        'theme': 'Awake_Sum',
+        'definition': 'Intercept (b) representing the estimated baseline value of total daily steps measured over the full month. Values are scaled.',
+        'type': 'Quantitative Continuous',
+        'range/values': '-3.26 - 8.60 (Scaled)'
+    },
+    {
+        'feature_name': 'steps__awake__sum__coeff',
+        'category': 'Steps',
+        'subcategory': 'Linear_Regression',
+        'theme': 'Awake_Sum',
+        'definition': 'Slope (m) representing the rate/direction of change in total daily steps measured over the full month. Negative value is a biomarker of progressive fatigue or loss of interest. Values are scaled.',
+        'type': 'Quantitative Continuous',
+        'range/values': '-0.58 - 1.09 (Scaled)'
+    },
+    {
+        'feature_name': 'steps__awake__sum__score_',
+        'category': 'Steps',
+        'subcategory': 'Linear_Regression',
+        'theme': 'Awake_Sum',
+        'definition': 'R^2 goodness-of-fit score indicating the trend consistency of total daily steps measured over the 8-14 days prior to PHQ-9. Values are scaled.',
+        'type': 'Quantitative Continuous',
+        'range/values': '0.0 - 0.98 (Scaled)'
+    },
+    {
+        'feature_name': 'steps__awake__sum__intercept_',
+        'category': 'Steps',
+        'subcategory': 'Linear_Regression',
+        'theme': 'Awake_Sum',
+        'definition': 'Intercept (b) representing the estimated baseline value of total daily steps measured over the 8-14 days prior to PHQ-9. Values are scaled.',
+        'type': 'Quantitative Continuous',
+        'range/values': '-3.93 - 9.72 (Scaled)'
+    },
+    {
+        'feature_name': 'steps__awake__sum__coeff_',
+        'category': 'Steps',
+        'subcategory': 'Linear_Regression',
+        'theme': 'Awake_Sum',
+        'definition': 'Slope (m) representing the rate/direction of change in total daily steps measured over the 8-14 days prior to PHQ-9. Negative value is a biomarker of progressive fatigue or loss of interest. Values are scaled.',
+        'type': 'Quantitative Continuous',
+        'range/values': '-1.39 - 1.96 (Scaled)'
+    },
+    {
+        'feature_name': 'steps__rolling_6_sum__max__score',
+        'category': 'Steps',
+        'subcategory': 'Linear_Regression',
+        'theme': 'Rolling_Max',
+        'definition': 'R^2 goodness-of-fit score indicating the trend consistency of maximum step intensity (6-min bursts) measured over the full month. Values are scaled.',
+        'type': 'Quantitative Continuous',
+        'range/values': '-2.22e-16 - 1.0 (Scaled)'
+    },
+    {
+        'feature_name': 'steps__rolling_6_sum__max__intercept',
+        'category': 'Steps',
+        'subcategory': 'Linear_Regression',
+        'theme': 'Rolling_Max',
+        'definition': 'Intercept (b) representing the estimated baseline value of maximum step intensity (6-min bursts) measured over the full month. Represents the initial energy "ceiling". Values are scaled.',
+        'type': 'Quantitative Continuous',
+        'range/values': '-2.88 - 4.51 (Scaled)'
+    },
+    {
+        'feature_name': 'steps__rolling_6_sum__max__coeff',
+        'category': 'Steps',
+        'subcategory': 'Linear_Regression',
+        'theme': 'Rolling_Max',
+        'definition': 'Slope (m) representing the rate/direction of change in maximum step intensity (6-min bursts) measured over the full month. Decrease suggests loss of explosive motor response. Values are scaled.',
+        'type': 'Quantitative Continuous',
+        'range/values': '-0.47 - 0.43 (Scaled)'
+    },
+    {
+        'feature_name': 'steps__rolling_6_sum__max__score_',
+        'category': 'Steps',
+        'subcategory': 'Linear_Regression',
+        'theme': 'Rolling_Max',
+        'definition': 'R^2 goodness-of-fit score indicating the trend consistency of maximum step intensity (6-min bursts) measured over the 8-14 days prior to PHQ-9. Values are scaled.',
+        'type': 'Quantitative Continuous',
+        'range/values': '-2.22e-16 - 1.0 (Scaled)'
+    },
+    {
+        'feature_name': 'steps__rolling_6_sum__max__intercept_',
+        'category': 'Steps',
+        'subcategory': 'Linear_Regression',
+        'theme': 'Rolling_Max',
+        'definition': 'Intercept (b) representing the estimated baseline value of maximum step intensity (6-min bursts) measured over the 8-14 days prior to PHQ-9. Values are scaled.',
+        'type': 'Quantitative Continuous',
+        'range/values': '-2.62 - 4.73 (Scaled)'
+    },
+    {
+        'feature_name': 'steps__rolling_6_sum__max__coeff_',
+        'category': 'Steps',
+        'subcategory': 'Linear_Regression',
+        'theme': 'Rolling_Max',
+        'definition': 'Slope (m) representing the rate/direction of change in maximum step intensity (6-min bursts) measured over the 8-14 days prior to PHQ-9. Decrease suggests loss of explosive motor response. Values are scaled.',
+        'type': 'Quantitative Continuous',
+        'range/values': '-0.73 - 1.09 (Scaled)'
+    },
+    {
+        'feature_name': 'steps__mvpa__sum__score',
+        'category': 'Steps',
+        'subcategory': 'Linear_Regression',
+        'theme': 'MVPA_Sum',
+        'definition': 'R^2 goodness-of-fit score indicating the trend consistency of moderate-to-vigorous physical activity (MVPA) measured over the full month. Values are scaled.',
+        'type': 'Quantitative Continuous',
+        'range/values': '-2.22e-16 - 1.0 (Scaled)'
+    },
+    {
+        'feature_name': 'steps__mvpa__sum__intercept',
+        'category': 'Steps',
+        'subcategory': 'Linear_Regression',
+        'theme': 'MVPA_Sum',
+        'definition': 'Intercept (b) representing the estimated baseline value of moderate-to-vigorous physical activity (MVPA) measured over the full month. Indicates prior fitness level. Values are scaled.',
+        'type': 'Quantitative Continuous',
+        'range/values': '-6.26 - 19.85 (Scaled)'
+    },
+    {
+        'feature_name': 'steps__mvpa__sum__coeff',
+        'category': 'Steps',
+        'subcategory': 'Linear_Regression',
+        'theme': 'MVPA_Sum',
+        'definition': 'Slope (m) representing the rate/direction of change in moderate-to-vigorous physical activity (MVPA) measured over the full month. Reduction is a strong predictor of depressive relapse. Values are scaled.',
+        'type': 'Quantitative Continuous',
+        'range/values': '-2.09 - 1.60 (Scaled)'
+    },
+    {
+        'feature_name': 'steps__mvpa__sum__score_',
+        'category': 'Steps',
+        'subcategory': 'Linear_Regression',
+        'theme': 'MVPA_Sum',
+        'definition': 'R^2 goodness-of-fit score indicating the trend consistency of moderate-to-vigorous physical activity (MVPA) measured over the 8-14 days prior to PHQ-9. Values are scaled.',
+        'type': 'Quantitative Continuous',
+        'range/values': '-2.22e-16 - 1.0 (Scaled)'
+    },
+    {
+        'feature_name': 'steps__mvpa__sum__intercept_',
+        'category': 'Steps',
+        'subcategory': 'Linear_Regression',
+        'theme': 'MVPA_Sum',
+        'definition': 'Intercept (b) representing the estimated baseline value of moderate-to-vigorous physical activity (MVPA) measured over the 8-14 days prior to PHQ-9. Values are scaled.',
+        'type': 'Quantitative Continuous',
+        'range/values': '-3.67 - 19.29 (Scaled)'
+    },
+    {
+        'feature_name': 'steps__mvpa__sum__coeff_',
+        'category': 'Steps',
+        'subcategory': 'Linear_Regression',
+        'theme': 'MVPA_Sum',
+        'definition': 'Slope (m) representing the rate/direction of change in moderate-to-vigorous physical activity (MVPA) measured over the 8-14 days prior to PHQ-9. Reduction is a strong predictor of depressive relapse. Values are scaled.',
+        'type': 'Quantitative Continuous',
+        'range/values': '-1.74 - 2.10 (Scaled)'
+    },
+    {
+        'feature_name': 'steps__light_activity__sum__score',
+        'category': 'Steps',
+        'subcategory': 'Linear_Regression',
+        'theme': 'Light_Activity_Sum',
+        'definition': 'R^2 goodness-of-fit score indicating the trend consistency of light physical activity (daily tasks) measured over the full month. Values are scaled.',
+        'type': 'Quantitative Continuous',
+        'range/values': '-2.22e-16 - 0.89 (Scaled)'
+    },
+    {
+        'feature_name': 'steps__light_activity__sum__intercept',
+        'category': 'Steps',
+        'subcategory': 'Linear_Regression',
+        'theme': 'Light_Activity_Sum',
+        'definition': 'Intercept (b) representing the estimated baseline value of light physical activity measured over the full month. Represents functional movement baseline. Values are scaled.',
+        'type': 'Quantitative Continuous',
+        'range/values': '-2.61 - 12.28 (Scaled)'
+    },
+    {
+        'feature_name': 'steps__light_activity__sum__coeff',
+        'category': 'Steps',
+        'subcategory': 'Linear_Regression',
+        'theme': 'Light_Activity_Sum',
+        'definition': 'Slope (m) representing the rate/direction of change in light physical activity measured over the full month. Negative value indicates decline in basic household/work tasks. Values are scaled.',
+        'type': 'Quantitative Continuous',
+        'range/values': '-0.73 - 1.21 (Scaled)'
+    },
+    {
+        'feature_name': 'steps__light_activity__sum__score_',
+        'category': 'Steps',
+        'subcategory': 'Linear_Regression',
+        'theme': 'Light_Activity_Sum',
+        'definition': 'R^2 goodness-of-fit score indicating the trend consistency of light physical activity (daily tasks) measured over the 8-14 days prior to PHQ-9. Values are scaled.',
+        'type': 'Quantitative Continuous',
+        'range/values': '-6.66e-16 - 0.97 (Scaled)'
+    },
+    {
+        'feature_name': 'steps__light_activity__sum__intercept_',
+        'category': 'Steps',
+        'subcategory': 'Linear_Regression',
+        'theme': 'Light_Activity_Sum',
+        'definition': 'Intercept (b) representing the estimated baseline value of light physical activity measured over the 8-14 days prior to PHQ-9. Values are scaled.',
+        'type': 'Quantitative Continuous',
+        'range/values': '-1.93 - 23.46 (Scaled)'
+    },
+    {
+        'feature_name': 'steps__light_activity__sum__coeff_',
+        'category': 'Steps',
+        'subcategory': 'Linear_Regression',
+        'theme': 'Light_Activity_Sum',
+        'definition': 'Slope (m) representing the rate/direction of change in light physical activity measured over the 8-14 days prior to PHQ-9. Negative value indicates decline in basic household/work tasks. Values are scaled.',
+        'type': 'Quantitative Continuous',
+        'range/values': '-2.42 - 2.18 (Scaled)'
+    },
+    {
+        'feature_name': 'steps__not_moving__sum__score',
+        'category': 'Steps',
+        'subcategory': 'Linear_Regression',
+        'theme': 'Not_Moving_Sum',
+        'definition': 'R^2 goodness-of-fit score indicating the trend consistency of sedentary/inactive time measured over the full month. Values are scaled.',
+        'type': 'Quantitative Continuous',
+        'range/values': '0.0 - 1.0 (Scaled)'
+    },
+    {
+        'feature_name': 'steps__not_moving__sum__intercept',
+        'category': 'Steps',
+        'subcategory': 'Linear_Regression',
+        'theme': 'Not_Moving_Sum',
+        'definition': 'Intercept (b) representing the estimated baseline value of sedentary/inactive time measured over the full month. Values are scaled.',
+        'type': 'Quantitative Continuous',
+        'range/values': '-3.53 - 2.80 (Scaled)'
+    },
+    {
+        'feature_name': 'steps__not_moving__sum__coeff',
+        'category': 'Steps',
+        'subcategory': 'Linear_Regression',
+        'theme': 'Not_Moving_Sum',
+        'definition': 'Slope (m) representing the rate/direction of change in sedentary/inactive time measured over the full month. Positive value is alarming (increasing immobility). Values are scaled.',
+        'type': 'Quantitative Continuous',
+        'range/values': '-0.40 - 0.37 (Scaled)'
+    },
+    {
+        'feature_name': 'steps__not_moving__sum__score_',
+        'category': 'Steps',
+        'subcategory': 'Linear_Regression',
+        'theme': 'Not_Moving_Sum',
+        'definition': 'R^2 goodness-of-fit score indicating the trend consistency of sedentary/inactive time measured over the 8-14 days prior to PHQ-9. Values are scaled.',
+        'type': 'Quantitative Continuous',
+        'range/values': '0.0 - 1.0 (Scaled)'
+    },
+    {
+        'feature_name': 'steps__not_moving__sum__intercept_',
+        'category': 'Steps',
+        'subcategory': 'Linear_Regression',
+        'theme': 'Not_Moving_Sum',
+        'definition': 'Intercept (b) representing the estimated baseline value of sedentary/inactive time measured over the 8-14 days prior to PHQ-9. Values are scaled.',
+        'type': 'Quantitative Continuous',
+        'range/values': '-3.51 - 2.02 (Scaled)'
+    },
+    {
+        'feature_name': 'steps__not_moving__sum__coeff_',
+        'category': 'Steps',
+        'subcategory': 'Linear_Regression',
+        'theme': 'Not_Moving_Sum',
+        'definition': 'Slope (m) representing the rate/direction of change in sedentary/inactive time measured over the 8-14 days prior to PHQ-9. Positive value is alarming (increasing immobility). Values are scaled.',
+        'type': 'Quantitative Continuous',
+        'range/values': '-0.64 - 0.71 (Scaled)'
+    },
+    {
+        'feature_name': 'steps__streaks__countDistinct__score',
+        'category': 'Steps',
+        'subcategory': 'Linear_Regression',
+        'theme': 'Streaks_Count',
+        'definition': 'R^2 goodness-of-fit score indicating the trend consistency of distinct movement streaks (persistence) measured over the full month. Values are scaled.',
+        'type': 'Quantitative Continuous',
+        'range/values': '-2.22e-16 - 1.0 (Scaled)'
+    },
+    {
+        'feature_name': 'steps__streaks__countDistinct__intercept',
+        'category': 'Steps',
+        'subcategory': 'Linear_Regression',
+        'theme': 'Streaks_Count',
+        'definition': 'Intercept (b) representing the estimated baseline value of distinct movement streaks measured over the full month. Values are scaled.',
+        'type': 'Quantitative Continuous',
+        'range/values': '-4.75 - 5.23 (Scaled)'
+    },
+    {
+        'feature_name': 'steps__streaks__countDistinct__coeff',
+        'category': 'Steps',
+        'subcategory': 'Linear_Regression',
+        'theme': 'Streaks_Count',
+        'definition': 'Slope (m) representing the rate/direction of change in distinct movement streaks measured over the full month. Decrease suggests loss of capacity to maintain effort (fragmentation). Values are scaled.',
+        'type': 'Quantitative Continuous',
+        'range/values': '-0.56 - 0.49 (Scaled)'
+    },
+    {
+        'feature_name': 'steps__streaks__countDistinct__score_',
+        'category': 'Steps',
+        'subcategory': 'Linear_Regression',
+        'theme': 'Streaks_Count',
+        'definition': 'R^2 goodness-of-fit score indicating the trend consistency of distinct movement streaks (persistence) measured over the 8-14 days prior to PHQ-9. Values are scaled.',
+        'type': 'Quantitative Continuous',
+        'range/values': '-2.22e-16 - 0.99 (Scaled)'
+    },
+    {
+        'feature_name': 'steps__streaks__countDistinct__intercept_',
+        'category': 'Steps',
+        'subcategory': 'Linear_Regression',
+        'theme': 'Streaks_Count',
+        'definition': 'Intercept (b) representing the estimated baseline value of distinct movement streaks measured over the 8-14 days prior to PHQ-9. Values are scaled.',
+        'type': 'Quantitative Continuous',
+        'range/values': '-3.87 - 4.53 (Scaled)'
+    },
+    {
+        'feature_name': 'steps__streaks__countDistinct__coeff_',
+        'category': 'Steps',
+        'subcategory': 'Linear_Regression',
+        'theme': 'Streaks_Count',
+        'definition': 'Slope (m) representing the rate/direction of change in distinct movement streaks measured over the 8-14 days prior to PHQ-9. Decrease suggests loss of capacity to maintain effort (fragmentation). Values are scaled.',
+        'type': 'Quantitative Continuous',
+        'range/values': '-1.03 - 0.88 (Scaled)'
+    },
+    {
+        'feature_name': 'phq9_score_start',
+        'category': 'PHQ-9',
+        'subcategory': 'Score',
+        'theme': 'Severity_Score',
+        'definition': 'PHQ-9 score at the start of the period. Establishes the patient\'s baseline severity at the beginning of the observation trimester.',
+        'type': 'Quantitative Continuous',
+        'range/values': '0 - 27'
+    },
+    {
+        'feature_name': 'phq9_score_end',
+        'category': 'PHQ-9',
+        'subcategory': 'Score',
+        'theme': 'Severity_Score',
+        'definition': 'PHQ-9 score at the end of the period. Allows evaluation of clinical evolution by comparing current status with the baseline to determine improvement, worsening, or stability of depressive symptoms.',
+        'type': 'Quantitative Continuous',
+        'range/values': '0 - 27'
+    },
+    {
+        'feature_name': 'phq9_cat_start',
+        'category': 'PHQ-9',
+        'subcategory': 'Category',
+        'theme': 'Severity_Category',
+        'definition': 'Severity category at the start. Classifies the patient\'s initial state into one of the 5 severity stages.',
+        'type': 'Qualitative Ordinal',
+        'range/values': '0 - 5'
+    },
+    {
+        'feature_name': 'phq9_cat_end',
+        'category': 'PHQ-9',
+        'subcategory': 'Category',
+        'theme': 'Severity_Category',
+        'definition': 'Severity category at the end. Allows evaluation of whether the patient has shifted clinical categories, determining potential therapeutic plan adjustments.',
+        'type': 'Qualitative Ordinal',
+        'range/values': '0 - 5'
     }
 ]
+
+
+# Gestión de rutas para importar módulos desde fichero 'src'
+import sys
+import os
+project_root = os.path.abspath(os.path.join(os.getcwd(),'..'))
+if project_root not in sys.path:
+    sys.path.append(project_root)
+print(f"Directorio raíz del proyecto añadido: {project_root}")
+
+# Guardar como JSON
+df = pd.DataFrame(feature_list)
+output_path = os.path.join(project_root, 'Practicas_UNIR_UAZ/data/DictionaryFeatures_detailed.json')
+df.to_json(output_path, orient='records', indent=4)
+print(f"Archivo JSON guardado en: {output_path}")
+
+# Guardar como CSV
+output_path_csv = os.path.join(project_root, 'Practicas_UNIR_UAZ/data/DictionaryFeatures_detailed.csv')
+df.to_csv(output_path_csv, index=False)
+print(f"Archivo CSV guardado en: {output_path_csv}")
