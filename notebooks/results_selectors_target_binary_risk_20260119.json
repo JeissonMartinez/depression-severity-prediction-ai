@@ -1,0 +1,1910 @@
+{
+    "Lasso (L1)": {
+        "metrics": {
+            "n_features": 173,
+            "accuracy": 0.590373783922171,
+            "mcc": 0.1160242289373365,
+            "log_loss": 0.6822352751580216,
+            "aic": 3012.8109847672326,
+            "f1": 0.35275080906148865,
+            "auprc": 0.2453417398462826,
+            "roc_auc": 0.5732515817998287
+        },
+        "feature_count": 173,
+        "selected_features_details": [
+            {
+                "name": "sex",
+                "category": "Demographic",
+                "subcategory": "Static"
+            },
+            {
+                "name": "educ_first"
+            },
+            {
+                "name": "race_white",
+                "category": "Demographic",
+                "subcategory": "Static"
+            },
+            {
+                "name": "race_black",
+                "category": "Demographic",
+                "subcategory": "Static"
+            },
+            {
+                "name": "race_hispanic",
+                "category": "Demographic",
+                "subcategory": "Static"
+            },
+            {
+                "name": "race_asian",
+                "category": "Demographic",
+                "subcategory": "Static"
+            },
+            {
+                "name": "race_other",
+                "category": "Demographic",
+                "subcategory": "Static"
+            },
+            {
+                "name": "height_first"
+            },
+            {
+                "name": "bmi_first"
+            },
+            {
+                "name": "birth_first"
+            },
+            {
+                "name": "insurance_first"
+            },
+            {
+                "name": "money_first"
+            },
+            {
+                "name": "household_first"
+            },
+            {
+                "name": "trauma_first"
+            },
+            {
+                "name": "comorbid_cancer_first"
+            },
+            {
+                "name": "comorbid_diabetes_typ1_first"
+            },
+            {
+                "name": "comorbid_diabetes_typ2_first"
+            },
+            {
+                "name": "comorbid_gout_first"
+            },
+            {
+                "name": "comorbid_migraines_first"
+            },
+            {
+                "name": "comorbid_ms_first"
+            },
+            {
+                "name": "comorbid_osteoporosis_first"
+            },
+            {
+                "name": "comorbid_neuropathic_first"
+            },
+            {
+                "name": "comorbid_arthritis_first"
+            },
+            {
+                "name": "num_migraine_days_first"
+            },
+            {
+                "name": "meds_migraine_first"
+            },
+            {
+                "name": "med_start_max"
+            },
+            {
+                "name": "med_start_sum"
+            },
+            {
+                "name": "med_stop_max"
+            },
+            {
+                "name": "med_dose_sum"
+            },
+            {
+                "name": "nonmed_start_max"
+            },
+            {
+                "name": "nonmed_start_sum"
+            },
+            {
+                "name": "nonmed_stop_max"
+            },
+            {
+                "name": "nonmed_stop_sum"
+            },
+            {
+                "name": "med_nonmed_dnu_last"
+            },
+            {
+                "name": "med_nonmed_dnu_mean"
+            },
+            {
+                "name": "life_meditation_max"
+            },
+            {
+                "name": "life_meditation_sum"
+            },
+            {
+                "name": "life_stress_sum"
+            },
+            {
+                "name": "life_activity_eating_max"
+            },
+            {
+                "name": "life_activity_eating_sum"
+            },
+            {
+                "name": "life_red_stop_alcoh_max"
+            },
+            {
+                "name": "life_red_stop_alcoh_sum"
+            },
+            {
+                "name": "sleep_asleep_weekday_mean_std"
+            },
+            {
+                "name": "sleep_asleep_weekend_mean_slope"
+            },
+            {
+                "name": "sleep_in_bed_weekday_mean_std"
+            },
+            {
+                "name": "sleep_in_bed_weekday_mean_slope"
+            },
+            {
+                "name": "sleep_in_bed_weekend_mean_mean"
+            },
+            {
+                "name": "sleep_in_bed_weekend_mean_std"
+            },
+            {
+                "name": "sleep_ratio_asleep_in_bed_weekday_mean_std"
+            },
+            {
+                "name": "sleep_ratio_asleep_in_bed_weekday_mean_slope"
+            },
+            {
+                "name": "sleep_ratio_asleep_in_bed_weekend_mean_mean"
+            },
+            {
+                "name": "sleep_ratio_asleep_in_bed_weekend_mean_std"
+            },
+            {
+                "name": "sleep_ratio_asleep_in_bed_weekend_mean_slope"
+            },
+            {
+                "name": "sleep_asleep_iqr_mean"
+            },
+            {
+                "name": "sleep_asleep_iqr_slope"
+            },
+            {
+                "name": "sleep_ratio_asleep_in_bed_iqr_mean"
+            },
+            {
+                "name": "sleep_ratio_asleep_in_bed_iqr_slope"
+            },
+            {
+                "name": "sleep_main_start_hour_adj_iqr_slope"
+            },
+            {
+                "name": "sleep_main_start_hour_adj_range_mean"
+            },
+            {
+                "name": "sleep__hypersomnia_count__max"
+            },
+            {
+                "name": "sleep__hyposomnia_count__max"
+            },
+            {
+                "name": "sleep_asleep_mean_recent_mean"
+            },
+            {
+                "name": "sleep_asleep_mean_recent_std"
+            },
+            {
+                "name": "sleep_asleep_mean_recent_slope"
+            },
+            {
+                "name": "sleep_in_bed_mean_recent_std"
+            },
+            {
+                "name": "sleep_ratio_asleep_in_bed_mean_recent_std"
+            },
+            {
+                "name": "sleep_ratio_asleep_in_bed_mean_recent_slope"
+            },
+            {
+                "name": "sleep__main_start_hour_adj__score_mean"
+            },
+            {
+                "name": "sleep__main_start_hour_adj__score_min"
+            },
+            {
+                "name": "sleep__main_start_hour_adj__intercept_mean"
+            },
+            {
+                "name": "sleep__main_start_hour_adj__coeff_mean"
+            },
+            {
+                "name": "sleep__main_start_hour_adj__coeff_slope"
+            },
+            {
+                "name": "sleep__main_start_hour_adj__score__mean"
+            },
+            {
+                "name": "sleep__main_start_hour_adj__score__min"
+            },
+            {
+                "name": "sleep__main_start_hour_adj__coeff__mean"
+            },
+            {
+                "name": "sleep__main_start_hour_adj__coeff__slope"
+            },
+            {
+                "name": "sleep__nap_count__score_mean"
+            },
+            {
+                "name": "sleep__nap_count__score_min"
+            },
+            {
+                "name": "sleep__nap_count__coeff_mean"
+            },
+            {
+                "name": "sleep__nap_count__coeff_slope"
+            },
+            {
+                "name": "sleep__nap_count__score__min"
+            },
+            {
+                "name": "sleep__nap_count__coeff__mean"
+            },
+            {
+                "name": "sleep__nap_count__coeff__slope"
+            },
+            {
+                "name": "sleep__total_asleep_minutes__score_min"
+            },
+            {
+                "name": "sleep__total_asleep_minutes__score__mean"
+            },
+            {
+                "name": "sleep__main_efficiency__score_mean"
+            },
+            {
+                "name": "sleep__main_efficiency__coeff_mean"
+            },
+            {
+                "name": "sleep__main_efficiency__score__mean"
+            },
+            {
+                "name": "sleep__main_efficiency__intercept__mean"
+            },
+            {
+                "name": "sleep__main_efficiency__coeff__mean"
+            },
+            {
+                "name": "sleep__main_efficiency__coeff__slope"
+            },
+            {
+                "name": "sleep__awake__sum__intercept_mean"
+            },
+            {
+                "name": "sleep__awake__sum__coeff_mean"
+            },
+            {
+                "name": "sleep__awake__sum__coeff_slope"
+            },
+            {
+                "name": "sleep__awake__sum__score__mean"
+            },
+            {
+                "name": "sleep__awake__sum__score__min"
+            },
+            {
+                "name": "sleep__awake__sum__intercept__mean"
+            },
+            {
+                "name": "sleep__awake__sum__coeff__slope"
+            },
+            {
+                "name": "sleep__total_in_bed_minutes__score_min"
+            },
+            {
+                "name": "sleep__total_in_bed_minutes__coeff_mean"
+            },
+            {
+                "name": "sleep__total_in_bed_minutes__coeff_slope"
+            },
+            {
+                "name": "sleep__total_in_bed_minutes__score__mean"
+            },
+            {
+                "name": "sleep__total_in_bed_minutes__score__min"
+            },
+            {
+                "name": "sleep__total_in_bed_minutes__coeff__slope"
+            },
+            {
+                "name": "sleep__awake_regions__countDistinct__score_mean"
+            },
+            {
+                "name": "sleep__awake_regions__countDistinct__score_min"
+            },
+            {
+                "name": "sleep__awake_regions__countDistinct__coeff_mean"
+            },
+            {
+                "name": "sleep__awake_regions__countDistinct__coeff_slope"
+            },
+            {
+                "name": "sleep__awake_regions__countDistinct__score__mean"
+            },
+            {
+                "name": "sleep__awake_regions__countDistinct__score__min"
+            },
+            {
+                "name": "sleep__awake_regions__countDistinct__intercept__mean"
+            },
+            {
+                "name": "sleep__awake_regions__countDistinct__coeff__mean"
+            },
+            {
+                "name": "sleep__awake_regions__countDistinct__coeff__slope"
+            },
+            {
+                "name": "sleep_ratio_asleep_in_bed__score_mean"
+            },
+            {
+                "name": "sleep_ratio_asleep_in_bed__score_min"
+            },
+            {
+                "name": "sleep_ratio_asleep_in_bed__coeff_slope"
+            },
+            {
+                "name": "sleep_ratio_asleep_in_bed__score__mean"
+            },
+            {
+                "name": "sleep_ratio_asleep_in_bed__coeff__mean"
+            },
+            {
+                "name": "sleep_ratio_asleep_in_bed__coeff__slope"
+            },
+            {
+                "name": "steps_mvpa_sum_recent_std"
+            },
+            {
+                "name": "steps_lpa_sum_recent_mean"
+            },
+            {
+                "name": "steps_lpa_sum_recent_std"
+            },
+            {
+                "name": "steps_lpa_sum_recent_slope"
+            },
+            {
+                "name": "steps_awake_mean_std"
+            },
+            {
+                "name": "steps_awake_mean_slope"
+            },
+            {
+                "name": "steps_awake_sum_iqr_slope"
+            },
+            {
+                "name": "steps_lpa_iqr_mean"
+            },
+            {
+                "name": "steps_lpa_iqr_slope"
+            },
+            {
+                "name": "steps_rolling_6_median_recent_slope"
+            },
+            {
+                "name": "steps_rolling_6_max_recent_std"
+            },
+            {
+                "name": "steps_rolling_6_max_recent_slope"
+            },
+            {
+                "name": "steps__sedentary_day_count__max"
+            },
+            {
+                "name": "steps__awake__sum__score_min"
+            },
+            {
+                "name": "steps__awake__sum__coeff_mean"
+            },
+            {
+                "name": "steps__awake__sum__score__mean"
+            },
+            {
+                "name": "steps__awake__sum__coeff__mean"
+            },
+            {
+                "name": "steps__awake__sum__coeff__slope"
+            },
+            {
+                "name": "steps__rolling_6_sum__max__score_mean"
+            },
+            {
+                "name": "steps__rolling_6_sum__max__score_min"
+            },
+            {
+                "name": "steps__rolling_6_sum__max__coeff_slope"
+            },
+            {
+                "name": "steps__rolling_6_sum__max__score__mean"
+            },
+            {
+                "name": "steps__rolling_6_sum__max__score__min"
+            },
+            {
+                "name": "steps__rolling_6_sum__max__coeff__mean"
+            },
+            {
+                "name": "steps__rolling_6_sum__max__coeff__slope"
+            },
+            {
+                "name": "steps__mvpa__sum__score_mean"
+            },
+            {
+                "name": "steps__mvpa__sum__score_min"
+            },
+            {
+                "name": "steps__mvpa__sum__intercept_mean"
+            },
+            {
+                "name": "steps__mvpa__sum__coeff_mean"
+            },
+            {
+                "name": "steps__mvpa__sum__score__mean"
+            },
+            {
+                "name": "steps__mvpa__sum__intercept__mean"
+            },
+            {
+                "name": "steps__mvpa__sum__coeff__mean"
+            },
+            {
+                "name": "steps__light_activity__sum__score_mean"
+            },
+            {
+                "name": "steps__light_activity__sum__score_min"
+            },
+            {
+                "name": "steps__light_activity__sum__intercept_mean"
+            },
+            {
+                "name": "steps__light_activity__sum__score__mean"
+            },
+            {
+                "name": "steps__light_activity__sum__score__min"
+            },
+            {
+                "name": "steps__light_activity__sum__intercept__mean"
+            },
+            {
+                "name": "steps__light_activity__sum__coeff__slope"
+            },
+            {
+                "name": "steps__not_moving__sum__score_mean"
+            },
+            {
+                "name": "steps__not_moving__sum__score_min"
+            },
+            {
+                "name": "steps__not_moving__sum__coeff_slope"
+            },
+            {
+                "name": "steps__not_moving__sum__score__min"
+            },
+            {
+                "name": "steps__not_moving__sum__intercept__mean"
+            },
+            {
+                "name": "steps__not_moving__sum__coeff__mean"
+            },
+            {
+                "name": "steps__not_moving__sum__coeff__slope"
+            },
+            {
+                "name": "steps__streaks__countDistinct__score_mean"
+            },
+            {
+                "name": "steps__streaks__countDistinct__score_min"
+            },
+            {
+                "name": "steps__streaks__countDistinct__coeff_mean"
+            },
+            {
+                "name": "steps__streaks__countDistinct__score__mean"
+            },
+            {
+                "name": "steps__streaks__countDistinct__score__min"
+            },
+            {
+                "name": "steps__streaks__countDistinct__intercept__mean"
+            },
+            {
+                "name": "steps__streaks__countDistinct__coeff__mean"
+            },
+            {
+                "name": "steps__streaks__countDistinct__coeff__slope"
+            }
+        ]
+    },
+    "RFECV (Random Forest)": {
+        "metrics": {
+            "n_features": 183,
+            "accuracy": 0.5734767025089605,
+            "mcc": 0.08636650182232146,
+            "log_loss": 0.6869592187899255,
+            "aic": 3051.262708593449,
+            "f1": 0.33519553072625696,
+            "auprc": 0.2349921272534478,
+            "roc_auc": 0.5562649462968211
+        },
+        "feature_count": 183,
+        "selected_features_details": [
+            {
+                "name": "sex",
+                "category": "Demographic",
+                "subcategory": "Static"
+            },
+            {
+                "name": "height_first"
+            },
+            {
+                "name": "weight_first"
+            },
+            {
+                "name": "bmi_first"
+            },
+            {
+                "name": "money_first"
+            },
+            {
+                "name": "comorbid_migraines_first"
+            },
+            {
+                "name": "comorbid_neuropathic_first"
+            },
+            {
+                "name": "med_nonmed_dnu_mean"
+            },
+            {
+                "name": "sleep_asleep_weekday_mean_mean"
+            },
+            {
+                "name": "sleep_asleep_weekday_mean_std"
+            },
+            {
+                "name": "sleep_asleep_weekday_mean_slope"
+            },
+            {
+                "name": "sleep_asleep_weekend_mean_mean"
+            },
+            {
+                "name": "sleep_asleep_weekend_mean_std"
+            },
+            {
+                "name": "sleep_asleep_weekend_mean_slope"
+            },
+            {
+                "name": "sleep_in_bed_weekday_mean_mean"
+            },
+            {
+                "name": "sleep_in_bed_weekday_mean_std"
+            },
+            {
+                "name": "sleep_in_bed_weekday_mean_slope"
+            },
+            {
+                "name": "sleep_in_bed_weekend_mean_mean"
+            },
+            {
+                "name": "sleep_in_bed_weekend_mean_std"
+            },
+            {
+                "name": "sleep_in_bed_weekend_mean_slope"
+            },
+            {
+                "name": "sleep_ratio_asleep_in_bed_weekday_mean_mean"
+            },
+            {
+                "name": "sleep_ratio_asleep_in_bed_weekday_mean_std"
+            },
+            {
+                "name": "sleep_ratio_asleep_in_bed_weekday_mean_slope"
+            },
+            {
+                "name": "sleep_ratio_asleep_in_bed_weekend_mean_std"
+            },
+            {
+                "name": "sleep_ratio_asleep_in_bed_weekend_mean_slope"
+            },
+            {
+                "name": "sleep_in_bed_iqr_mean"
+            },
+            {
+                "name": "sleep_in_bed_iqr_slope"
+            },
+            {
+                "name": "sleep_asleep_iqr_mean"
+            },
+            {
+                "name": "sleep_asleep_iqr_slope"
+            },
+            {
+                "name": "sleep_main_start_hour_adj_median_mean"
+            },
+            {
+                "name": "sleep_main_start_hour_adj_iqr_slope"
+            },
+            {
+                "name": "sleep_main_start_hour_adj_range_mean"
+            },
+            {
+                "name": "sleep__hypersomnia_count__sum"
+            },
+            {
+                "name": "sleep_asleep_mean_recent_mean"
+            },
+            {
+                "name": "sleep_asleep_mean_recent_std"
+            },
+            {
+                "name": "sleep_in_bed_mean_recent_mean"
+            },
+            {
+                "name": "sleep_in_bed_mean_recent_std"
+            },
+            {
+                "name": "sleep_in_bed_mean_recent_slope"
+            },
+            {
+                "name": "sleep_ratio_asleep_in_bed_mean_recent_mean"
+            },
+            {
+                "name": "sleep_ratio_asleep_in_bed_mean_recent_std"
+            },
+            {
+                "name": "sleep_ratio_asleep_in_bed_mean_recent_slope"
+            },
+            {
+                "name": "sleep__main_start_hour_adj__score_mean"
+            },
+            {
+                "name": "sleep__main_start_hour_adj__score_min"
+            },
+            {
+                "name": "sleep__main_start_hour_adj__intercept_mean"
+            },
+            {
+                "name": "sleep__main_start_hour_adj__coeff_mean"
+            },
+            {
+                "name": "sleep__main_start_hour_adj__coeff_slope"
+            },
+            {
+                "name": "sleep__main_start_hour_adj__score__min"
+            },
+            {
+                "name": "sleep__main_start_hour_adj__intercept__mean"
+            },
+            {
+                "name": "sleep__main_start_hour_adj__coeff__mean"
+            },
+            {
+                "name": "sleep__nap_count__score_mean"
+            },
+            {
+                "name": "sleep__nap_count__score_min"
+            },
+            {
+                "name": "sleep__nap_count__intercept_mean"
+            },
+            {
+                "name": "sleep__nap_count__coeff_mean"
+            },
+            {
+                "name": "sleep__nap_count__coeff_slope"
+            },
+            {
+                "name": "sleep__nap_count__score__mean"
+            },
+            {
+                "name": "sleep__nap_count__intercept__mean"
+            },
+            {
+                "name": "sleep__nap_count__coeff__mean"
+            },
+            {
+                "name": "sleep__total_asleep_minutes__score_mean"
+            },
+            {
+                "name": "sleep__total_asleep_minutes__score_min"
+            },
+            {
+                "name": "sleep__total_asleep_minutes__coeff_mean"
+            },
+            {
+                "name": "sleep__total_asleep_minutes__coeff_slope"
+            },
+            {
+                "name": "sleep__total_asleep_minutes__score__mean"
+            },
+            {
+                "name": "sleep__total_asleep_minutes__score__min"
+            },
+            {
+                "name": "sleep__total_asleep_minutes__coeff__mean"
+            },
+            {
+                "name": "sleep__total_asleep_minutes__coeff__slope"
+            },
+            {
+                "name": "sleep__main_efficiency__score_mean"
+            },
+            {
+                "name": "sleep__main_efficiency__score_min"
+            },
+            {
+                "name": "sleep__main_efficiency__intercept_mean"
+            },
+            {
+                "name": "sleep__main_efficiency__coeff_mean"
+            },
+            {
+                "name": "sleep__main_efficiency__coeff_slope"
+            },
+            {
+                "name": "sleep__main_efficiency__score__mean"
+            },
+            {
+                "name": "sleep__main_efficiency__score__min"
+            },
+            {
+                "name": "sleep__main_efficiency__intercept__mean"
+            },
+            {
+                "name": "sleep__main_efficiency__coeff__mean"
+            },
+            {
+                "name": "sleep__main_efficiency__coeff__slope"
+            },
+            {
+                "name": "sleep__awake__sum__score_mean"
+            },
+            {
+                "name": "sleep__awake__sum__score_min"
+            },
+            {
+                "name": "sleep__awake__sum__intercept_mean"
+            },
+            {
+                "name": "sleep__awake__sum__coeff_mean"
+            },
+            {
+                "name": "sleep__awake__sum__coeff_slope"
+            },
+            {
+                "name": "sleep__awake__sum__score__mean"
+            },
+            {
+                "name": "sleep__awake__sum__score__min"
+            },
+            {
+                "name": "sleep__awake__sum__intercept__mean"
+            },
+            {
+                "name": "sleep__awake__sum__coeff__mean"
+            },
+            {
+                "name": "sleep__awake__sum__coeff__slope"
+            },
+            {
+                "name": "sleep__total_in_bed_minutes__score_mean"
+            },
+            {
+                "name": "sleep__total_in_bed_minutes__score_min"
+            },
+            {
+                "name": "sleep__total_in_bed_minutes__intercept_mean"
+            },
+            {
+                "name": "sleep__total_in_bed_minutes__coeff_mean"
+            },
+            {
+                "name": "sleep__total_in_bed_minutes__coeff_slope"
+            },
+            {
+                "name": "sleep__total_in_bed_minutes__score__mean"
+            },
+            {
+                "name": "sleep__total_in_bed_minutes__score__min"
+            },
+            {
+                "name": "sleep__total_in_bed_minutes__intercept__mean"
+            },
+            {
+                "name": "sleep__total_in_bed_minutes__coeff__mean"
+            },
+            {
+                "name": "sleep__awake_regions__countDistinct__score_mean"
+            },
+            {
+                "name": "sleep__awake_regions__countDistinct__score_min"
+            },
+            {
+                "name": "sleep__awake_regions__countDistinct__intercept_mean"
+            },
+            {
+                "name": "sleep__awake_regions__countDistinct__coeff_mean"
+            },
+            {
+                "name": "sleep__awake_regions__countDistinct__coeff_slope"
+            },
+            {
+                "name": "sleep__awake_regions__countDistinct__score__mean"
+            },
+            {
+                "name": "sleep__awake_regions__countDistinct__score__min"
+            },
+            {
+                "name": "sleep__awake_regions__countDistinct__intercept__mean"
+            },
+            {
+                "name": "sleep__awake_regions__countDistinct__coeff__mean"
+            },
+            {
+                "name": "sleep__awake_regions__countDistinct__coeff__slope"
+            },
+            {
+                "name": "sleep_ratio_asleep_in_bed__score_mean"
+            },
+            {
+                "name": "sleep_ratio_asleep_in_bed__score_min"
+            },
+            {
+                "name": "sleep_ratio_asleep_in_bed__intercept_mean"
+            },
+            {
+                "name": "sleep_ratio_asleep_in_bed__coeff_mean"
+            },
+            {
+                "name": "sleep_ratio_asleep_in_bed__coeff_slope"
+            },
+            {
+                "name": "sleep_ratio_asleep_in_bed__score__mean"
+            },
+            {
+                "name": "sleep_ratio_asleep_in_bed__score__min"
+            },
+            {
+                "name": "sleep_ratio_asleep_in_bed__intercept__mean"
+            },
+            {
+                "name": "sleep_ratio_asleep_in_bed__coeff__mean"
+            },
+            {
+                "name": "sleep_ratio_asleep_in_bed__coeff__slope"
+            },
+            {
+                "name": "steps_mvpa_sum_recent_mean"
+            },
+            {
+                "name": "steps_mvpa_sum_recent_std"
+            },
+            {
+                "name": "steps_lpa_sum_recent_mean"
+            },
+            {
+                "name": "steps_lpa_sum_recent_std"
+            },
+            {
+                "name": "steps_lpa_sum_recent_slope"
+            },
+            {
+                "name": "steps_awake_mean_mean"
+            },
+            {
+                "name": "steps_awake_mean_slope"
+            },
+            {
+                "name": "steps_awake_sum_iqr_mean"
+            },
+            {
+                "name": "steps_awake_sum_iqr_slope"
+            },
+            {
+                "name": "steps_lpa_iqr_mean"
+            },
+            {
+                "name": "steps_lpa_iqr_slope"
+            },
+            {
+                "name": "steps_rolling_6_median_recent_mean"
+            },
+            {
+                "name": "steps_rolling_6_median_recent_std"
+            },
+            {
+                "name": "steps_rolling_6_max_recent_mean"
+            },
+            {
+                "name": "steps_rolling_6_max_recent_std"
+            },
+            {
+                "name": "steps_rolling_6_max_recent_slope"
+            },
+            {
+                "name": "steps__awake__sum__score_mean"
+            },
+            {
+                "name": "steps__awake__sum__score_min"
+            },
+            {
+                "name": "steps__awake__sum__intercept_mean"
+            },
+            {
+                "name": "steps__awake__sum__coeff_mean"
+            },
+            {
+                "name": "steps__awake__sum__coeff_slope"
+            },
+            {
+                "name": "steps__awake__sum__score__mean"
+            },
+            {
+                "name": "steps__awake__sum__score__min"
+            },
+            {
+                "name": "steps__awake__sum__intercept__mean"
+            },
+            {
+                "name": "steps__awake__sum__coeff__mean"
+            },
+            {
+                "name": "steps__awake__sum__coeff__slope"
+            },
+            {
+                "name": "steps__rolling_6_sum__max__score_mean"
+            },
+            {
+                "name": "steps__rolling_6_sum__max__score_min"
+            },
+            {
+                "name": "steps__rolling_6_sum__max__intercept_mean"
+            },
+            {
+                "name": "steps__rolling_6_sum__max__coeff_mean"
+            },
+            {
+                "name": "steps__rolling_6_sum__max__coeff_slope"
+            },
+            {
+                "name": "steps__rolling_6_sum__max__score__mean"
+            },
+            {
+                "name": "steps__rolling_6_sum__max__score__min"
+            },
+            {
+                "name": "steps__rolling_6_sum__max__intercept__mean"
+            },
+            {
+                "name": "steps__rolling_6_sum__max__coeff__mean"
+            },
+            {
+                "name": "steps__rolling_6_sum__max__coeff__slope"
+            },
+            {
+                "name": "steps__mvpa__sum__score_min"
+            },
+            {
+                "name": "steps__mvpa__sum__intercept_mean"
+            },
+            {
+                "name": "steps__mvpa__sum__coeff_mean"
+            },
+            {
+                "name": "steps__mvpa__sum__coeff_slope"
+            },
+            {
+                "name": "steps__mvpa__sum__score__mean"
+            },
+            {
+                "name": "steps__mvpa__sum__score__min"
+            },
+            {
+                "name": "steps__mvpa__sum__coeff__mean"
+            },
+            {
+                "name": "steps__mvpa__sum__coeff__slope"
+            },
+            {
+                "name": "steps__light_activity__sum__score_min"
+            },
+            {
+                "name": "steps__light_activity__sum__intercept_mean"
+            },
+            {
+                "name": "steps__light_activity__sum__coeff_mean"
+            },
+            {
+                "name": "steps__light_activity__sum__coeff_slope"
+            },
+            {
+                "name": "steps__light_activity__sum__score__min"
+            },
+            {
+                "name": "steps__light_activity__sum__intercept__mean"
+            },
+            {
+                "name": "steps__light_activity__sum__coeff__mean"
+            },
+            {
+                "name": "steps__light_activity__sum__coeff__slope"
+            },
+            {
+                "name": "steps__not_moving__sum__score_mean"
+            },
+            {
+                "name": "steps__not_moving__sum__score_min"
+            },
+            {
+                "name": "steps__not_moving__sum__intercept_mean"
+            },
+            {
+                "name": "steps__not_moving__sum__coeff_mean"
+            },
+            {
+                "name": "steps__not_moving__sum__score__mean"
+            },
+            {
+                "name": "steps__not_moving__sum__score__min"
+            },
+            {
+                "name": "steps__not_moving__sum__intercept__mean"
+            },
+            {
+                "name": "steps__not_moving__sum__coeff__mean"
+            },
+            {
+                "name": "steps__not_moving__sum__coeff__slope"
+            },
+            {
+                "name": "steps__streaks__countDistinct__score_mean"
+            },
+            {
+                "name": "steps__streaks__countDistinct__score_min"
+            },
+            {
+                "name": "steps__streaks__countDistinct__intercept_mean"
+            },
+            {
+                "name": "steps__streaks__countDistinct__coeff_mean"
+            },
+            {
+                "name": "steps__streaks__countDistinct__coeff_slope"
+            },
+            {
+                "name": "steps__streaks__countDistinct__score__mean"
+            },
+            {
+                "name": "steps__streaks__countDistinct__score__min"
+            },
+            {
+                "name": "steps__streaks__countDistinct__coeff__slope"
+            }
+        ]
+    },
+    "SelectKBest (Mutual Info)": {
+        "metrics": {
+            "n_features": 25,
+            "accuracy": 0.579621095750128,
+            "mcc": 0.09872351884186682,
+            "log_loss": 0.6845287511635867,
+            "aic": 2725.7693020449697,
+            "f1": 0.34267413931144913,
+            "auprc": 0.2515408176817467,
+            "roc_auc": 0.5730955512178346
+        },
+        "feature_count": 25,
+        "selected_features_details": [
+            {
+                "name": "comorbid_cancer_first"
+            },
+            {
+                "name": "med_dose_sum"
+            },
+            {
+                "name": "nonmed_start_sum"
+            },
+            {
+                "name": "med_nonmed_dnu_last"
+            },
+            {
+                "name": "life_red_stop_alcoh_sum"
+            },
+            {
+                "name": "sleep_in_bed_weekend_mean_mean"
+            },
+            {
+                "name": "sleep_in_bed_weekend_mean_std"
+            },
+            {
+                "name": "sleep_in_bed_weekend_mean_slope"
+            },
+            {
+                "name": "sleep_main_start_hour_adj_median_mean"
+            },
+            {
+                "name": "sleep_asleep_mean_recent_std"
+            },
+            {
+                "name": "sleep__main_start_hour_adj__coeff_mean"
+            },
+            {
+                "name": "sleep__total_asleep_minutes__coeff_slope"
+            },
+            {
+                "name": "sleep__total_asleep_minutes__intercept__mean"
+            },
+            {
+                "name": "sleep__main_efficiency__score_mean"
+            },
+            {
+                "name": "sleep__main_efficiency__score__mean"
+            },
+            {
+                "name": "sleep__awake__sum__coeff__mean"
+            },
+            {
+                "name": "sleep__total_in_bed_minutes__score_mean"
+            },
+            {
+                "name": "steps_lpa_sum_recent_std"
+            },
+            {
+                "name": "steps_rolling_6_median_recent_std"
+            },
+            {
+                "name": "steps_rolling_6_median_recent_slope"
+            },
+            {
+                "name": "steps_rolling_6_max_recent_slope"
+            },
+            {
+                "name": "steps__sedentary_day_count__sum"
+            },
+            {
+                "name": "steps__awake__sum__score__mean"
+            },
+            {
+                "name": "steps__streaks__countDistinct__score__min"
+            },
+            {
+                "name": "steps__streaks__countDistinct__coeff__mean"
+            }
+        ]
+    },
+    "Tree Importance (Mean)": {
+        "metrics": {
+            "n_features": 189,
+            "accuracy": 0.5550435227854583,
+            "mcc": 0.04791066019580144,
+            "log_loss": 0.6936573107329222,
+            "aic": 3089.425455722794,
+            "f1": 0.3119556611243072,
+            "auprc": 0.22521160908894944,
+            "roc_auc": 0.5275123311924239
+        },
+        "feature_count": 189,
+        "selected_features_details": [
+            {
+                "name": "height_first"
+            },
+            {
+                "name": "weight_first"
+            },
+            {
+                "name": "bmi_first"
+            },
+            {
+                "name": "sleep_asleep_weekday_mean_std"
+            },
+            {
+                "name": "sleep_asleep_weekday_mean_slope"
+            },
+            {
+                "name": "sleep_asleep_weekend_mean_mean"
+            },
+            {
+                "name": "sleep_asleep_weekend_mean_std"
+            },
+            {
+                "name": "sleep_asleep_weekend_mean_slope"
+            },
+            {
+                "name": "sleep_in_bed_weekday_mean_std"
+            },
+            {
+                "name": "sleep_in_bed_weekday_mean_slope"
+            },
+            {
+                "name": "sleep_in_bed_weekend_mean_mean"
+            },
+            {
+                "name": "sleep_in_bed_weekend_mean_std"
+            },
+            {
+                "name": "sleep_in_bed_weekend_mean_slope"
+            },
+            {
+                "name": "sleep_ratio_asleep_in_bed_weekday_mean_mean"
+            },
+            {
+                "name": "sleep_ratio_asleep_in_bed_weekday_mean_std"
+            },
+            {
+                "name": "sleep_ratio_asleep_in_bed_weekday_mean_slope"
+            },
+            {
+                "name": "sleep_ratio_asleep_in_bed_weekend_mean_mean"
+            },
+            {
+                "name": "sleep_ratio_asleep_in_bed_weekend_mean_std"
+            },
+            {
+                "name": "sleep_ratio_asleep_in_bed_weekend_mean_slope"
+            },
+            {
+                "name": "sleep_in_bed_iqr_mean"
+            },
+            {
+                "name": "sleep_in_bed_iqr_slope"
+            },
+            {
+                "name": "sleep_asleep_iqr_mean"
+            },
+            {
+                "name": "sleep_asleep_iqr_slope"
+            },
+            {
+                "name": "sleep_ratio_asleep_in_bed_iqr_mean"
+            },
+            {
+                "name": "sleep_ratio_asleep_in_bed_iqr_slope"
+            },
+            {
+                "name": "sleep_main_start_hour_adj_iqr_mean"
+            },
+            {
+                "name": "sleep_asleep_mean_recent_std"
+            },
+            {
+                "name": "sleep_asleep_mean_recent_slope"
+            },
+            {
+                "name": "sleep_in_bed_mean_recent_mean"
+            },
+            {
+                "name": "sleep_in_bed_mean_recent_std"
+            },
+            {
+                "name": "sleep_in_bed_mean_recent_slope"
+            },
+            {
+                "name": "sleep_ratio_asleep_in_bed_mean_recent_mean"
+            },
+            {
+                "name": "sleep_ratio_asleep_in_bed_mean_recent_std"
+            },
+            {
+                "name": "sleep_ratio_asleep_in_bed_mean_recent_slope"
+            },
+            {
+                "name": "sleep__main_start_hour_adj__score_mean"
+            },
+            {
+                "name": "sleep__main_start_hour_adj__score_min"
+            },
+            {
+                "name": "sleep__main_start_hour_adj__intercept_mean"
+            },
+            {
+                "name": "sleep__main_start_hour_adj__coeff_mean"
+            },
+            {
+                "name": "sleep__main_start_hour_adj__coeff_slope"
+            },
+            {
+                "name": "sleep__main_start_hour_adj__score__mean"
+            },
+            {
+                "name": "sleep__main_start_hour_adj__score__min"
+            },
+            {
+                "name": "sleep__main_start_hour_adj__intercept__mean"
+            },
+            {
+                "name": "sleep__main_start_hour_adj__coeff__mean"
+            },
+            {
+                "name": "sleep__main_start_hour_adj__coeff__slope"
+            },
+            {
+                "name": "sleep__nap_count__score_mean"
+            },
+            {
+                "name": "sleep__nap_count__score_min"
+            },
+            {
+                "name": "sleep__nap_count__intercept_mean"
+            },
+            {
+                "name": "sleep__nap_count__coeff_mean"
+            },
+            {
+                "name": "sleep__nap_count__coeff_slope"
+            },
+            {
+                "name": "sleep__nap_count__intercept__mean"
+            },
+            {
+                "name": "sleep__total_asleep_minutes__score_mean"
+            },
+            {
+                "name": "sleep__total_asleep_minutes__score_min"
+            },
+            {
+                "name": "sleep__total_asleep_minutes__intercept_mean"
+            },
+            {
+                "name": "sleep__total_asleep_minutes__coeff_mean"
+            },
+            {
+                "name": "sleep__total_asleep_minutes__coeff_slope"
+            },
+            {
+                "name": "sleep__total_asleep_minutes__score__mean"
+            },
+            {
+                "name": "sleep__total_asleep_minutes__score__min"
+            },
+            {
+                "name": "sleep__total_asleep_minutes__intercept__mean"
+            },
+            {
+                "name": "sleep__total_asleep_minutes__coeff__mean"
+            },
+            {
+                "name": "sleep__total_asleep_minutes__coeff__slope"
+            },
+            {
+                "name": "sleep__main_efficiency__score_mean"
+            },
+            {
+                "name": "sleep__main_efficiency__score_min"
+            },
+            {
+                "name": "sleep__main_efficiency__intercept_mean"
+            },
+            {
+                "name": "sleep__main_efficiency__coeff_mean"
+            },
+            {
+                "name": "sleep__main_efficiency__coeff_slope"
+            },
+            {
+                "name": "sleep__main_efficiency__score__mean"
+            },
+            {
+                "name": "sleep__main_efficiency__score__min"
+            },
+            {
+                "name": "sleep__main_efficiency__intercept__mean"
+            },
+            {
+                "name": "sleep__main_efficiency__coeff__mean"
+            },
+            {
+                "name": "sleep__main_efficiency__coeff__slope"
+            },
+            {
+                "name": "sleep__awake__sum__score_mean"
+            },
+            {
+                "name": "sleep__awake__sum__score_min"
+            },
+            {
+                "name": "sleep__awake__sum__intercept_mean"
+            },
+            {
+                "name": "sleep__awake__sum__coeff_mean"
+            },
+            {
+                "name": "sleep__awake__sum__coeff_slope"
+            },
+            {
+                "name": "sleep__awake__sum__score__mean"
+            },
+            {
+                "name": "sleep__awake__sum__score__min"
+            },
+            {
+                "name": "sleep__awake__sum__intercept__mean"
+            },
+            {
+                "name": "sleep__awake__sum__coeff__mean"
+            },
+            {
+                "name": "sleep__awake__sum__coeff__slope"
+            },
+            {
+                "name": "sleep__total_in_bed_minutes__score_mean"
+            },
+            {
+                "name": "sleep__total_in_bed_minutes__score_min"
+            },
+            {
+                "name": "sleep__total_in_bed_minutes__intercept_mean"
+            },
+            {
+                "name": "sleep__total_in_bed_minutes__coeff_mean"
+            },
+            {
+                "name": "sleep__total_in_bed_minutes__coeff_slope"
+            },
+            {
+                "name": "sleep__total_in_bed_minutes__score__mean"
+            },
+            {
+                "name": "sleep__total_in_bed_minutes__score__min"
+            },
+            {
+                "name": "sleep__total_in_bed_minutes__intercept__mean"
+            },
+            {
+                "name": "sleep__total_in_bed_minutes__coeff__mean"
+            },
+            {
+                "name": "sleep__total_in_bed_minutes__coeff__slope"
+            },
+            {
+                "name": "sleep__awake_regions__countDistinct__score_mean"
+            },
+            {
+                "name": "sleep__awake_regions__countDistinct__score_min"
+            },
+            {
+                "name": "sleep__awake_regions__countDistinct__intercept_mean"
+            },
+            {
+                "name": "sleep__awake_regions__countDistinct__coeff_mean"
+            },
+            {
+                "name": "sleep__awake_regions__countDistinct__coeff_slope"
+            },
+            {
+                "name": "sleep__awake_regions__countDistinct__score__mean"
+            },
+            {
+                "name": "sleep__awake_regions__countDistinct__score__min"
+            },
+            {
+                "name": "sleep__awake_regions__countDistinct__intercept__mean"
+            },
+            {
+                "name": "sleep__awake_regions__countDistinct__coeff__mean"
+            },
+            {
+                "name": "sleep__awake_regions__countDistinct__coeff__slope"
+            },
+            {
+                "name": "sleep_ratio_asleep_in_bed__score_mean"
+            },
+            {
+                "name": "sleep_ratio_asleep_in_bed__score_min"
+            },
+            {
+                "name": "sleep_ratio_asleep_in_bed__intercept_mean"
+            },
+            {
+                "name": "sleep_ratio_asleep_in_bed__coeff_mean"
+            },
+            {
+                "name": "sleep_ratio_asleep_in_bed__coeff_slope"
+            },
+            {
+                "name": "sleep_ratio_asleep_in_bed__score__mean"
+            },
+            {
+                "name": "sleep_ratio_asleep_in_bed__score__min"
+            },
+            {
+                "name": "sleep_ratio_asleep_in_bed__intercept__mean"
+            },
+            {
+                "name": "sleep_ratio_asleep_in_bed__coeff__mean"
+            },
+            {
+                "name": "sleep_ratio_asleep_in_bed__coeff__slope"
+            },
+            {
+                "name": "steps_mvpa_sum_recent_mean"
+            },
+            {
+                "name": "steps_mvpa_sum_recent_std"
+            },
+            {
+                "name": "steps_mvpa_sum_recent_slope"
+            },
+            {
+                "name": "steps_lpa_sum_recent_mean"
+            },
+            {
+                "name": "steps_lpa_sum_recent_std"
+            },
+            {
+                "name": "steps_lpa_sum_recent_slope"
+            },
+            {
+                "name": "steps_awake_mean_mean"
+            },
+            {
+                "name": "steps_awake_mean_std"
+            },
+            {
+                "name": "steps_awake_mean_slope"
+            },
+            {
+                "name": "steps_awake_sum_iqr_mean"
+            },
+            {
+                "name": "steps_awake_sum_iqr_slope"
+            },
+            {
+                "name": "steps_lpa_iqr_mean"
+            },
+            {
+                "name": "steps_lpa_iqr_slope"
+            },
+            {
+                "name": "steps_rolling_6_median_recent_mean"
+            },
+            {
+                "name": "steps_rolling_6_median_recent_std"
+            },
+            {
+                "name": "steps_rolling_6_median_recent_slope"
+            },
+            {
+                "name": "steps_rolling_6_max_recent_mean"
+            },
+            {
+                "name": "steps_rolling_6_max_recent_std"
+            },
+            {
+                "name": "steps_rolling_6_max_recent_slope"
+            },
+            {
+                "name": "steps__awake__sum__score_mean"
+            },
+            {
+                "name": "steps__awake__sum__score_min"
+            },
+            {
+                "name": "steps__awake__sum__intercept_mean"
+            },
+            {
+                "name": "steps__awake__sum__coeff_mean"
+            },
+            {
+                "name": "steps__awake__sum__coeff_slope"
+            },
+            {
+                "name": "steps__awake__sum__score__mean"
+            },
+            {
+                "name": "steps__awake__sum__score__min"
+            },
+            {
+                "name": "steps__awake__sum__intercept__mean"
+            },
+            {
+                "name": "steps__awake__sum__coeff__mean"
+            },
+            {
+                "name": "steps__awake__sum__coeff__slope"
+            },
+            {
+                "name": "steps__rolling_6_sum__max__score_mean"
+            },
+            {
+                "name": "steps__rolling_6_sum__max__score_min"
+            },
+            {
+                "name": "steps__rolling_6_sum__max__intercept_mean"
+            },
+            {
+                "name": "steps__rolling_6_sum__max__coeff_mean"
+            },
+            {
+                "name": "steps__rolling_6_sum__max__coeff_slope"
+            },
+            {
+                "name": "steps__rolling_6_sum__max__score__mean"
+            },
+            {
+                "name": "steps__rolling_6_sum__max__score__min"
+            },
+            {
+                "name": "steps__rolling_6_sum__max__intercept__mean"
+            },
+            {
+                "name": "steps__rolling_6_sum__max__coeff__mean"
+            },
+            {
+                "name": "steps__rolling_6_sum__max__coeff__slope"
+            },
+            {
+                "name": "steps__mvpa__sum__score_mean"
+            },
+            {
+                "name": "steps__mvpa__sum__score_min"
+            },
+            {
+                "name": "steps__mvpa__sum__intercept_mean"
+            },
+            {
+                "name": "steps__mvpa__sum__coeff_mean"
+            },
+            {
+                "name": "steps__mvpa__sum__coeff_slope"
+            },
+            {
+                "name": "steps__mvpa__sum__score__mean"
+            },
+            {
+                "name": "steps__mvpa__sum__score__min"
+            },
+            {
+                "name": "steps__mvpa__sum__intercept__mean"
+            },
+            {
+                "name": "steps__mvpa__sum__coeff__mean"
+            },
+            {
+                "name": "steps__mvpa__sum__coeff__slope"
+            },
+            {
+                "name": "steps__light_activity__sum__score_mean"
+            },
+            {
+                "name": "steps__light_activity__sum__score_min"
+            },
+            {
+                "name": "steps__light_activity__sum__intercept_mean"
+            },
+            {
+                "name": "steps__light_activity__sum__coeff_mean"
+            },
+            {
+                "name": "steps__light_activity__sum__coeff_slope"
+            },
+            {
+                "name": "steps__light_activity__sum__score__mean"
+            },
+            {
+                "name": "steps__light_activity__sum__score__min"
+            },
+            {
+                "name": "steps__light_activity__sum__intercept__mean"
+            },
+            {
+                "name": "steps__light_activity__sum__coeff__mean"
+            },
+            {
+                "name": "steps__light_activity__sum__coeff__slope"
+            },
+            {
+                "name": "steps__not_moving__sum__score_mean"
+            },
+            {
+                "name": "steps__not_moving__sum__score_min"
+            },
+            {
+                "name": "steps__not_moving__sum__intercept_mean"
+            },
+            {
+                "name": "steps__not_moving__sum__coeff_mean"
+            },
+            {
+                "name": "steps__not_moving__sum__coeff_slope"
+            },
+            {
+                "name": "steps__not_moving__sum__score__mean"
+            },
+            {
+                "name": "steps__not_moving__sum__score__min"
+            },
+            {
+                "name": "steps__not_moving__sum__intercept__mean"
+            },
+            {
+                "name": "steps__not_moving__sum__coeff__mean"
+            },
+            {
+                "name": "steps__not_moving__sum__coeff__slope"
+            },
+            {
+                "name": "steps__streaks__countDistinct__score_mean"
+            },
+            {
+                "name": "steps__streaks__countDistinct__score_min"
+            },
+            {
+                "name": "steps__streaks__countDistinct__intercept_mean"
+            },
+            {
+                "name": "steps__streaks__countDistinct__coeff_mean"
+            },
+            {
+                "name": "steps__streaks__countDistinct__coeff_slope"
+            },
+            {
+                "name": "steps__streaks__countDistinct__score__mean"
+            },
+            {
+                "name": "steps__streaks__countDistinct__score__min"
+            },
+            {
+                "name": "steps__streaks__countDistinct__intercept__mean"
+            },
+            {
+                "name": "steps__streaks__countDistinct__coeff__mean"
+            },
+            {
+                "name": "steps__streaks__countDistinct__coeff__slope"
+            }
+        ]
+    },
+    "SFS (Forward)": {
+        "metrics": {
+            "n_features": 20,
+            "accuracy": 0.5668202764976958,
+            "mcc": 0.08520866704080658,
+            "log_loss": 0.6869065460966667,
+            "aic": 2725.05696905358,
+            "f1": 0.3359497645211931,
+            "auprc": 0.25272105728555866,
+            "roc_auc": 0.5718488987106779
+        },
+        "feature_count": 20,
+        "selected_features_details": [
+            {
+                "name": "race_hispanic",
+                "category": "Demographic",
+                "subcategory": "Static"
+            },
+            {
+                "name": "race_other",
+                "category": "Demographic",
+                "subcategory": "Static"
+            },
+            {
+                "name": "pregnant_first"
+            },
+            {
+                "name": "comorbid_gout_first"
+            },
+            {
+                "name": "comorbid_ms_first"
+            },
+            {
+                "name": "comorbid_osteoporosis_first"
+            },
+            {
+                "name": "nonmed_stop_max"
+            },
+            {
+                "name": "nonmed_stop_sum"
+            },
+            {
+                "name": "sleep__hypersomnia_count__sum"
+            },
+            {
+                "name": "sleep_in_bed_mean_recent_mean"
+            },
+            {
+                "name": "sleep__total_asleep_minutes__score_min"
+            },
+            {
+                "name": "sleep__awake__sum__score_min"
+            },
+            {
+                "name": "sleep__awake__sum__coeff_mean"
+            },
+            {
+                "name": "steps_lpa_iqr_slope"
+            },
+            {
+                "name": "steps__awake__sum__score_min"
+            },
+            {
+                "name": "steps__awake__sum__coeff__slope"
+            },
+            {
+                "name": "steps__rolling_6_sum__max__intercept_mean"
+            },
+            {
+                "name": "steps__rolling_6_sum__max__coeff_mean"
+            },
+            {
+                "name": "steps__mvpa__sum__coeff__slope"
+            },
+            {
+                "name": "steps__streaks__countDistinct__intercept_mean"
+            }
+        ]
+    },
+    "Boruta": {
+        "metrics": {
+            "n_features": 10,
+            "accuracy": 0.55094726062468,
+            "mcc": 0.10384998211768617,
+            "log_loss": 0.6857945536454578,
+            "aic": 2700.7135265391585,
+            "f1": 0.3518107908351811,
+            "auprc": 0.256210857685947,
+            "roc_auc": 0.580382816256476
+        },
+        "feature_count": 10,
+        "selected_features_details": [
+            {
+                "name": "med_nonmed_dnu_mean"
+            },
+            {
+                "name": "sleep_in_bed_weekend_mean_std"
+            },
+            {
+                "name": "sleep__nap_count__intercept_mean"
+            },
+            {
+                "name": "steps_lpa_sum_recent_mean"
+            },
+            {
+                "name": "steps_awake_mean_slope"
+            },
+            {
+                "name": "steps_rolling_6_median_recent_mean"
+            },
+            {
+                "name": "steps__awake__sum__intercept_mean"
+            },
+            {
+                "name": "steps__rolling_6_sum__max__intercept_mean"
+            },
+            {
+                "name": "steps__light_activity__sum__intercept_mean"
+            },
+            {
+                "name": "steps__light_activity__sum__intercept__mean"
+            }
+        ]
+    }
+}

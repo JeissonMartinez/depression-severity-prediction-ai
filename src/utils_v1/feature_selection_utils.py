@@ -104,7 +104,7 @@ def preprocess_data_for_selectors(df, target_col):
     Retorna X transformado (numpy array) y los nombres de las features nuevas.
     """
     y = df[target_col]
-    X = df.drop(columns=['y_bin', 'y_multi']) # Excluir targets
+    X = df.drop(columns=target_col) # Excluir targets
     
     # Identificar columnas
     cat_cols = X.select_dtypes(include=['object', 'category']).columns
