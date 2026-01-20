@@ -47,7 +47,7 @@ Para evitar el sobreajuste y garantizar la generalización, cada subconjunto de 
 
 ---
 
-## 📊 Resultados y Métricas Clave
+## 📊 Resultados y Métricas Clave [En progreso]
 
 * **Objetivo de Rendimiento:** Superar el baseline de **0.44 en Quadratic Weighted Kappa (QWK)** y **0.38 en AUPRC**.
 * **Métricas de Evaluación:** Se reportan MCC (Matthews Correlation Coefficient), Balanced Accuracy y F1-Score para manejar el desbalance de clases.
