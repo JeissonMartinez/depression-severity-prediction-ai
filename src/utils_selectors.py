@@ -42,22 +42,136 @@ from sklearn.inspection import permutation_importance
 # CLASE PRINCIPAL DEL PIPELINE DE SELECTORES
 # =========================================================================
 class DepressionFeaturePipeline:
-    def __init__(self, dictionary_df, experiment_name="depression_risk_v1"):
+    """
+    Pipeline de competencia de selectores de features para predicción de riesgo de depresión.
+    
+    EJEMPLO DE USO:
+    
+    # 1. Uso básico (configuración por defecto)
+    pipeline = DepressionFeaturePipeline(dictionary_df, experiment_name="exp_baseline")
+    results = pipeline.run_competition(df, target_col='target_binary_risk', group_col='id_participant')
+    
+    # 2. Uso con configuración personalizada
+    custom_config = {
+        'cv_n_splits': 5,                # Más folds para CV más robusto
+        'genetic_generations': 20,       # Más generaciones para mejor búsqueda
+        'tree_percentile': 80,           # Más selectivo (top 20%)
+        'correlation_threshold': 0.90    # Correlación más estricta
+    }
+    pipeline = DepressionFeaturePipeline(dictionary_df, experiment_name="exp_custom", config=custom_config)
+    results = pipeline.run_competition(df, target_col='target_binary_risk', group_col='id_participant')
+    
+    # 3. Actualización dinámica de configuración
+    pipeline = DepressionFeaturePipeline(dictionary_df)
+    pipeline.update_config({'lasso_C': 0.05, 'rfecv_step': 0.1})  # Lasso más agresivo, RFECV más rápido
+    results = pipeline.run_competition(df, target_col='target_binary_risk', group_col='id_participant')
+    
+    # 4. Ver configuración actual
+    print(pipeline.get_config())
+    """
+    
+    def __init__(self, dictionary_df, experiment_name="depression_risk_v1", config=None):
         """
         Inicializa el pipeline de competencia de selectores.
         :param dictionary_df: DataFrame del diccionario de características (para enriquecer el reporte).
+        :param experiment_name: Nombre del experimento para organizar resultados.
+        :param config: Diccionario de configuración personalizada. Si None, usa valores por defecto.
         """
         self.meta_dict = dictionary_df.set_index('feature_name')
         self.experiment_name = experiment_name
         self.results = {}
         self.scaler = None
         self.best_model_info = None
+        
+        # Configuración de parámetros (con valores por defecto)
+        default_config = {
+            # --- Cross-Validation ---
+            'cv_n_splits': 3,
+            
+            # --- Lasso ---
+            'lasso_C': 0.1,
+            
+            # --- RFECV ---
+            'rfecv_n_estimators': 50,
+            'rfecv_max_depth': 5,
+            'rfecv_step': 0.05,
+            'rfecv_min_features': 5,
+            
+            # --- SFS ---
+            'sfs_tol': 0.001,
+            'sfs_max_iter': 1000,
+            
+            # --- Boruta ---
+            'boruta_n_estimators': 100,
+            'boruta_max_depth': 5,
+            'boruta_max_iter': 50,
+            
+            # --- Genetic Algorithm ---
+            'genetic_population_size': 30,
+            'genetic_crossover_prob': 0.5,
+            'genetic_mutation_prob': 0.2,
+            'genetic_generations': 10,
+            'genetic_tournament_size': 3,
+            
+            # --- SelectKBest ---
+            'kbest_k_max': 25,
+            'kbest_k_min': 5,
+            'kbest_k_ratio': 0.3,
+            
+            # --- Tree Importance ---
+            'tree_n_estimators': 100,
+            'tree_percentile': 75,
+            'tree_min_features': 10,
+            
+            # --- Correlation Filter ---
+            'correlation_threshold': 0.85,
+            
+            # --- SVM Linear ---
+            'svm_linear_C': 0.01,
+            'svm_linear_max_iter': 2000,
+            
+            # --- SVM RBF ---
+            'svm_rbf_n_repeats': 5,
+            
+            # --- ElasticNet ---
+            'elasticnet_l1_ratio': 0.5,
+            'elasticnet_C': 0.1,
+            'elasticnet_max_iter': 2000,
+            
+            # --- Evaluador (Judge) ---
+            'judge_logreg_max_iter': 3000,
+            'judge_rf_n_estimators': 50,
+            'judge_rf_max_depth': 5
+        }
+        
+        # Merge de configuración personalizada con defaults
+        self.config = default_config.copy()
+        if config is not None:
+            self.config.update(config)
     
-    def _get_group_cv(self, n_splits=3):
+    def get_config(self):
+        """
+        Retorna la configuración actual del pipeline.
+        Útil para debugging y documentación de experimentos.
+        """
+        return self.config.copy()
+    
+    def update_config(self, new_config):
+        """
+        Actualiza parámetros de configuración después de inicialización.
+        :param new_config: Diccionario con parámetros a actualizar.
+        """
+        self.config.update(new_config)
+        print(f"[CONFIG] Configuración actualizada: {list(new_config.keys())}")
+    
+    def _get_group_cv(self, n_splits=None):
         """
         Helper que retorna un CV estratificado por grupos con fallback a GroupKFold.
         Evita errores cuando hay pocos grupos o clases desbalanceadas.
         """
+        if n_splits is None:
+            n_splits = self.config['cv_n_splits']
+            
         try:
             # Intentar con estratificación (ideal)
             return StratifiedGroupKFold(n_splits=n_splits)
@@ -154,7 +268,13 @@ class DepressionFeaturePipeline:
         # Escalamos internamente (no hay CV, así que no hay leakage)
         scaler = StandardScaler()
         X_scaled = scaler.fit_transform(X)
-        model = LogisticRegression(penalty='l1', solver='liblinear', C=0.1, class_weight='balanced', random_state=42)
+        model = LogisticRegression(
+            penalty='l1', 
+            solver='liblinear', 
+            C=self.config['lasso_C'], 
+            class_weight='balanced', 
+            random_state=42
+        )
         model.fit(X_scaled, y)
         selector = SelectFromModel(model, prefit=True)
         return X.columns[selector.get_support()].tolist()
@@ -162,20 +282,26 @@ class DepressionFeaturePipeline:
     def _run_rfecv(self, X, y, groups=None, **kwargs):
         print("   -> Ejecutando RFECV (Recursivo con Grupos)...")
         # CV grupal con fallback
-        cv_inner = self._get_group_cv(n_splits=3)
+        cv_inner = self._get_group_cv()
         
         # Pipeline para escalar dentro de cada fold del CV
         est = Pipeline([
             ('scaler', StandardScaler()),
-            ('clf', RandomForestClassifier(n_estimators=50, max_depth=5, class_weight='balanced', n_jobs=-1, random_state=42))
+            ('clf', RandomForestClassifier(
+                n_estimators=self.config['rfecv_n_estimators'], 
+                max_depth=self.config['rfecv_max_depth'], 
+                class_weight='balanced', 
+                n_jobs=-1, 
+                random_state=42
+            ))
         ])
         
         selector = RFECV(
             estimator=est, 
-            step=0.05, 
+            step=self.config['rfecv_step'], 
             cv=cv_inner, 
             scoring='balanced_accuracy', 
-            min_features_to_select=5, 
+            min_features_to_select=self.config['rfecv_min_features'], 
             n_jobs=-1
         )
         
@@ -188,21 +314,24 @@ class DepressionFeaturePipeline:
         # Pipeline para manejar escalado en CV interno
         est = Pipeline([
             ('scaler', StandardScaler()),
-            ('clf', LogisticRegression(solver='liblinear', class_weight='balanced', max_iter=1000))
+            ('clf', LogisticRegression(
+                solver='liblinear', 
+                class_weight='balanced', 
+                max_iter=self.config['sfs_max_iter']
+            ))
         ])
         
         # CV grupal si hay grupos disponibles
         if groups is not None:
-            cv = self._get_group_cv(n_splits=3)
+            cv = self._get_group_cv()
         else:
-            cv = 3  # CV estratificado estándar
+            cv = self.config['cv_n_splits']  # CV estratificado estándar
         
         # 'auto': Selecciona features hasta que la mejora sea < tol
-        # tol=0.001: Parar si mejora < 0.1% en balanced_accuracy
         selector = SequentialFeatureSelector(
             est, 
             n_features_to_select='auto',  # Selección automática basada en performance
-            tol=0.001,  # Tolerancia de mejora (0.1%)
+            tol=self.config['sfs_tol'],  # Tolerancia de mejora
             direction='forward', 
             scoring='balanced_accuracy', 
             cv=cv,  # CV grupal o estándar
@@ -233,9 +362,21 @@ class DepressionFeaturePipeline:
         # Escalamos internamente
         scaler = StandardScaler()
         X_scaled = scaler.fit_transform(X)
-        rf = RandomForestClassifier(n_estimators=100, class_weight='balanced', max_depth=5, n_jobs=-1, random_state=42)
+        rf = RandomForestClassifier(
+            n_estimators=self.config['boruta_n_estimators'], 
+            class_weight='balanced', 
+            max_depth=self.config['boruta_max_depth'], 
+            n_jobs=-1, 
+            random_state=42
+        )
         # Boruta requiere arrays numpy
-        feat_selector = BorutaPy(rf, n_estimators='auto', verbose=0, random_state=42, max_iter=50)
+        feat_selector = BorutaPy(
+            rf, 
+            n_estimators='auto', 
+            verbose=0, 
+            random_state=42, 
+            max_iter=self.config['boruta_max_iter']
+        )
         feat_selector.fit(X_scaled, y.values)
         return X.columns[feat_selector.support_].tolist()
 
@@ -251,12 +392,17 @@ class DepressionFeaturePipeline:
         print("   -> Ejecutando Algoritmo Genético (con Grupos)...")
         
         # 1. CV grupal con fallback
-        cv_inner = self._get_group_cv(n_splits=3)
+        cv_inner = self._get_group_cv()
 
         # 2. Pipeline para escalar dentro de cada fold
         est = Pipeline([
             ('scaler', StandardScaler()),
-            ('clf', LogisticRegression(solver='liblinear', class_weight='balanced', random_state=42, max_iter=1000))
+            ('clf', LogisticRegression(
+                solver='liblinear', 
+                class_weight='balanced', 
+                random_state=42, 
+                max_iter=self.config['sfs_max_iter']
+            ))
         ])
         
         # Parámetros optimizados para balance tiempo/calidad
@@ -267,11 +413,11 @@ class DepressionFeaturePipeline:
             scoring="balanced_accuracy",
             n_jobs=-1,
             verbose=0,
-            population_size=30,           # Tamaño de población en cada generación
-            crossover_probability=0.5,    # Probabilidad de cruce entre individuos
-            mutation_probability=0.2,     # Probabilidad de mutación
-            generations=10,               # Número de generaciones
-            tournament_size=3             # Tamaño de torneo para selección
+            population_size=self.config['genetic_population_size'],
+            crossover_probability=self.config['genetic_crossover_prob'],
+            mutation_probability=self.config['genetic_mutation_prob'],
+            generations=self.config['genetic_generations'],
+            tournament_size=self.config['genetic_tournament_size']
         )
         
         # 3. Pasar los grupos al fit
@@ -282,9 +428,11 @@ class DepressionFeaturePipeline:
     def _run_kbest_mi(self, X, y, **kwargs):
         print("   -> Ejecutando SelectKBest (Mutual Information)...")
         # Mutual Info no requiere escalado, pero lo hacemos por consistencia
-        # k adaptativo: selecciona 25 features o el 30% del total, lo que sea menor
-        # Mínimo de 5 para asegurar que siempre seleccione algo útil
-        k = min(25, max(5, int(X.shape[1] * 0.3)))  # Entre 5 y 25, o 30% del dataset
+        # k adaptativo: selecciona features según configuración
+        k = min(
+            self.config['kbest_k_max'], 
+            max(self.config['kbest_k_min'], int(X.shape[1] * self.config['kbest_k_ratio']))
+        )
         selector = SelectKBest(mutual_info_classif, k=k)
         selector.fit(X, y)
         return X.columns[selector.get_support()].tolist()
@@ -292,21 +440,26 @@ class DepressionFeaturePipeline:
     def _run_tree_importance(self, X, y, **kwargs):
         print("   -> Ejecutando Tree Importance (Random Forest)...")
         # Árboles no requieren escalado, pero podemos escalar por consistencia
-        model = RandomForestClassifier(n_estimators=100, class_weight='balanced', random_state=42, n_jobs=-1)
+        model = RandomForestClassifier(
+            n_estimators=self.config['tree_n_estimators'], 
+            class_weight='balanced', 
+            random_state=42, 
+            n_jobs=-1
+        )
         model.fit(X, y)
         
-        # Threshold adaptativo: usar percentil 75 (top 25% de features)
+        # Threshold adaptativo: usar percentil configurado
         # Más robusto que 'mean' que puede eliminar demasiadas features si la distribución es skewed
         importances = model.feature_importances_
-        threshold_value = np.percentile(importances, 75)  # Top 25%
+        threshold_value = np.percentile(importances, self.config['tree_percentile'])
         
         selector = SelectFromModel(model, threshold=threshold_value, prefit=True)
         selected = X.columns[selector.get_support()].tolist()
         
-        # Asegurar mínimo de features (al menos 5)
-        if len(selected) < 5:
-            print(f"   [!] Solo {len(selected)} features con threshold percentil 75, usando top 10 por importancia")
-            top_indices = np.argsort(importances)[-10:]
+        # Asegurar mínimo de features configurado
+        if len(selected) < self.config['tree_min_features']:
+            print(f"   [!] Solo {len(selected)} features con threshold percentil {self.config['tree_percentile']}, usando top {self.config['tree_min_features']} por importancia")
+            top_indices = np.argsort(importances)[-self.config['tree_min_features']:]
             selected = X.columns[top_indices].tolist()
         
         return selected
@@ -316,9 +469,9 @@ class DepressionFeaturePipeline:
         Filtro no supervisado. Elimina variables altamente correlacionadas entre sí (colinealidad).
         De cada par correlacionado, elimina una arbitrariamente para reducir ruido.
         """
-        # Threshold configurable vía kwargs, por defecto 0.85
+        # Threshold configurable vía kwargs o config
         if threshold is None:
-            threshold = kwargs.get('threshold', 0.85)
+            threshold = kwargs.get('threshold', self.config['correlation_threshold'])
         
         print(f"   -> Ejecutando Filtro de Correlación (th={threshold})...")
         # Calcular matriz de correlación absoluta
@@ -344,7 +497,14 @@ class DepressionFeaturePipeline:
         scaler = StandardScaler()
         X_scaled = scaler.fit_transform(X)
         # dual=False es preferible cuando n_samples > n_features
-        svm = LinearSVC(C=0.01, penalty="l1", dual=False, class_weight='balanced', random_state=42, max_iter=2000)
+        svm = LinearSVC(
+            C=self.config['svm_linear_C'], 
+            penalty="l1", 
+            dual=False, 
+            class_weight='balanced', 
+            random_state=42, 
+            max_iter=self.config['svm_linear_max_iter']
+        )
         svm.fit(X_scaled, y)
         
         selector = SelectFromModel(svm, prefit=True)
@@ -364,8 +524,13 @@ class DepressionFeaturePipeline:
         svm_rbf.fit(X_scaled, y)
         
         # 2. Calcular importancia por permutación (puede tardar un poco)
-        # n_repeats=5 da estabilidad estadística
-        perm_importance = permutation_importance(svm_rbf, X_scaled, y, n_repeats=5, random_state=42, n_jobs=-1)
+        # n_repeats configurable para balance entre estabilidad y tiempo
+        perm_importance = permutation_importance(
+            svm_rbf, X_scaled, y, 
+            n_repeats=self.config['svm_rbf_n_repeats'], 
+            random_state=42, 
+            n_jobs=-1
+        )
         
         # 3. Selección: Nos quedamos con features cuya importancia media sea positiva
         # (Es decir, si las quitas, el modelo empeora).
@@ -376,15 +541,22 @@ class DepressionFeaturePipeline:
         """
         Logistic Regression con ElasticNet.
         Es el punto medio entre Lasso (selección pura) y Ridge (manejo de colinealidad).
-        l1_ratio=0.5 mezcla ambos mundos.
+        l1_ratio configurable mezcla ambos mundos.
         """
         print("   -> Ejecutando ElasticNet (LogReg L1+L2)...")
         # Escalamos internamente
         scaler = StandardScaler()
         X_scaled = scaler.fit_transform(X)
         # solver='saga' es necesario para elasticnet
-        model = LogisticRegression(penalty='elasticnet', solver='saga', l1_ratio=0.5, 
-                                   C=0.1, class_weight='balanced', random_state=42, max_iter=2000)
+        model = LogisticRegression(
+            penalty='elasticnet', 
+            solver='saga', 
+            l1_ratio=self.config['elasticnet_l1_ratio'], 
+            C=self.config['elasticnet_C'], 
+            class_weight='balanced', 
+            random_state=42, 
+            max_iter=self.config['elasticnet_max_iter']
+        )
         model.fit(X_scaled, y)
         selector = SelectFromModel(model, prefit=True)
         return X.columns[selector.get_support()].tolist()
@@ -480,8 +652,11 @@ class DepressionFeaturePipeline:
         # --- JUEZ 1: LINEAR (Logistic Regression) ---
         multi_mode = 'multinomial' if is_multiclass else 'ovr'
         judge_linear = LogisticRegression(
-            solver='lbfgs', multi_class=multi_mode, max_iter=3000,
-            class_weight='balanced', random_state=42
+            solver='lbfgs', 
+            multi_class=multi_mode, 
+            max_iter=self.config['judge_logreg_max_iter'],
+            class_weight='balanced', 
+            random_state=42
         )
         
         m_linear = self._calculate_judge_metrics(
@@ -491,10 +666,13 @@ class DepressionFeaturePipeline:
         final_metrics.update(m_linear)
 
         # --- JUEZ 2: NON-LINEAR (Random Forest) ---
-        # Limitamos max_depth=5 para que el juez sea exigente y no memorice
+        # Limitamos max_depth para que el juez sea exigente y no memorice
         judge_rf = RandomForestClassifier(
-            n_estimators=50, max_depth=5, 
-            class_weight='balanced', random_state=42, n_jobs=-1
+            n_estimators=self.config['judge_rf_n_estimators'], 
+            max_depth=self.config['judge_rf_max_depth'], 
+            class_weight='balanced', 
+            random_state=42, 
+            n_jobs=-1
         )
         
         m_rf = self._calculate_judge_metrics(
@@ -524,18 +702,18 @@ class DepressionFeaturePipeline:
             "Tree Importance (Mean)": self._run_tree_importance,
             
             # --- Lineales / Geométricos ---
-            "Lasso (L1)": self._run_lasso,
-            "ElasticNet (L1+L2)": self._run_elasticnet,
-            "SVM Linear (L1)": self._run_svm_linear,
+            #"Lasso (L1)": self._run_lasso,
+            #"ElasticNet (L1+L2)": self._run_elasticnet,
+            #"SVM Linear (L1)": self._run_svm_linear,
             
             # --- Complejos / Iterativos ---
-            "RFECV (Random Forest)": self._run_rfecv,
-            "Boruta": self._run_boruta,
-            "SVM Radial (Permutation)": self._run_svm_rbf,
+            #"RFECV (Random Forest)": self._run_rfecv,
+            #"Boruta": self._run_boruta,
+            #"SVM Radial (Permutation)": self._run_svm_rbf,
             
             # --- Opcionales (Descomentar si se tiene tiempo/recursos) ---
-            "SFS (Forward)": self._run_sfs, # Lento
-            "Genetic": self._run_genetic    # Lento
+            #"SFS (Forward)": self._run_sfs, # Lento
+            #"Genetic": self._run_genetic    # Lento
         }
 
         print(f"\n[COMPETENCIA] Iniciando evaluación de {len(selectors_map)} métodos...")
