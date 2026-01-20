@@ -12,6 +12,7 @@ import matplotlib.pyplot as plt
 import seaborn as sns
 from datetime import datetime
 import joblib
+from joblib import Parallel, delayed
 
 # Modelos y Selectores
 from sklearn.feature_selection import (RFECV, SequentialFeatureSelector, SelectKBest, f_classif, mutual_info_classif, SelectFromModel)
@@ -77,16 +78,36 @@ class DepressionFeaturePipeline:
     pipeline.setup_logging(level=logging.DEBUG)  # Ver detalles de cada selector
     results = pipeline.run_competition(df, target_col='target_binary_risk', group_col='id_participant')
     
-    # 5. Logging con archivo personalizado adicional
+    # 5. Ejecución paralela (acelerar pipeline con múltiples cores)
+    pipeline = DepressionFeaturePipeline(dictionary_df, experiment_name="exp_fast")
+    results = pipeline.run_competition(
+        df, target_col='target_binary_risk', group_col='id_participant', 
+        n_jobs=4  # Usar 4 cores en paralelo
+    )
+    
+    # 6. Ejecución paralela máxima (usar todos los cores disponibles)
+    pipeline = DepressionFeaturePipeline(dictionary_df, experiment_name="exp_ultra_fast")
+    results = pipeline.run_competition(
+        df, target_col='target_binary_risk', group_col='id_participant', 
+        n_jobs=-1  # -1 = todos los cores disponibles
+    )
+    
+    # 7. Logging con archivo personalizado adicional
     pipeline = DepressionFeaturePipeline(dictionary_df, experiment_name="exp_prod")
     pipeline.setup_logging(log_file="custom_logs/production_run.log")
     results = pipeline.run_competition(df, target_col='target_binary_risk', group_col='id_participant')
     
     CARACTERÍSTICAS:
     - Logs automáticos en features/{experiment_name}/logs/pipeline_YYYYMMDD_HHMMSS.log
-    - Progress bar automática si tqdm está instalado (pip install tqdm)
+    - Progress bar automática si tqdm está instalado (solo en modo secuencial)
+    - Paralelización opcional con n_jobs (1=secuencial, >1=paralelo, -1=todos los cores)
     - Si tqdm no está disponible, funciona sin progress bar
     - Exports automáticos: JSON + CSVs en features/{experiment_name}/
+    
+    NOTA PARALELIZACIÓN:
+    - n_jobs=1 (default): Secuencial, logs ordenados, progress bar visible
+    - n_jobs>1 o -1: Paralelo, logs pueden desordenarse, más rápido en datasets grandes
+    - La paralelización es más efectiva con 10+ selectores y datasets >5000 muestras
     """
     
     def __init__(self, dictionary_df, experiment_name="depression_risk_v1", config=None, verbose=True):
@@ -817,10 +838,59 @@ class DepressionFeaturePipeline:
     # =========================================================================
     # 4. ORQUESTADOR (Run Competition)
     # =========================================================================
-    def run_competition(self, df, target_col, group_col, is_multiclass=False):
+    def _run_single_selector(self, name, func, X_train, y_train, X_test, y_test, groups_train, is_multiclass):
+        """
+        Wrapper para ejecutar un selector individual con manejo de errores.
+        Diseñado para ser usado tanto en modo secuencial como paralelo.
+        
+        :param name: Nombre del selector
+        :param func: Función del selector a ejecutar
+        :param X_train, y_train, X_test, y_test: Datos de entrenamiento y prueba
+        :param groups_train: Grupos para CV
+        :param is_multiclass: Si el problema es multiclase
+        :return: Tupla (name, result_dict) o (name, None) si falla
+        """
+        try:
+            # A. SELECCIÓN
+            selected_feats = func(X_train, y_train, groups=groups_train)
+            
+            n_selected = len(selected_feats)
+            self.logger.info(f"[{name}] Seleccionó {n_selected} features")
+            
+            # B. VALIDACIÓN PREVIA
+            if n_selected == 0:
+                self.logger.warning(f"[{name}] Cero features seleccionadas. Saltando evaluación.")
+                return (name, None)
+            
+            # C. EVALUACIÓN (JUEZ DOBLE)
+            metrics = self.evaluate_subset(
+                selected_feats, X_train, y_train, X_test, y_test, 
+                groups_train, is_multiclass
+            )
+            
+            # Check de seguridad por si el Juez falló
+            if metrics is None:
+                self.logger.warning(f"[{name}] Falló la evaluación del Juez (Metrics is None).")
+                return (name, None)
+            
+            # D. RESULTADO
+            result = {
+                "features": selected_feats,
+                "metrics": metrics
+            }
+            
+            return (name, result)
+            
+        except Exception as e:
+            self.logger.error(f"[{name}] Falló: {str(e)}")
+            return (name, None)
+    
+    def run_competition(self, df, target_col, group_col, is_multiclass=False, n_jobs=1):
         """
         ORQUESTADOR: Ejecuta selectores, evalúa con Doble Juez y guarda resultados.
         AUDITADO: Manejo correcto de grupos en selectores CV y control de errores nulos.
+        
+        :param n_jobs: Número de trabajos paralelos. 1=secuencial, -1=todos los cores, 2+=paralelo.
         """
         # 1. Preparar Datos (Ahora devuelve X_train_scaled, etc.)
         X_train, X_test, y_train, y_test, groups_train = self.prepare_data(df, target_col, group_col)
@@ -847,58 +917,55 @@ class DepressionFeaturePipeline:
             #"Genetic": self._run_genetic    # Lento
         }
 
-        self.logger.info(f"Iniciando evaluación de {len(selectors_map)} métodos...")
+        self.logger.info(f"Iniciando evaluación de {len(selectors_map)} métodos (n_jobs={n_jobs})...")
         
         # Limpiamos resultados previos
         self.results = {}
         
-        # Progress bar condicional (solo si tqdm está disponible)
-        selectors_iter = selectors_map.items()
-        if tqdm is not None:
-            selectors_iter = tqdm(
-                selectors_iter, 
-                desc="Selectores", 
-                total=len(selectors_map),
-                unit="método",
-                bar_format='{l_bar}{bar}| {n_fmt}/{total_fmt} [{elapsed}<{remaining}]'
-            )
-        
-        for name, func in selectors_iter:
-            self.logger.info(f"--- Método: {name} ---")
-            try:
-                # A. SELECCIÓN
-                # CRÍTICO: Pasamos 'groups=groups_train' para que RFECV/Genetic respeten al paciente
-                # Los métodos que no usen grupos (como Lasso) simplemente ignorarán el argumento en **kwargs
-                selected_feats = func(X_train, y_train, groups=groups_train)
-                
-                n_selected = len(selected_feats)
-                self.logger.info(f"Seleccionó {n_selected} features")
-                
-                # B. VALIDACIÓN PREVIA
-                if n_selected == 0:
-                    self.logger.warning("Cero features seleccionadas. Saltando evaluación.")
-                    continue
-                
-                # C. EVALUACIÓN (JUEZ DOBLE)
-                metrics = self.evaluate_subset(
-                    selected_feats, X_train, y_train, X_test, y_test, 
-                    groups_train, is_multiclass
+        # BRANCH 1: EJECUCIÓN SECUENCIAL (n_jobs=1)
+        if n_jobs == 1:
+            self.logger.debug("Modo secuencial: ejecutando selectores uno por uno")
+            
+            # Progress bar condicional (solo si tqdm está disponible)
+            selectors_iter = selectors_map.items()
+            if tqdm is not None:
+                selectors_iter = tqdm(
+                    selectors_iter, 
+                    desc="Selectores", 
+                    total=len(selectors_map),
+                    unit="método",
+                    bar_format='{l_bar}{bar}| {n_fmt}/{total_fmt} [{elapsed}<{remaining}]'
+                )
+            
+            for name, func in selectors_iter:
+                self.logger.info(f"--- Método: {name} ---")
+                name_result, result = self._run_single_selector(
+                    name, func, X_train, y_train, X_test, y_test, groups_train, is_multiclass
                 )
                 
-                # Check de seguridad por si el Juez falló
-                if metrics is None:
-                    self.logger.warning("Falló la evaluación del Juez (Metrics is None).")
-                    continue
-                
-                # D. GUARDADO
-                self.results[name] = {
-                    "features": selected_feats,
-                    "metrics": metrics
-                }
-                
-            except Exception as e:
-                self.logger.error(f"Falló el método {name}: {str(e)}")
-                # No detenemos el loop, seguimos con el siguiente selector
+                if result is not None:
+                    self.results[name_result] = result
+        
+        # BRANCH 2: EJECUCIÓN PARALELA (n_jobs > 1 o n_jobs = -1)
+        else:
+            self.logger.info(f"Modo paralelo: ejecutando selectores en {n_jobs if n_jobs > 0 else 'todos los'} cores")
+            self.logger.warning("En modo paralelo, los logs pueden aparecer desordenados")
+            
+            # Ejecutar en paralelo con joblib
+            # backend='loky' es más robusto para funciones complejas
+            # verbose=10 muestra progress bar de joblib
+            results_list = Parallel(n_jobs=n_jobs, backend='loky', verbose=0)(
+                delayed(self._run_single_selector)(
+                    name, func, X_train, y_train, X_test, y_test, groups_train, is_multiclass
+                )
+                for name, func in selectors_map.items()
+            )
+            
+            # Recopilar resultados
+            for name, result in results_list:
+                if result is not None:
+                    self.results[name] = result
+                    self.logger.info(f"[{name}] Completado exitosamente")
 
         # 5. Guardar JSON Final
         self._save_results_json(target_col)
