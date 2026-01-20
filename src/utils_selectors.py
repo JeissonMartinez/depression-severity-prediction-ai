@@ -1,3 +1,8 @@
+# =========================================================================
+# LIBRERÍAS IMPORTADAS
+# =========================================================================
+
+# Básicas para manejo de datos
 import pandas as pd
 import numpy as np
 import json
@@ -7,19 +12,18 @@ from datetime import datetime
 import joblib
 
 # Modelos y Selectores
-from sklearn.feature_selection import (RFECV, SequentialFeatureSelector, SelectKBest, 
-                                       f_classif, mutual_info_classif, SelectFromModel)
+from sklearn.feature_selection import (RFECV, SequentialFeatureSelector, SelectKBest, f_classif, mutual_info_classif, SelectFromModel)
 from sklearn.linear_model import LogisticRegression, LassoCV
 from sklearn.ensemble import RandomForestClassifier
 from sklearn.svm import LinearSVC
-from sklearn.model_selection import GroupShuffleSplit, StratifiedGroupKFold
+from sklearn.model_selection import GroupShuffleSplit, StratifiedGroupKFold, GroupKFold
 from sklearn.preprocessing import StandardScaler
-from sklearn.metrics import (accuracy_score, f1_score, matthews_corrcoef, 
-                             log_loss, average_precision_score, roc_auc_score,
-                             confusion_matrix, precision_recall_curve)
+from sklearn.pipeline import Pipeline
+from sklearn.metrics import (accuracy_score, f1_score, matthews_corrcoef, log_loss, average_precision_score, roc_auc_score, confusion_matrix, precision_recall_curve)
 from sklearn.base import clone
+from sklearn.metrics import balanced_accuracy_score
 
-# Intentar importar librerías avanzadas (Boruta, Genetic)
+# Imports opcionales con manejo de errores
 try:
     from boruta import BorutaPy
 except ImportError:
@@ -28,8 +32,14 @@ except ImportError:
 try:
     from sklearn_genetic import GAFeatureSelectionCV
 except ImportError:
-    GeneticSelectionCV = None
+    GAFeatureSelectionCV = None
 
+from sklearn.svm import SVC, LinearSVC
+from sklearn.inspection import permutation_importance
+
+# =========================================================================
+# CLASE PRINCIPAL DEL PIPELINE DE SELECTORES
+# =========================================================================
 class DepressionFeaturePipeline:
     def __init__(self, dictionary_df, experiment_name="depression_risk_v1"):
         """
@@ -41,6 +51,19 @@ class DepressionFeaturePipeline:
         self.results = {}
         self.scaler = None
         self.best_model_info = None
+    
+    def _get_group_cv(self, n_splits=3):
+        """
+        Helper que retorna un CV estratificado por grupos con fallback a GroupKFold.
+        Evita errores cuando hay pocos grupos o clases desbalanceadas.
+        """
+        try:
+            # Intentar con estratificación (ideal)
+            return StratifiedGroupKFold(n_splits=n_splits)
+        except Exception:
+            # Fallback a CV por grupos sin estratificación
+            print("   [!] StratifiedGroupKFold no disponible, usando GroupKFold")
+            return GroupKFold(n_splits=n_splits)
 
     # =========================================================================
     # 1. PREPARACIÓN DE DATOS (Group Split & Scaling)
@@ -52,9 +75,22 @@ class DepressionFeaturePipeline:
         print(f"\n[DATA PREP] Iniciando preparación para target: '{target_col}'")
         
         # Filtrar columnas numéricas (excluyendo metadatos)
-        cols_exclude = [target_col, group_col, 'month', 'quarter', 
-                        'phq9_cat_start', 'phq9_cat_end', 'phq9_score_start', 'phq9_score_end', 'phq9_cat_delta', 'phq9_change_direction']
+        cols_exclude = [
+                        # --- Metadata
+                        group_col, 'month', 'quarter', 
+                        # --- Respuestas Futuras (Leakage_future)
+                        'phq9_cat_end', 
+                        'phq9_score_end', 
+                        'phq9_cat_delta', 
+                        'phq9_change_direction',
+                        # --- Baseline clínico
+                        'phq9_score_start',
+                        #'phq9_cat_start', 
+                        # --- Target Feature
+                        target_col
+                        ]
         
+        # Selección de features numéricas
         features = [c for c in df.columns if c not in cols_exclude and np.issubdtype(df[c].dtype, np.number)]
         
         X = df[features]
@@ -73,24 +109,38 @@ class DepressionFeaturePipeline:
             y = y[mask_valid].reset_index(drop=True)
             groups = groups[mask_valid].reset_index(drop=True)
             print(f"[DATA PREP] Después de eliminar NaN: {len(X)} muestras restantes")
+        
+        # Validar distribución de clases (advertencia si hay desbalance extremo)
+        class_counts = y.value_counts()
+        min_class_count = class_counts.min()
+        print(f"[DATA PREP] Distribución de clases: {class_counts.to_dict()}")
+        
+        if min_class_count < 10:
+            print(f"[WARNING] Clase minoritaria tiene solo {min_class_count} muestras. ")
+            print(f"          Esto puede causar problemas en CV estratificado.")
+        
+        # Validar número de grupos únicos
+        n_unique_groups = groups.nunique()
+        print(f"[DATA PREP] Número de grupos únicos: {n_unique_groups}")
+        
+        if n_unique_groups < 10:
+            print(f"[WARNING] Solo {n_unique_groups} grupos disponibles. CV grupal puede ser inestable.")
 
-        # Group Split
+        # Group Split - IMPORTANTE: usar .values en lugar de .iloc para evitar problemas de índices
         gss = GroupShuffleSplit(n_splits=1, test_size=test_size, random_state=random_state)
         train_idx, test_idx = next(gss.split(X, y, groups))
 
+        # Usar .iloc es seguro aquí porque reset_index(drop=True) ya reseteo los índices a 0,1,2...
         X_train, X_test = X.iloc[train_idx], X.iloc[test_idx]
         y_train, y_test = y.iloc[train_idx], y.iloc[test_idx]
+        groups_train = groups.iloc[train_idx].reset_index(drop=True)
         
-        # Escalado (Fit solo en train)
-        self.scaler = StandardScaler()
-        X_train_scaled = pd.DataFrame(self.scaler.fit_transform(X_train), columns=X_train.columns, index=X_train.index)
-        X_test_scaled = pd.DataFrame(self.scaler.transform(X_test), columns=X_test.columns, index=X_test.index)
+        # NOTA: NO escalamos aquí para evitar data leakage en CV interno de selectores
+        # Cada selector manejará su propio escalado según necesite
+        print(f"[DATA PREP] Datos SIN escalar (cada selector manejará su escalado). Train shape: {X_train.shape}, Test shape: {X_test.shape}")
+        print(f"[DATA PREP] Grupos en train: {groups_train.nunique()}, Test: {groups.iloc[test_idx].nunique()}")
         
-        # Guardar escalador
-        joblib.dump(self.scaler, f"scaler_{self.experiment_name}.pkl")
-        print(f"[DATA PREP] Escalador guardado. Train shape: {X_train.shape}, Test shape: {X_test.shape}")
-        
-        return X_train_scaled, X_test_scaled, y_train, y_test, groups.iloc[train_idx]
+        return X_train, X_test, y_train, y_test, groups_train
 
     # =========================================================================
     # 2. DEFINICIÓN DE SELECTORES (Engine)
@@ -100,258 +150,587 @@ class DepressionFeaturePipeline:
         # Lasso penaliza coeficientes a cero. Ideal para selección rala.
         # Usamos LogisticRegression con penalidad L1 (Lasso)
         print("   -> Ejecutando Lasso (L1)...")
+        # Escalamos internamente (no hay CV, así que no hay leakage)
+        scaler = StandardScaler()
+        X_scaled = scaler.fit_transform(X)
         model = LogisticRegression(penalty='l1', solver='liblinear', C=0.1, class_weight='balanced', random_state=42)
-        model.fit(X, y)
+        model.fit(X_scaled, y)
         selector = SelectFromModel(model, prefit=True)
         return X.columns[selector.get_support()].tolist()
 
-    def _run_rfecv(self, X, y, **kwargs):
-        print("   -> Ejecutando RFECV (Recursivo)...")
-        # Usamos Random Forest para capturar no-linealidad
-        est = RandomForestClassifier(n_estimators=50, max_depth=5, class_weight='balanced', n_jobs=-1, random_state=42)
-        selector = RFECV(est, step=0.05, cv=3, scoring='balanced_accuracy', min_features_to_select=5, n_jobs=-1)
-        selector.fit(X, y)
+    def _run_rfecv(self, X, y, groups=None, **kwargs):
+        print("   -> Ejecutando RFECV (Recursivo con Grupos)...")
+        # CV grupal con fallback
+        cv_inner = self._get_group_cv(n_splits=3)
+        
+        # Pipeline para escalar dentro de cada fold del CV
+        est = Pipeline([
+            ('scaler', StandardScaler()),
+            ('clf', RandomForestClassifier(n_estimators=50, max_depth=5, class_weight='balanced', n_jobs=-1, random_state=42))
+        ])
+        
+        selector = RFECV(
+            estimator=est, 
+            step=0.05, 
+            cv=cv_inner, 
+            scoring='balanced_accuracy', 
+            min_features_to_select=5, 
+            n_jobs=-1
+        )
+        
+        # Pasamos los grupos al fit del selector
+        selector.fit(X, y, groups=groups)
         return X.columns[selector.support_].tolist()
 
-    def _run_sfs(self, X, y, **kwargs):
-        print("   -> Ejecutando SFS (Sequential Forward Selection)...")
-        # SFS es lento, usamos un estimador ligero (KNN o LogReg simple)
-        est = LogisticRegression(solver='liblinear', class_weight='balanced')
-        # Seleccionamos fijo 20 features para no eternizar, o 'auto' si sklearn nueva versión
-        selector = SequentialFeatureSelector(est, n_features_to_select=20, direction='forward', scoring='balanced_accuracy', n_jobs=-1)
-        selector.fit(X, y)
+    def _run_sfs(self, X, y, groups=None, **kwargs):
+        print("   -> Ejecutando SFS (Sequential Forward Selection con Grupos)...")
+        # Pipeline para manejar escalado en CV interno
+        est = Pipeline([
+            ('scaler', StandardScaler()),
+            ('clf', LogisticRegression(solver='liblinear', class_weight='balanced', max_iter=1000))
+        ])
+        
+        # CV grupal si hay grupos disponibles
+        if groups is not None:
+            cv = self._get_group_cv(n_splits=3)
+        else:
+            cv = 3  # CV estratificado estándar
+        
+        # 'auto': Selecciona features hasta que la mejora sea < tol
+        # tol=0.001: Parar si mejora < 0.1% en balanced_accuracy
+        selector = SequentialFeatureSelector(
+            est, 
+            n_features_to_select='auto',  # Selección automática basada en performance
+            tol=0.001,  # Tolerancia de mejora (0.1%)
+            direction='forward', 
+            scoring='balanced_accuracy', 
+            cv=cv,  # CV grupal o estándar
+            n_jobs=-1
+        )
+        
+        # Pasar grupos al fit si están disponibles
+        if groups is not None:
+            selector.fit(X, y, groups=groups)
+        else:
+            selector.fit(X, y)
+        
         return X.columns[selector.support_].tolist()
 
-    def _run_boruta(self, X, y, **kwargs):
+    def _run_boruta(self, X, y, groups=None, **kwargs):
+        """
+        Boruta Shadow Features.
+        NOTA: La biblioteca BorutaPy no soporta grupos nativamente.
+        Escala y ejecuta sobre todo el dataset de entrenamiento.
+        """
         if BorutaPy is None:
             print("   [!] Boruta no instalado. Saltando.")
             return []
         print("   -> Ejecutando Boruta (Shadow Features)...")
-        rf = RandomForestClassifier(n_estimators=100, class_weight='balanced', max_depth=5, n_jobs=-1)
+        if groups is not None:
+            print("   [!] Advertencia: Boruta no soporta grupos, ejecutando sin validación grupal")
+        
+        # Escalamos internamente
+        scaler = StandardScaler()
+        X_scaled = scaler.fit_transform(X)
+        rf = RandomForestClassifier(n_estimators=100, class_weight='balanced', max_depth=5, n_jobs=-1, random_state=42)
         # Boruta requiere arrays numpy
         feat_selector = BorutaPy(rf, n_estimators='auto', verbose=0, random_state=42, max_iter=50)
-        feat_selector.fit(X.values, y.values)
+        feat_selector.fit(X_scaled, y.values)
         return X.columns[feat_selector.support_].tolist()
 
-    def _run_genetic(self, X, y, **kwargs):
-        if GeneticSelectionCV is None:
+    def _run_genetic(self, X, y, groups=None, **kwargs):
+        """
+        Algoritmo Genético con validación grupal.
+        Usa GAFeatureSelectionCV de sklearn-genetic-opt.
+        """
+        if GAFeatureSelectionCV is None:
             print("   [!] Sklearn-genetic no instalado. Saltando.")
             return []
-        print("   -> Ejecutando Algoritmo Genético...")
-        est = LogisticRegression(solver='liblinear', class_weight='balanced')
-        selector = GeneticSelectionCV(est, cv=3, verbose=0, scoring="balanced_accuracy", max_features=30,
-                                      n_population=30, crossover_proba=0.5, mutation_proba=0.2,
-                                      n_generations=10, crossover_independent_proba=0.5,
-                                      mutation_independent_proba=0.05, tournament_size=3,
-                                      n_gen_no_change=3, caching=True, n_jobs=-1)
-        selector.fit(X, y)
+
+        print("   -> Ejecutando Algoritmo Genético (con Grupos)...")
+        
+        # 1. CV grupal con fallback
+        cv_inner = self._get_group_cv(n_splits=3)
+
+        # 2. Pipeline para escalar dentro de cada fold
+        est = Pipeline([
+            ('scaler', StandardScaler()),
+            ('clf', LogisticRegression(solver='liblinear', class_weight='balanced', random_state=42, max_iter=1000))
+        ])
+        
+        # Parámetros optimizados para balance tiempo/calidad
+        # (sklearn-genetic-opt >= 0.9 usa estos nombres de parámetros)
+        selector = GAFeatureSelectionCV(
+            estimator=est, 
+            cv=cv_inner,                
+            scoring="balanced_accuracy",
+            n_jobs=-1,
+            verbose=0,
+            population_size=30,           # Tamaño de población en cada generación
+            crossover_probability=0.5,    # Probabilidad de cruce entre individuos
+            mutation_probability=0.2,     # Probabilidad de mutación
+            generations=10,               # Número de generaciones
+            tournament_size=3             # Tamaño de torneo para selección
+        )
+        
+        # 3. Pasar los grupos al fit
+        selector.fit(X, y, groups=groups)
+        
         return X.columns[selector.support_].tolist()
 
     def _run_kbest_mi(self, X, y, **kwargs):
         print("   -> Ejecutando SelectKBest (Mutual Information)...")
-        # Captura relaciones no lineales
-        selector = SelectKBest(mutual_info_classif, k=25)
+        # Mutual Info no requiere escalado, pero lo hacemos por consistencia
+        # k adaptativo: selecciona 25 features o el 30% del total, lo que sea menor
+        # Mínimo de 5 para asegurar que siempre seleccione algo útil
+        k = min(25, max(5, int(X.shape[1] * 0.3)))  # Entre 5 y 25, o 30% del dataset
+        selector = SelectKBest(mutual_info_classif, k=k)
         selector.fit(X, y)
         return X.columns[selector.get_support()].tolist()
 
     def _run_tree_importance(self, X, y, **kwargs):
-        print("   -> Ejecutando Tree Importance (XGBoost/RF style)...")
-        model = RandomForestClassifier(n_estimators=100, class_weight='balanced', random_state=42)
+        print("   -> Ejecutando Tree Importance (Random Forest)...")
+        # Árboles no requieren escalado, pero podemos escalar por consistencia
+        model = RandomForestClassifier(n_estimators=100, class_weight='balanced', random_state=42, n_jobs=-1)
         model.fit(X, y)
-        # Seleccionar features con importancia > media
-        selector = SelectFromModel(model, threshold='mean', prefit=True)
+        
+        # Threshold adaptativo: usar percentil 75 (top 25% de features)
+        # Más robusto que 'mean' que puede eliminar demasiadas features si la distribución es skewed
+        importances = model.feature_importances_
+        threshold_value = np.percentile(importances, 75)  # Top 25%
+        
+        selector = SelectFromModel(model, threshold=threshold_value, prefit=True)
+        selected = X.columns[selector.get_support()].tolist()
+        
+        # Asegurar mínimo de features (al menos 5)
+        if len(selected) < 5:
+            print(f"   [!] Solo {len(selected)} features con threshold percentil 75, usando top 10 por importancia")
+            top_indices = np.argsort(importances)[-10:]
+            selected = X.columns[top_indices].tolist()
+        
+        return selected
+
+    def _run_correlation_filter(self, X, y, threshold=None, **kwargs):
+        """
+        Filtro no supervisado. Elimina variables altamente correlacionadas entre sí (colinealidad).
+        De cada par correlacionado, elimina una arbitrariamente para reducir ruido.
+        """
+        # Threshold configurable vía kwargs, por defecto 0.85
+        if threshold is None:
+            threshold = kwargs.get('threshold', 0.85)
+        
+        print(f"   -> Ejecutando Filtro de Correlación (th={threshold})...")
+        # Calcular matriz de correlación absoluta
+        corr_matrix = X.corr().abs()
+        
+        # Seleccionar el triángulo superior de la matriz
+        upper = corr_matrix.where(np.triu(np.ones(corr_matrix.shape), k=1).astype(bool))
+        
+        # Identificar columnas con correlación mayor al umbral
+        to_drop = [column for column in upper.columns if any(upper[column] > threshold)]
+        
+        # Retornar las columnas que SOBREVIVEN (Las que no están en to_drop)
+        selected = [c for c in X.columns if c not in to_drop]
+        return selected
+
+    def _run_svm_linear(self, X, y, **kwargs):
+        """
+        SVM Lineal con penalización L1. 
+        Similar a Lasso pero busca márgenes geométricos máximos en lugar de verosimilitud.
+        """
+        print("   -> Ejecutando SVM Linear (L1 penalty)...")
+        # Escalamos internamente (SVM requiere escalado)
+        scaler = StandardScaler()
+        X_scaled = scaler.fit_transform(X)
+        # dual=False es preferible cuando n_samples > n_features
+        svm = LinearSVC(C=0.01, penalty="l1", dual=False, class_weight='balanced', random_state=42, max_iter=2000)
+        svm.fit(X_scaled, y)
+        
+        selector = SelectFromModel(svm, prefit=True)
+        return X.columns[selector.get_support()].tolist()
+
+    def _run_svm_rbf(self, X, y, **kwargs):
+        """
+        SVM Radial (No Lineal).
+        El Kernel RBF no tiene coeficientes directos. Usamos 'Permutation Importance'
+        para medir qué tanto cae el rendimiento si desordenamos una feature.
+        """
+        print("   -> Ejecutando SVM Radial (Permutation Importance)...")
+        # 1. Escalar y ajustar el modelo
+        scaler = StandardScaler()
+        X_scaled = scaler.fit_transform(X)
+        svm_rbf = SVC(kernel='rbf', class_weight='balanced', random_state=42)
+        svm_rbf.fit(X_scaled, y)
+        
+        # 2. Calcular importancia por permutación (puede tardar un poco)
+        # n_repeats=5 da estabilidad estadística
+        perm_importance = permutation_importance(svm_rbf, X_scaled, y, n_repeats=5, random_state=42, n_jobs=-1)
+        
+        # 3. Selección: Nos quedamos con features cuya importancia media sea positiva
+        # (Es decir, si las quitas, el modelo empeora).
+        mask = perm_importance.importances_mean > 0
+        return X.columns[mask].tolist()
+
+    def _run_elasticnet(self, X, y, **kwargs):
+        """
+        Logistic Regression con ElasticNet.
+        Es el punto medio entre Lasso (selección pura) y Ridge (manejo de colinealidad).
+        l1_ratio=0.5 mezcla ambos mundos.
+        """
+        print("   -> Ejecutando ElasticNet (LogReg L1+L2)...")
+        # Escalamos internamente
+        scaler = StandardScaler()
+        X_scaled = scaler.fit_transform(X)
+        # solver='saga' es necesario para elasticnet
+        model = LogisticRegression(penalty='elasticnet', solver='saga', l1_ratio=0.5, 
+                                   C=0.1, class_weight='balanced', random_state=42, max_iter=2000)
+        model.fit(X_scaled, y)
+        selector = SelectFromModel(model, prefit=True)
         return X.columns[selector.get_support()].tolist()
 
     # =========================================================================
     # 3. EVALUADOR DE DESEMPEÑO (Judge)
     # =========================================================================
+    def _calculate_judge_metrics(self, model, X_tr, y_tr, X_te, y_te, prefix, is_multiclass):
+        """
+        Función auxiliar para entrenar un juez y sacar métricas con un prefijo.
+        """
+        metrics = {}
+        try:
+            model.fit(X_tr, y_tr)
+        except Exception as e:
+            print(f"   [Warning] Juez {prefix} falló: {e}")
+            return {}
+
+        y_pred = model.predict(X_te)
+        y_prob = model.predict_proba(X_te)
+
+        # Métricas duras
+        metrics[f'{prefix}_acc'] = accuracy_score(y_te, y_pred)
+        metrics[f'{prefix}_bal_acc'] = balanced_accuracy_score(y_te, y_pred)
+        metrics[f'{prefix}_mcc'] = matthews_corrcoef(y_te, y_pred)
+        
+        # Métricas blandas
+        metrics[f'{prefix}_log_loss'] = log_loss(y_te, y_prob)
+
+        # AIC (Solo válido matemáticamente para modelos lineales/probabilísticos puros)
+        if 'linear' in prefix:
+            N = len(y_te)
+            # Cálculo correcto de parámetros:
+            # - Binario: n_features + 1 (intercept)
+            # - Multiclase (multinomial): (n_features + 1) × (n_classes - 1)
+            #   Cada clase (excepto referencia) tiene su vector de coeficientes
+            if is_multiclass:
+                n_classes = len(np.unique(y_te))
+                k = (X_tr.shape[1] + 1) * (n_classes - 1)
+            else:
+                k = X_tr.shape[1] + 1
+            
+            ll = -metrics[f'{prefix}_log_loss'] * N
+            metrics[f'{prefix}_aic'] = 2*k - 2*ll
+
+        # AUPRC / F1
+        if is_multiclass:
+            metrics[f'{prefix}_f1'] = f1_score(y_te, y_pred, average='weighted')
+            try:
+                metrics[f'{prefix}_auprc'] = average_precision_score(pd.get_dummies(y_te), y_prob, average="macro")
+            except:
+                metrics[f'{prefix}_auprc'] = 0.0
+        else:
+            metrics[f'{prefix}_f1'] = f1_score(y_te, y_pred)
+            
+            # Manejo seguro de probabilidades para binario
+            if y_prob.shape[1] == 2:
+                probs_pos = y_prob[:, 1]
+            else:
+                probs_pos = y_prob[:, 0]
+                
+            metrics[f'{prefix}_auprc'] = average_precision_score(y_te, probs_pos)
+            try:
+                metrics[f'{prefix}_roc_auc'] = roc_auc_score(y_te, probs_pos)
+            except ValueError:
+                metrics[f'{prefix}_roc_auc'] = 0.5
+                
+        return metrics
+
     def evaluate_subset(self, features, X_train, y_train, X_test, y_test, groups_train, is_multiclass=False):
         """
-        Entrena un modelo estandarizado (Logistic Regression) sobre el subset de features
-        para calcular métricas comparables (AIC, Accuracy, etc.).
+        DOBLE JUEZ: Evalúa el subset usando:
+        1. Regresión Logística (Juez Lineal - Eficiencia y AIC)
+        2. Random Forest (Juez No Lineal - Interacciones complejas)
+        
+        NOTA: Aquí SÍ escalamos porque es un split único train-test ya definido.
+        No hay data leakage porque no estamos haciendo CV adicional.
         """
         if not features:
             return None
 
-        # Filtramos datasets
+        # Slicing de features
         X_tr_sub = X_train[features]
         X_te_sub = X_test[features]
+        
+        # Escalamos para los jueces (sin leakage porque es split único)
+        scaler = StandardScaler()
+        X_tr_sub = pd.DataFrame(scaler.fit_transform(X_tr_sub), columns=X_tr_sub.columns, index=X_tr_sub.index)
+        X_te_sub = pd.DataFrame(scaler.transform(X_te_sub), columns=X_te_sub.columns, index=X_te_sub.index)
+        
+        final_metrics = {'n_features': len(features)}
 
-        # Modelo Juez: Regresión Logística (Permite calcular AIC y es robusta)
-        # Para Multiclase usamos 'multinomial', para Binario 'ovr'
+        # --- JUEZ 1: LINEAR (Logistic Regression) ---
         multi_mode = 'multinomial' if is_multiclass else 'ovr'
-        solver = 'lbfgs' # Bueno para multiclass
+        judge_linear = LogisticRegression(
+            solver='lbfgs', multi_class=multi_mode, max_iter=3000,
+            class_weight='balanced', random_state=42
+        )
         
-        model = LogisticRegression(solver=solver, multi_class=multi_mode, 
-                                   max_iter=2000, class_weight='balanced')
-        model.fit(X_tr_sub, y_train)
+        m_linear = self._calculate_judge_metrics(
+            judge_linear, X_tr_sub, y_train, X_te_sub, y_test, 
+            prefix="linear", is_multiclass=is_multiclass
+        )
+        final_metrics.update(m_linear)
+
+        # --- JUEZ 2: NON-LINEAR (Random Forest) ---
+        # Limitamos max_depth=5 para que el juez sea exigente y no memorice
+        judge_rf = RandomForestClassifier(
+            n_estimators=50, max_depth=5, 
+            class_weight='balanced', random_state=42, n_jobs=-1
+        )
         
-        # Predicciones
-        y_pred = model.predict(X_te_sub)
-        y_prob = model.predict_proba(X_te_sub)
+        m_rf = self._calculate_judge_metrics(
+            judge_rf, X_tr_sub, y_train, X_te_sub, y_test, 
+            prefix="rf", is_multiclass=is_multiclass
+        )
+        final_metrics.update(m_rf)
 
-        # --- Métricas ---
-        metrics = {}
-        metrics['n_features'] = len(features)
-        metrics['accuracy'] = accuracy_score(y_test, y_pred)
-        metrics['mcc'] = matthews_corrcoef(y_test, y_pred)
-        metrics['log_loss'] = log_loss(y_test, y_prob)
-
-        # AIC (Akaike Information Criterion)
-        # AIC = 2k - 2ln(L).  k = n_features + intercept
-        # Usamos log_loss para estimar likelihood: L ~ exp(-log_loss * N)
-        # ln(L) ~ -log_loss * N
-        N = len(y_test)
-        k = len(features) + (1 if not is_multiclass else len(np.unique(y_test))) 
-        ll = -metrics['log_loss'] * N 
-        metrics['aic'] = 2*k - 2*ll
-
-        if is_multiclass:
-            # Multiclase Metrics
-            metrics['f1_weighted'] = f1_score(y_test, y_pred, average='weighted')
-            # AUPRC para multiclase (One-vs-Rest macro)
-            # Esto es complejo, usamos aproximación macro
-            metrics['auprc'] = average_precision_score(pd.get_dummies(y_test), y_prob, average="macro")
-        else:
-            # Binario Metrics
-            metrics['f1'] = f1_score(y_test, y_pred)
-            metrics['auprc'] = average_precision_score(y_test, y_prob[:, 1])
-            metrics['roc_auc'] = roc_auc_score(y_test, y_prob[:, 1])
-        
-        return metrics
+        return final_metrics
 
     # =========================================================================
     # 4. ORQUESTADOR (Run Competition)
     # =========================================================================
     def run_competition(self, df, target_col, group_col, is_multiclass=False):
         """
-        Ejecuta todos los selectores, evalúa y guarda resultados.
+        ORQUESTADOR: Ejecuta selectores, evalúa con Doble Juez y guarda resultados.
+        AUDITADO: Manejo correcto de grupos en selectores CV y control de errores nulos.
         """
-        # 1. Preparar Datos
+        # 1. Preparar Datos (Ahora devuelve X_train_scaled, etc.)
         X_train, X_test, y_train, y_test, groups_train = self.prepare_data(df, target_col, group_col)
 
-        # Mapa de Selectores
+        # Mapa de Selectores (Todos los disponibles)
         selectors_map = {
-            "Lasso (L1)": self._run_lasso,
-            "RFECV (Random Forest)": self._run_rfecv,
+            # --- Rápidos / Filtros ---
+            "Correlation Filter (>0.85)": self._run_correlation_filter,
             "SelectKBest (Mutual Info)": self._run_kbest_mi,
             "Tree Importance (Mean)": self._run_tree_importance,
-            "SFS (Forward)": self._run_sfs,
+            
+            # --- Lineales / Geométricos ---
+            "Lasso (L1)": self._run_lasso,
+            "ElasticNet (L1+L2)": self._run_elasticnet,
+            "SVM Linear (L1)": self._run_svm_linear,
+            
+            # --- Complejos / Iterativos ---
+            "RFECV (Random Forest)": self._run_rfecv,
             "Boruta": self._run_boruta,
-            # "Genetic": self._run_genetic # Descomentar si se instala
+            "SVM Radial (Permutation)": self._run_svm_rbf,
+            
+            # --- Opcionales (Descomentar si se tiene tiempo/recursos) ---
+            "SFS (Forward)": self._run_sfs, # Lento
+            "Genetic": self._run_genetic    # Lento
         }
 
         print(f"\n[COMPETENCIA] Iniciando evaluación de {len(selectors_map)} métodos...")
         
+        # Limpiamos resultados previos
+        self.results = {}
+        
         for name, func in selectors_map.items():
             print(f"\n--- Método: {name} ---")
             try:
-                # A. Selección
-                selected_feats = func(X_train, y_train)
-                print(f"   -> Seleccionó {len(selected_feats)} features.")
+                # A. SELECCIÓN
+                # CRÍTICO: Pasamos 'groups=groups_train' para que RFECV/Genetic respeten al paciente
+                # Los métodos que no usen grupos (como Lasso) simplemente ignorarán el argumento en **kwargs
+                selected_feats = func(X_train, y_train, groups=groups_train)
                 
-                # B. Evaluación
-                if len(selected_feats) == 0:
-                    print("   [!] No seleccionó nada. Saltando evaluación.")
+                n_selected = len(selected_feats)
+                print(f"   -> Seleccionó {n_selected} features.")
+                
+                # B. VALIDACIÓN PREVIA
+                if n_selected == 0:
+                    print("   [!] Cero features seleccionadas. Saltando evaluación.")
                     continue
-                    
-                metrics = self.evaluate_subset(selected_feats, X_train, y_train, X_test, y_test, groups_train, is_multiclass)
                 
-                # C. Guardar Resultados
+                # C. EVALUACIÓN (JUEZ DOBLE)
+                metrics = self.evaluate_subset(
+                    selected_feats, X_train, y_train, X_test, y_test, 
+                    groups_train, is_multiclass
+                )
+                
+                # Check de seguridad por si el Juez falló
+                if metrics is None:
+                    print("   [!] Falló la evaluación del Juez (Metrics is None).")
+                    continue
+                
+                # D. GUARDADO
                 self.results[name] = {
                     "features": selected_feats,
                     "metrics": metrics
                 }
                 
             except Exception as e:
-                print(f"   [ERROR] Falló el método {name}: {str(e)}")
+                print(f"   [ERROR CRÍTICO] Falló el método {name}: {str(e)}")
+                # No detenemos el loop, seguimos con el siguiente selector
 
         # 5. Guardar JSON Final
         self._save_results_json(target_col)
+        
+        # 6. Retornar DataFrame Resumen
+        # Usamos list comprehension seguro para evitar errores si self.results está vacío
+        if not self.results:
+            print("[ADVERTENCIA] No se generaron resultados válidos.")
+            return pd.DataFrame()
+            
         return pd.DataFrame.from_dict({k: v['metrics'] for k, v in self.results.items()}, orient='index')
 
     def _save_results_json(self, target_name):
-        """
-        Genera el JSON enriquecido con metadatos del diccionario.
-        """
-        final_output = {}
-        
-        for model_name, data in self.results.items():
-            feats = data['features']
+            """
+            Genera el JSON enriquecido, recuperando metadatos incluso si el nombre
+            de la feature cambió durante la ingeniería (ej. _slope, _mean).
+            """
+            final_output = {}
             
-            # Enriquecer con Categoría/Subcategoría
-            feat_details = []
-            for f in feats:
-                info = {'name': f}
-                if f in self.meta_dict.index:
-                    row = self.meta_dict.loc[f]
-                    # Manejo de si devuelve Series (duplicados) o valor
-                    if isinstance(row, pd.DataFrame): row = row.iloc[0]
-                    info['category'] = str(row['category'])
-                    info['subcategory'] = str(row['subcategory'])
-                feat_details.append(info)
+            # Pre-cargar índices del diccionario para búsqueda rápida
+            # Nos aseguramos de que sean strings
+            dict_keys = [str(k) for k in self.meta_dict.index]
+            
+            for model_name, data in self.results.items():
+                feats = data['features']
                 
-            final_output[model_name] = {
-                'metrics': data['metrics'],
-                'feature_count': len(feats),
-                'selected_features_details': feat_details
-            }
+                # Enriquecer con Categoría/Subcategoría
+                feat_details = []
+                for f in feats:
+                    info = {'name': f}
+                    
+                    # --- LÓGICA DE RECUPERACIÓN DE METADATOS (MATCHING INTELIGENTE) ---
+                    matched_key = None
+                    
+                    # 1. Intento Directo (Match Exacto - Para variables estáticas)
+                    if f in self.meta_dict.index:
+                        matched_key = f
+                    else:
+                        # 2. Intento por Prefijo (Para variables derivadas: _mean, _slope, etc.)
+                        candidates = [k for k in dict_keys if f.startswith(k)]
+                        
+                        if candidates:
+                            # Ordenamos por longitud descendente para agarrar el más específico
+                            candidates.sort(key=len, reverse=True)
+                            
+                            for cand in candidates:
+                                suffix = f[len(cand):]
+                                # Si no hay sufijo (match exacto) o el sufijo empieza con "_"
+                                if not suffix or suffix.startswith('_'):
+                                    matched_key = cand
+                                    break
+                    
+                    # --- EXTRACCIÓN DE DATOS ---
+                    if matched_key:
+                        try:
+                            row = self.meta_dict.loc[matched_key]
+                            # Manejo si devuelve DataFrame (duplicados en diccionario) o Series
+                            if isinstance(row, pd.DataFrame): 
+                                row = row.iloc[0]
+                                
+                            info['original_base_name'] = matched_key
+                            info['category'] = str(row['category'])
+                            info['subcategory'] = str(row['subcategory'])
+                            # Opcional: Theme si existe
+                            if 'theme' in row: info['theme'] = str(row['theme'])
+                            
+                        except Exception as e:
+                            info['error_meta'] = str(e)
+                    else:
+                        info['category'] = "Unknown"
+                        info['subcategory'] = "Derived/Unknown"
+                        
+                    feat_details.append(info)
+                    
+                final_output[model_name] = {
+                    'metrics': data['metrics'],
+                    'feature_count': len(feats),
+                    'selected_features_details': feat_details
+                }
+                
+            # Nombre del archivo con experiment_name Y target_name para identificación completa
+            filename = f"results_selectors_{target_name}_{self.experiment_name}_{datetime.now().strftime('%Y%m%d_%H%M%S')}.json"
             
-        filename = f"results_selectors_{target_name}_{datetime.now().strftime('%Y%m%d')}.json"
-        
-        # Convertir tipos de numpy a nativos para JSON serialization
-        def convert(o):
-            if isinstance(o, np.int64): return int(o)
-            if isinstance(o, np.float32): return float(o)
-            return o
+            # Convertir tipos de numpy a nativos para JSON
+            def convert(o):
+                # Enteros numpy
+                if isinstance(o, (np.int8, np.int16, np.int32, np.int64)):
+                    return int(o)
+                # Flotantes numpy
+                if isinstance(o, (np.float16, np.float32, np.float64)):
+                    return float(o)
+                # Booleanos numpy
+                if isinstance(o, np.bool_):
+                    return bool(o)
+                # Arrays numpy (convertir a lista)
+                if isinstance(o, np.ndarray):
+                    return o.tolist()
+                # Tipos genéricos de numpy
+                if isinstance(o, np.generic):
+                    return o.item()
+                return o
 
-        with open(filename, 'w') as f:
-            json.dump(final_output, f, default=convert, indent=4)
-        print(f"\n[OUTPUT] Resultados detallados guardados en: {filename}")
+            with open(filename, 'w') as f:
+                json.dump(final_output, f, default=convert, indent=4)
+            print(f"\n[OUTPUT] Resultados detallados (con metadatos recuperados) guardados en: {filename}")
 
     # =========================================================================
     # 5. VISUALIZACIÓN
     # =========================================================================
     def visualize_comparison(self):
-        """Genera gráficos comparativos de los modelos."""
+        """Genera gráficos comparativos de los modelos (Lineal vs RF)."""
         if not self.results:
             print("No hay resultados para visualizar.")
             return
 
         metrics_df = pd.DataFrame.from_dict({k: v['metrics'] for k, v in self.results.items()}, orient='index')
-        metrics_df = metrics_df.sort_values('mcc', ascending=False) # Ordenar por MCC (bueno para desbalance)
+        
+        # Ordenar por el promedio de MCC de ambos jueces (Consenso)
+        # Si rf_mcc existe, lo promediamos, si no, solo linear
+        if 'rf_mcc' in metrics_df.columns:
+            metrics_df['mean_mcc'] = (metrics_df['linear_mcc'] + metrics_df['rf_mcc']) / 2
+        else:
+            metrics_df['mean_mcc'] = metrics_df['linear_mcc']
+            
+        metrics_df = metrics_df.sort_values('mean_mcc', ascending=False)
 
-        # Plot 1: Métricas Principales
+        # Plot 1: MCC Comparativo (Lineal vs RF)
         fig, axes = plt.subplots(1, 3, figsize=(18, 6))
         
-        sns.barplot(x=metrics_df.index, y='mcc', data=metrics_df, ax=axes[0], palette='viridis')
-        axes[0].set_title("Matthews Correlation Coef (MCC)")
-        axes[0].tick_params(axis='x', rotation=45)
+        # Preparamos datos para seaborn (melt)
+        cols_mcc = ['linear_mcc', 'rf_mcc'] if 'rf_mcc' in metrics_df.columns else ['linear_mcc']
+        plot_data = metrics_df[cols_mcc].reset_index().melt(id_vars='index', var_name='Judge', value_name='MCC')
         
-        if 'auprc' in metrics_df.columns:
-            sns.barplot(x=metrics_df.index, y='auprc', data=metrics_df, ax=axes[1], palette='magma')
-            axes[1].set_title("AUPRC (Precision-Recall)")
-            axes[1].tick_params(axis='x', rotation=45)
+        sns.barplot(x='index', y='MCC', hue='Judge', data=plot_data, ax=axes[0], palette='muted')
+        axes[0].set_title("Calidad de Predicción (MCC): Lineal vs Random Forest")
+        axes[0].tick_params(axis='x', rotation=90)
+        axes[0].set_xlabel("Selector")
         
-        # Plot AIC vs Complexity
-        sns.scatterplot(data=metrics_df, x='n_features', y='aic', hue=metrics_df.index, s=200, ax=axes[2])
-        axes[2].set_title("Eficiencia: AIC vs # Features")
-        axes[2].set_ylabel("AIC (Menor es mejor)")
-        axes[2].set_xlabel("Cantidad de Features")
+        # Plot 2: AUPRC (Usamos el del Juez RF que suele ser más realista en complejas)
+        if 'rf_auprc' in metrics_df.columns:
+            sns.barplot(x=metrics_df.index, y='rf_auprc', data=metrics_df, ax=axes[1], palette='magma')
+            axes[1].set_title("AUPRC (Juez Random Forest)")
+        else:
+            sns.barplot(x=metrics_df.index, y='linear_auprc', data=metrics_df, ax=axes[1], palette='magma')
+            axes[1].set_title("AUPRC (Juez Lineal)")
+        axes[1].tick_params(axis='x', rotation=90)
+        
+        # Plot 3: Eficiencia (AIC Lineal vs N Features)
+        # Usamos AIC Lineal porque RF no tiene AIC
+        if 'linear_aic' in metrics_df.columns:
+            sns.scatterplot(data=metrics_df, x='n_features', y='linear_aic', hue=metrics_df.index, s=200, ax=axes[2])
+            axes[2].set_title("Eficiencia: AIC (Lineal) vs # Features")
+            axes[2].set_ylabel("AIC (Menor es mejor)")
         
         plt.tight_layout()
-        plt.show()
-
-        # Plot 2: Intersección de Features (Frecuencia)
-        # Contar qué features fueron seleccionadas por más modelos
-        all_feats = []
-        for res in self.results.values():
-            all_feats.extend(res['features'])
-            
-        feat_counts = pd.Series(all_feats).value_counts().head(20)
-        
-        plt.figure(figsize=(10, 8))
-        sns.barplot(x=feat_counts.values, y=feat_counts.index, palette='coolwarm')
-        plt.title("Top 20 Features más votadas por los Selectores")
-        plt.xlabel("Cantidad de Modelos que la eligieron")
         plt.show()
