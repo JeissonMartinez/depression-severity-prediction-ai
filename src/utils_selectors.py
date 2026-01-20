@@ -6,6 +6,7 @@
 import pandas as pd
 import numpy as np
 import json
+import os
 import matplotlib.pyplot as plt
 import seaborn as sns
 from datetime import datetime
@@ -683,6 +684,89 @@ class DepressionFeaturePipeline:
             with open(filename, 'w') as f:
                 json.dump(final_output, f, default=convert, indent=4)
             print(f"\n[OUTPUT] Resultados detallados (con metadatos recuperados) guardados en: {filename}")
+            
+            # Exportar también a CSVs para análisis manual
+            self._export_features_to_csv(target_name, final_output)
+
+    def _export_features_to_csv(self, target_name, final_output):
+        """
+        Exporta las features seleccionadas a archivos CSV para análisis manual.
+        Genera:
+        1. CSV resumen: Matriz de selección (features x métodos)
+        2. CSVs individuales: Features seleccionadas por cada método con metadatos
+        
+        Los archivos se guardan en: features/{experiment_name}/
+        """
+        timestamp = datetime.now().strftime('%Y%m%d_%H%M%S')
+        
+        # Crear directorio de salida (mismo que JSON para mantener todo organizado)
+        output_dir = os.path.join('features', self.experiment_name)
+        os.makedirs(output_dir, exist_ok=True)
+        
+        # 1. CSV RESUMEN: Matriz de selección
+        print("\n[CSV EXPORT] Generando matriz de selección...")
+        
+        # Recolectar todas las features únicas
+        all_features = set()
+        for model_data in final_output.values():
+            for feat_info in model_data['selected_features_details']:
+                all_features.add(feat_info['name'])
+        
+        # Crear matriz: cada fila es una feature, cada columna es un método
+        summary_rows = []
+        for feat in sorted(all_features):
+            row = {
+                'feature': feat,
+                'selection_count': 0  # Cuántos métodos la seleccionaron
+            }
+            
+            # Por cada método, marcar si seleccionó esta feature
+            for method_name, model_data in final_output.items():
+                selected_names = [f['name'] for f in model_data['selected_features_details']]
+                if feat in selected_names:
+                    row[method_name] = 'X'
+                    row['selection_count'] += 1
+                else:
+                    row[method_name] = ''
+            
+            summary_rows.append(row)
+        
+        # Ordenar por selection_count descendente (features más votadas primero)
+        summary_rows.sort(key=lambda x: x['selection_count'], reverse=True)
+        
+        # Guardar CSV resumen
+        df_summary = pd.DataFrame(summary_rows)
+        summary_filename = os.path.join(output_dir, f"features_summary_{target_name}_{self.experiment_name}_{timestamp}.csv")
+        df_summary.to_csv(summary_filename, index=False)
+        print(f"[CSV EXPORT] ✓ Matriz de selección guardada: {summary_filename}")
+        print(f"             {len(all_features)} features únicas, {len(final_output)} métodos")
+        
+        # 2. CSVs INDIVIDUALES por método
+        print("[CSV EXPORT] Generando CSVs individuales por método...")
+        
+        for method_name, model_data in final_output.items():
+            # Nombre seguro para archivo (remover caracteres especiales)
+            safe_method = method_name.replace(' ', '_').replace('(', '').replace(')', '').replace('>', 'gt').replace('<', 'lt')
+            
+            # Convertir detalles a DataFrame
+            features_details = model_data['selected_features_details']
+            if not features_details:
+                print(f"             ⊘ {method_name}: Sin features seleccionadas")
+                continue
+            
+            df_method = pd.DataFrame(features_details)
+            
+            # Agregar métricas del modelo como columnas repetidas (para contexto)
+            for metric_name, metric_value in model_data['metrics'].items():
+                df_method[f'metric_{metric_name}'] = metric_value
+            
+            # Guardar
+            method_filename = os.path.join(output_dir, f"features_{safe_method}_{target_name}_{self.experiment_name}_{timestamp}.csv")
+            df_method.to_csv(method_filename, index=False)
+            print(f"             ✓ {method_name}: {len(features_details)} features → {method_filename}")
+        
+        print(f"\n[CSV EXPORT] ✓ Exportación CSV completada ({len(final_output) + 1} archivos generados)")
+        print(f"[CSV EXPORT] ✓ Archivos guardados en: {output_dir}/")
 
     # =========================================================================
     # 5. VISUALIZACIÓN
