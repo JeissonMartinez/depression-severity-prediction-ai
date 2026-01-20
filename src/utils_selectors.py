@@ -36,6 +36,11 @@ try:
 except ImportError:
     GAFeatureSelectionCV = None
 
+try:
+    from tqdm import tqdm
+except ImportError:
+    tqdm = None
+
 from sklearn.svm import SVC, LinearSVC
 from sklearn.inspection import permutation_importance
 
@@ -77,7 +82,11 @@ class DepressionFeaturePipeline:
     pipeline.setup_logging(log_file="custom_logs/production_run.log")
     results = pipeline.run_competition(df, target_col='target_binary_risk', group_col='id_participant')
     
-    NOTA: Todos los logs se guardan automáticamente en features/{experiment_name}/logs/pipeline_YYYYMMDD_HHMMSS.log
+    CARACTERÍSTICAS:
+    - Logs automáticos en features/{experiment_name}/logs/pipeline_YYYYMMDD_HHMMSS.log
+    - Progress bar automática si tqdm está instalado (pip install tqdm)
+    - Si tqdm no está disponible, funciona sin progress bar
+    - Exports automáticos: JSON + CSVs en features/{experiment_name}/
     """
     
     def __init__(self, dictionary_df, experiment_name="depression_risk_v1", config=None, verbose=True):
@@ -843,7 +852,18 @@ class DepressionFeaturePipeline:
         # Limpiamos resultados previos
         self.results = {}
         
-        for name, func in selectors_map.items():
+        # Progress bar condicional (solo si tqdm está disponible)
+        selectors_iter = selectors_map.items()
+        if tqdm is not None:
+            selectors_iter = tqdm(
+                selectors_iter, 
+                desc="Selectores", 
+                total=len(selectors_map),
+                unit="método",
+                bar_format='{l_bar}{bar}| {n_fmt}/{total_fmt} [{elapsed}<{remaining}]'
+            )
+        
+        for name, func in selectors_iter:
             self.logger.info(f"--- Método: {name} ---")
             try:
                 # A. SELECCIÓN
