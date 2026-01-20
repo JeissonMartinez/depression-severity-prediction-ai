@@ -97,12 +97,46 @@ class DepressionFeaturePipeline:
     pipeline.setup_logging(log_file="custom_logs/production_run.log")
     results = pipeline.run_competition(df, target_col='target_binary_risk', group_col='id_participant')
     
+    # 8. Selección de selectores por grupo (solo rápidos para pruebas)
+    pipeline = DepressionFeaturePipeline(dictionary_df, experiment_name="exp_quick_test")
+    results = pipeline.run_competition(
+        df, target_col='target_binary_risk', group_col='id_participant',
+        selectors='fast'  # Solo: Correlation, SelectKBest, Tree Importance
+    )
+    
+    # 9. Selección de selectores por grupo (solo lentos para análisis profundo)
+    pipeline = DepressionFeaturePipeline(dictionary_df, experiment_name="exp_deep_analysis")
+    results = pipeline.run_competition(
+        df, target_col='target_binary_risk', group_col='id_participant',
+        selectors='slow'  # Solo: RFECV, SFS, Boruta, Genetic
+    )
+    
+    # 10. Lista personalizada de selectores
+    pipeline = DepressionFeaturePipeline(dictionary_df, experiment_name="exp_custom_selectors")
+    results = pipeline.run_competition(
+        df, target_col='target_binary_risk', group_col='id_participant',
+        selectors=['Lasso (L1)', 'RFECV (RandomForest)', 'Genetic Algorithm']
+    )
+    
+    # 11. Todos los selectores excepto algunos (exclusión)
+    pipeline = DepressionFeaturePipeline(dictionary_df, experiment_name="exp_no_slow")
+    results = pipeline.run_competition(
+        df, target_col='target_binary_risk', group_col='id_participant',
+        exclude_selectors=['Genetic Algorithm', 'Boruta']  # Excluir los más lentos
+    )
+    
+    # 12. Consultar selectores disponibles
+    pipeline = DepressionFeaturePipeline(dictionary_df, experiment_name="exp_info")
+    print("Selectores rápidos:", pipeline.get_available_selectors('fast'))
+    print("Todos los selectores:", pipeline.get_available_selectors())
+    
     CARACTERÍSTICAS:
     - Logs automáticos en features/{experiment_name}/logs/pipeline_YYYYMMDD_HHMMSS.log
     - Progress bar automática si tqdm está instalado (solo en modo secuencial)
     - Paralelización opcional con n_jobs (1=secuencial, >1=paralelo, -1=todos los cores)
     - Si tqdm no está disponible, funciona sin progress bar
     - Exports automáticos: JSON + CSVs en features/{experiment_name}/
+    - Selección flexible de selectores (grupos predefinidos o lista personalizada)
     
     NOTA PARALELIZACIÓN:
     - n_jobs=1 (default): Secuencial, logs ordenados, progress bar visible
@@ -193,6 +227,14 @@ class DepressionFeaturePipeline:
         self.config = default_config.copy()
         if config is not None:
             self.config.update(config)
+        
+        # Grupos predefinidos de selectores (clasificados por velocidad/complejidad)
+        self.selector_groups = {
+            'fast': ['Correlation Filter', 'SelectKBest (f_classif)', 'Tree Importance (RandomForest)'],
+            'medium': ['Lasso (L1)', 'SVM Linear (L1)', 'ElasticNet (L1+L2)', 'SVM RBF (Permutation)'],
+            'slow': ['RFECV (RandomForest)', 'SFS (LogisticRegression)', 'Boruta', 'Genetic Algorithm'],
+            'all': None  # None significa todos los selectores disponibles
+        }
     
     def _setup_logging(self):
         """
@@ -326,6 +368,135 @@ class DepressionFeaturePipeline:
             # Fallback a CV por grupos sin estratificación
             self.logger.warning("StratifiedGroupKFold no disponible, usando GroupKFold")
             return GroupKFold(n_splits=n_splits)
+
+    def get_available_selectors(self, group=None):
+        """
+        Devuelve la lista de selectores disponibles.
+        
+        :param group: Si se especifica, devuelve solo los selectores del grupo ('fast', 'medium', 'slow').
+                      Si es None, devuelve TODOS los selectores.
+        :return: Lista de nombres de selectores disponibles.
+        
+        EJEMPLOS:
+        >>> pipeline.get_available_selectors('fast')
+        ['Correlation Filter', 'SelectKBest (f_classif)', 'Tree Importance (RandomForest)']
+        
+        >>> pipeline.get_available_selectors()
+        ['Correlation Filter (>0.85)', 'SelectKBest (Mutual Info)', ...]  # Todos
+        """
+        # Mapa completo de selectores disponibles (nombres reales del sistema)
+        all_selectors = [
+            "Correlation Filter (>0.85)",
+            "SelectKBest (Mutual Info)",
+            "Tree Importance (Mean)",
+            "Lasso (L1)",
+            "ElasticNet (L1+L2)",
+            "SVM Linear (L1)",
+            "RFECV (Random Forest)",
+            "Boruta",
+            "SVM Radial (Permutation)",
+            "SFS (Forward)",
+            "Genetic"
+        ]
+        
+        if group is None:
+            return all_selectors
+        
+        if group not in self.selector_groups:
+            self.logger.error(f"Grupo '{group}' no existe. Opciones: {list(self.selector_groups.keys())}")
+            return []
+        
+        # Mapeo de nombres simplificados a nombres reales
+        name_mapping = {
+            'Correlation Filter': 'Correlation Filter (>0.85)',
+            'SelectKBest (f_classif)': 'SelectKBest (Mutual Info)',
+            'Tree Importance (RandomForest)': 'Tree Importance (Mean)',
+            'Lasso (L1)': 'Lasso (L1)',
+            'SVM Linear (L1)': 'SVM Linear (L1)',
+            'ElasticNet (L1+L2)': 'ElasticNet (L1+L2)',
+            'SVM RBF (Permutation)': 'SVM Radial (Permutation)',
+            'RFECV (RandomForest)': 'RFECV (Random Forest)',
+            'SFS (LogisticRegression)': 'SFS (Forward)',
+            'Boruta': 'Boruta',
+            'Genetic Algorithm': 'Genetic'
+        }
+        
+        # Obtener selectores del grupo
+        group_selectors = self.selector_groups.get(group, [])
+        if group_selectors is None:  # 'all' devuelve None
+            return all_selectors
+        
+        # Convertir nombres simplificados a nombres reales
+        return [name_mapping.get(s, s) for s in group_selectors]
+    
+    def _filter_selectors(self, selectors_map, selectors='all', exclude_selectors=None):
+        """
+        Filtra el mapa de selectores según los parámetros especificados.
+        
+        :param selectors_map: Diccionario completo {nombre: función}
+        :param selectors: 'all', grupo ('fast', 'medium', 'slow'), o lista de nombres
+        :param exclude_selectors: Lista de selectores a excluir (opcional)
+        :return: Diccionario filtrado {nombre: función}
+        """
+        # PASO 1: Determinar selectores a incluir
+        if isinstance(selectors, str):
+            # Opción grupo predefinido
+            if selectors == 'all':
+                selected_names = list(selectors_map.keys())
+            elif selectors in self.selector_groups:
+                selected_names = self.get_available_selectors(selectors)
+            else:
+                self.logger.error(f"Grupo '{selectors}' no válido. Usando 'all'.")
+                selected_names = list(selectors_map.keys())
+        elif isinstance(selectors, list):
+            # Opción lista personalizada
+            selected_names = selectors
+        else:
+            self.logger.error(f"Tipo de 'selectors' no válido: {type(selectors)}. Usando 'all'.")
+            selected_names = list(selectors_map.keys())
+        
+        # PASO 2: Aplicar exclusiones
+        if exclude_selectors:
+            # Crear mapeo de nombres simplificados a nombres reales
+            name_mapping = {
+                'Correlation Filter': 'Correlation Filter (>0.85)',
+                'SelectKBest (f_classif)': 'SelectKBest (Mutual Info)',
+                'Tree Importance (RandomForest)': 'Tree Importance (Mean)',
+                'Lasso (L1)': 'Lasso (L1)',
+                'SVM Linear (L1)': 'SVM Linear (L1)',
+                'ElasticNet (L1+L2)': 'ElasticNet (L1+L2)',
+                'SVM RBF (Permutation)': 'SVM Radial (Permutation)',
+                'RFECV (RandomForest)': 'RFECV (Random Forest)',
+                'SFS (LogisticRegression)': 'SFS (Forward)',
+                'Boruta': 'Boruta',
+                'Genetic Algorithm': 'Genetic'
+            }
+            
+            # Normalizar nombres de exclusión
+            normalized_excludes = []
+            for ex in exclude_selectors:
+                normalized_excludes.append(name_mapping.get(ex, ex))
+            
+            selected_names = [s for s in selected_names if s not in normalized_excludes]
+        
+        # PASO 3: Filtrar selectors_map
+        filtered_map = {}
+        for name in selected_names:
+            if name in selectors_map:
+                filtered_map[name] = selectors_map[name]
+            else:
+                # Buscar coincidencias parciales (ej. "Lasso" vs "Lasso (L1)")
+                matches = [k for k in selectors_map.keys() if name.lower() in k.lower()]
+                if matches:
+                    # Si hay múltiples coincidencias, tomamos la primera
+                    match_key = matches[0]
+                    filtered_map[match_key] = selectors_map[match_key]
+                    if len(matches) > 1:
+                        self.logger.warning(f"Múltiples coincidencias para '{name}': {matches}. Usando '{match_key}'")
+                else:
+                    self.logger.warning(f"Selector '{name}' no encontrado en selectors_map. Ignorando.")
+        
+        return filtered_map
 
     # =========================================================================
     # 1. PREPARACIÓN DE DATOS (Group Split & Scaling)
@@ -885,38 +1056,73 @@ class DepressionFeaturePipeline:
             self.logger.error(f"[{name}] Falló: {str(e)}")
             return (name, None)
     
-    def run_competition(self, df, target_col, group_col, is_multiclass=False, n_jobs=1):
+    def run_competition(self, df, target_col, group_col, is_multiclass=False, n_jobs=1, selectors='all', exclude_selectors=None):
         """
         ORQUESTADOR: Ejecuta selectores, evalúa con Doble Juez y guarda resultados.
         AUDITADO: Manejo correcto de grupos en selectores CV y control de errores nulos.
         
+        :param df: DataFrame con features y target
+        :param target_col: Nombre de la columna target
+        :param group_col: Nombre de la columna de grupos (participantes)
+        :param is_multiclass: Si el problema es multiclase (default: False para binario)
         :param n_jobs: Número de trabajos paralelos. 1=secuencial, -1=todos los cores, 2+=paralelo.
+        :param selectors: Selectores a ejecutar. Opciones:
+                          - 'all': Todos los selectores (default)
+                          - 'fast': Solo selectores rápidos (Correlation, SelectKBest, Tree)
+                          - 'medium': Selectores de velocidad media (Lasso, SVM, ElasticNet)
+                          - 'slow': Selectores lentos (RFECV, SFS, Boruta, Genetic)
+                          - Lista personalizada: ['Lasso (L1)', 'RFECV (RandomForest)', ...]
+        :param exclude_selectors: Lista de selectores a excluir (opcional). Ej: ['Boruta', 'Genetic']
+        
+        EJEMPLOS:
+        # Ejecutar solo selectores rápidos
+        results = pipeline.run_competition(df, 'target_binary_risk', 'id_participant', selectors='fast')
+        
+        # Ejecutar selectores personalizados
+        results = pipeline.run_competition(
+            df, 'target_binary_risk', 'id_participant',
+            selectors=['Lasso (L1)', 'RFECV (Random Forest)', 'Genetic']
+        )
+        
+        # Ejecutar todos excepto los más lentos
+        results = pipeline.run_competition(
+            df, 'target_binary_risk', 'id_participant',
+            exclude_selectors=['Genetic Algorithm', 'Boruta']
+        )
         """
         # 1. Preparar Datos (Ahora devuelve X_train_scaled, etc.)
         X_train, X_test, y_train, y_test, groups_train = self.prepare_data(df, target_col, group_col)
 
         # Mapa de Selectores (Todos los disponibles)
-        selectors_map = {
+        selectors_map_full = {
             # --- Rápidos / Filtros ---
             "Correlation Filter (>0.85)": self._run_correlation_filter,
             "SelectKBest (Mutual Info)": self._run_kbest_mi,
             "Tree Importance (Mean)": self._run_tree_importance,
             
             # --- Lineales / Geométricos ---
-            #"Lasso (L1)": self._run_lasso,
-            #"ElasticNet (L1+L2)": self._run_elasticnet,
-            #"SVM Linear (L1)": self._run_svm_linear,
+            "Lasso (L1)": self._run_lasso,
+            "ElasticNet (L1+L2)": self._run_elasticnet,
+            "SVM Linear (L1)": self._run_svm_linear,
             
             # --- Complejos / Iterativos ---
-            #"RFECV (Random Forest)": self._run_rfecv,
-            #"Boruta": self._run_boruta,
-            #"SVM Radial (Permutation)": self._run_svm_rbf,
+            "RFECV (Random Forest)": self._run_rfecv,
+            "Boruta": self._run_boruta,
+            "SVM Radial (Permutation)": self._run_svm_rbf,
             
             # --- Opcionales (Descomentar si se tiene tiempo/recursos) ---
-            #"SFS (Forward)": self._run_sfs, # Lento
-            #"Genetic": self._run_genetic    # Lento
+            "SFS (Forward)": self._run_sfs, # Lento
+            "Genetic": self._run_genetic    # Lento
         }
-
+        
+        # FILTRAR SELECTORES según parámetros selectors y exclude_selectors
+        selectors_map = self._filter_selectors(selectors_map_full, selectors, exclude_selectors)
+        
+        if not selectors_map:
+            self.logger.error("No hay selectores para ejecutar después del filtrado. Abortando.")
+            return pd.DataFrame()
+        
+        self.logger.info(f"Selectores a ejecutar: {list(selectors_map.keys())}")
         self.logger.info(f"Iniciando evaluación de {len(selectors_map)} métodos (n_jobs={n_jobs})...")
         
         # Limpiamos resultados previos
@@ -1046,8 +1252,12 @@ class DepressionFeaturePipeline:
                     'selected_features_details': feat_details
                 }
                 
+            # Crear directorio de salida organizado (mismo que CSVs y logs)
+            output_dir = os.path.join('features', self.experiment_name)
+            os.makedirs(output_dir, exist_ok=True)
+            
             # Nombre del archivo con experiment_name Y target_name para identificación completa
-            filename = f"results_selectors_{target_name}_{self.experiment_name}_{datetime.now().strftime('%Y%m%d_%H%M%S')}.json"
+            filename = os.path.join(output_dir, f"results_selectors_{target_name}_{self.experiment_name}_{datetime.now().strftime('%Y%m%d_%H%M%S')}.json")
             
             # Convertir tipos de numpy a nativos para JSON
             def convert(o):
