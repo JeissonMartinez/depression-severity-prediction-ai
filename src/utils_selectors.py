@@ -7,6 +7,7 @@ import pandas as pd
 import numpy as np
 import json
 import os
+import logging
 import matplotlib.pyplot as plt
 import seaborn as sns
 from datetime import datetime
@@ -47,11 +48,16 @@ class DepressionFeaturePipeline:
     
     EJEMPLO DE USO:
     
-    # 1. Uso básico (configuración por defecto)
+    # 1. Uso básico (verbose=True por defecto, logs con timestamp)
     pipeline = DepressionFeaturePipeline(dictionary_df, experiment_name="exp_baseline")
     results = pipeline.run_competition(df, target_col='target_binary_risk', group_col='id_participant')
+    # Output: 2026-01-20 14:30:15 [INFO] Iniciando preparación para target: 'target_binary_risk'
     
-    # 2. Uso con configuración personalizada
+    # 2. Modo silencioso (solo WARNING/ERROR en consola, DEBUG en archivo)
+    pipeline = DepressionFeaturePipeline(dictionary_df, experiment_name="exp_silent", verbose=False)
+    results = pipeline.run_competition(df, target_col='target_binary_risk', group_col='id_participant')
+    
+    # 3. Uso con configuración personalizada
     custom_config = {
         'cv_n_splits': 5,                # Más folds para CV más robusto
         'genetic_generations': 20,       # Más generaciones para mejor búsqueda
@@ -61,27 +67,36 @@ class DepressionFeaturePipeline:
     pipeline = DepressionFeaturePipeline(dictionary_df, experiment_name="exp_custom", config=custom_config)
     results = pipeline.run_competition(df, target_col='target_binary_risk', group_col='id_participant')
     
-    # 3. Actualización dinámica de configuración
-    pipeline = DepressionFeaturePipeline(dictionary_df)
-    pipeline.update_config({'lasso_C': 0.05, 'rfecv_step': 0.1})  # Lasso más agresivo, RFECV más rápido
+    # 4. Configurar logging con nivel DEBUG en consola
+    pipeline = DepressionFeaturePipeline(dictionary_df, experiment_name="exp_debug")
+    pipeline.setup_logging(level=logging.DEBUG)  # Ver detalles de cada selector
     results = pipeline.run_competition(df, target_col='target_binary_risk', group_col='id_participant')
     
-    # 4. Ver configuración actual
-    print(pipeline.get_config())
+    # 5. Logging con archivo personalizado adicional
+    pipeline = DepressionFeaturePipeline(dictionary_df, experiment_name="exp_prod")
+    pipeline.setup_logging(log_file="custom_logs/production_run.log")
+    results = pipeline.run_competition(df, target_col='target_binary_risk', group_col='id_participant')
+    
+    NOTA: Todos los logs se guardan automáticamente en features/{experiment_name}/logs/pipeline_YYYYMMDD_HHMMSS.log
     """
     
-    def __init__(self, dictionary_df, experiment_name="depression_risk_v1", config=None):
+    def __init__(self, dictionary_df, experiment_name="depression_risk_v1", config=None, verbose=True):
         """
         Inicializa el pipeline de competencia de selectores.
         :param dictionary_df: DataFrame del diccionario de características (para enriquecer el reporte).
         :param experiment_name: Nombre del experimento para organizar resultados.
         :param config: Diccionario de configuración personalizada. Si None, usa valores por defecto.
+        :param verbose: Si True, muestra logs INFO. Si False, solo WARNING/ERROR.
         """
         self.meta_dict = dictionary_df.set_index('feature_name')
         self.experiment_name = experiment_name
         self.results = {}
         self.scaler = None
         self.best_model_info = None
+        self.verbose = verbose
+        
+        # Configurar sistema de logging estructurado
+        self._setup_logging()
         
         # Configuración de parámetros (con valores por defecto)
         default_config = {
@@ -149,6 +164,70 @@ class DepressionFeaturePipeline:
         if config is not None:
             self.config.update(config)
     
+    def _setup_logging(self):
+        """
+        Configura el sistema de logging con formato timestamp y archivo .log
+        """
+        # Crear logger único para esta instancia
+        self.logger = logging.getLogger(f"DepressionPipeline.{self.experiment_name}")
+        self.logger.setLevel(logging.DEBUG)  # Captura todo, filtramos por handler
+        
+        # Limpiar handlers previos para evitar duplicados
+        if self.logger.handlers:
+            self.logger.handlers.clear()
+        
+        # Formato con timestamp completo
+        formatter = logging.Formatter(
+            '%(asctime)s [%(levelname)s] %(message)s',
+            datefmt='%Y-%m-%d %H:%M:%S'
+        )
+        
+        # Handler 1: Console (respeta verbose)
+        console_handler = logging.StreamHandler()
+        console_handler.setLevel(logging.INFO if self.verbose else logging.WARNING)
+        console_handler.setFormatter(formatter)
+        self.logger.addHandler(console_handler)
+        
+        # Handler 2: Archivo (siempre guarda todo en DEBUG)
+        log_dir = os.path.join('features', self.experiment_name, 'logs')
+        os.makedirs(log_dir, exist_ok=True)
+        log_file = os.path.join(log_dir, f'pipeline_{datetime.now().strftime("%Y%m%d_%H%M%S")}.log')
+        
+        file_handler = logging.FileHandler(log_file, mode='w', encoding='utf-8')
+        file_handler.setLevel(logging.DEBUG)
+        file_handler.setFormatter(formatter)
+        self.logger.addHandler(file_handler)
+        
+        self.logger.info(f"Logging inicializado: {log_file}")
+        self.logger.info(f"Experimento: {self.experiment_name}")
+        
+        # Evitar propagación al logger raíz
+        self.logger.propagate = False
+    
+    def setup_logging(self, level=logging.INFO, log_file=None):
+        """
+        Permite reconfigurar el logging después de inicialización.
+        :param level: Nivel de logging (logging.DEBUG, INFO, WARNING, ERROR)
+        :param log_file: Ruta personalizada para archivo de log (opcional)
+        """
+        # Actualizar nivel del console handler
+        for handler in self.logger.handlers:
+            if isinstance(handler, logging.StreamHandler) and not isinstance(handler, logging.FileHandler):
+                handler.setLevel(level)
+        
+        # Si se especifica log_file personalizado, agregar handler adicional
+        if log_file:
+            os.makedirs(os.path.dirname(log_file), exist_ok=True)
+            custom_handler = logging.FileHandler(log_file, mode='a', encoding='utf-8')
+            custom_handler.setLevel(logging.DEBUG)
+            formatter = logging.Formatter(
+                '%(asctime)s [%(levelname)s] %(message)s',
+                datefmt='%Y-%m-%d %H:%M:%S'
+            )
+            custom_handler.setFormatter(formatter)
+            self.logger.addHandler(custom_handler)
+            self.logger.info(f"Log adicional configurado: {log_file}")
+    
     def get_config(self):
         """
         Retorna la configuración actual del pipeline.
@@ -162,7 +241,45 @@ class DepressionFeaturePipeline:
         :param new_config: Diccionario con parámetros a actualizar.
         """
         self.config.update(new_config)
-        print(f"[CONFIG] Configuración actualizada: {list(new_config.keys())}")
+        self.logger.info(f"Configuración actualizada: {list(new_config.keys())}")
+    
+    def setup_logging(self, level=logging.INFO, log_file=None):
+        """
+        Configura el nivel de logging y opcionalmente guarda logs en archivo.
+        
+        :param level: Nivel de logging (logging.DEBUG, logging.INFO, logging.WARNING, logging.ERROR)
+        :param log_file: Ruta del archivo donde guardar logs. Si None, solo consola.
+        
+        Ejemplo:
+            pipeline.setup_logging(level=logging.DEBUG, log_file="features/logs/experiment.log")
+        """
+        self.logger.setLevel(level)
+        
+        # Limpiar handlers existentes
+        self.logger.handlers.clear()
+        
+        # Handler de consola
+        console_handler = logging.StreamHandler()
+        console_formatter = logging.Formatter('[%(levelname)s] %(message)s')
+        console_handler.setFormatter(console_formatter)
+        self.logger.addHandler(console_handler)
+        
+        # Handler de archivo (opcional)
+        if log_file is not None:
+            # Crear directorio si no existe
+            log_dir = os.path.dirname(log_file)
+            if log_dir:
+                os.makedirs(log_dir, exist_ok=True)
+            
+            file_handler = logging.FileHandler(log_file, mode='a')
+            file_formatter = logging.Formatter(
+                '%(asctime)s - [%(levelname)s] - %(message)s',
+                datefmt='%Y-%m-%d %H:%M:%S'
+            )
+            file_handler.setFormatter(file_formatter)
+            self.logger.addHandler(file_handler)
+            
+            self.logger.info(f"Logging configurado: Nivel={logging.getLevelName(level)}, Archivo={log_file}")
     
     def _get_group_cv(self, n_splits=None):
         """
@@ -177,7 +294,7 @@ class DepressionFeaturePipeline:
             return StratifiedGroupKFold(n_splits=n_splits)
         except Exception:
             # Fallback a CV por grupos sin estratificación
-            print("   [!] StratifiedGroupKFold no disponible, usando GroupKFold")
+            self.logger.warning("StratifiedGroupKFold no disponible, usando GroupKFold")
             return GroupKFold(n_splits=n_splits)
 
     # =========================================================================
@@ -187,7 +304,7 @@ class DepressionFeaturePipeline:
         """
         Divide y escala los datos respetando la integridad del participante.
         """
-        print(f"\n[DATA PREP] Iniciando preparación para target: '{target_col}'")
+        self.logger.info(f"Iniciando preparación para target: '{target_col}'")
         
         # Filtrar columnas numéricas (excluyendo metadatos)
         cols_exclude = [
@@ -217,29 +334,31 @@ class DepressionFeaturePipeline:
         total_nulls = null_counts.sum()
         
         if total_nulls > 0:
-            print(f"[DATA PREP] Advertencia: {total_nulls} valores NaN encontrados. Eliminando filas...")
+            self.logger.warning(f"{total_nulls} valores NaN encontrados. Eliminando filas...")
             # Eliminar filas con NaN manteniendo sincronización
             mask_valid = ~X.isnull().any(axis=1)
             X = X[mask_valid].reset_index(drop=True)
             y = y[mask_valid].reset_index(drop=True)
             groups = groups[mask_valid].reset_index(drop=True)
-            print(f"[DATA PREP] Después de eliminar NaN: {len(X)} muestras restantes")
+            self.logger.info(f"Después de eliminar NaN: {len(X)} muestras restantes")
         
         # Validar distribución de clases (advertencia si hay desbalance extremo)
         class_counts = y.value_counts()
         min_class_count = class_counts.min()
-        print(f"[DATA PREP] Distribución de clases: {class_counts.to_dict()}")
+        self.logger.info(f"Distribución de clases: {class_counts.to_dict()}")
         
         if min_class_count < 10:
-            print(f"[WARNING] Clase minoritaria tiene solo {min_class_count} muestras. ")
-            print(f"          Esto puede causar problemas en CV estratificado.")
+            self.logger.warning(
+                f"Clase minoritaria tiene solo {min_class_count} muestras. "
+                f"Esto puede causar problemas en CV estratificado."
+            )
         
         # Validar número de grupos únicos
         n_unique_groups = groups.nunique()
-        print(f"[DATA PREP] Número de grupos únicos: {n_unique_groups}")
+        self.logger.info(f"Número de grupos únicos: {n_unique_groups}")
         
         if n_unique_groups < 10:
-            print(f"[WARNING] Solo {n_unique_groups} grupos disponibles. CV grupal puede ser inestable.")
+            self.logger.warning(f"Solo {n_unique_groups} grupos disponibles. CV grupal puede ser inestable.")
 
         # Group Split - IMPORTANTE: usar .values en lugar de .iloc para evitar problemas de índices
         gss = GroupShuffleSplit(n_splits=1, test_size=test_size, random_state=random_state)
@@ -252,8 +371,8 @@ class DepressionFeaturePipeline:
         
         # NOTA: NO escalamos aquí para evitar data leakage en CV interno de selectores
         # Cada selector manejará su propio escalado según necesite
-        print(f"[DATA PREP] Datos SIN escalar (cada selector manejará su escalado). Train shape: {X_train.shape}, Test shape: {X_test.shape}")
-        print(f"[DATA PREP] Grupos en train: {groups_train.nunique()}, Test: {groups.iloc[test_idx].nunique()}")
+        self.logger.info(f"Datos SIN escalar (cada selector manejará su escalado). Train shape: {X_train.shape}, Test shape: {X_test.shape}")
+        self.logger.debug(f"Grupos en train: {groups_train.nunique()}, Test: {groups.iloc[test_idx].nunique()}")
         
         return X_train, X_test, y_train, y_test, groups_train
 
@@ -264,7 +383,7 @@ class DepressionFeaturePipeline:
     def _run_lasso(self, X, y, **kwargs):
         # Lasso penaliza coeficientes a cero. Ideal para selección rala.
         # Usamos LogisticRegression con penalidad L1 (Lasso)
-        print("   -> Ejecutando Lasso (L1)...")
+        self.logger.debug("Ejecutando Lasso (L1)...")
         # Escalamos internamente (no hay CV, así que no hay leakage)
         scaler = StandardScaler()
         X_scaled = scaler.fit_transform(X)
@@ -280,7 +399,7 @@ class DepressionFeaturePipeline:
         return X.columns[selector.get_support()].tolist()
 
     def _run_rfecv(self, X, y, groups=None, **kwargs):
-        print("   -> Ejecutando RFECV (Recursivo con Grupos)...")
+        self.logger.debug("Ejecutando RFECV (Recursivo con Grupos)...")
         # CV grupal con fallback
         cv_inner = self._get_group_cv()
         
@@ -310,7 +429,7 @@ class DepressionFeaturePipeline:
         return X.columns[selector.support_].tolist()
 
     def _run_sfs(self, X, y, groups=None, **kwargs):
-        print("   -> Ejecutando SFS (Sequential Forward Selection con Grupos)...")
+        self.logger.debug("Ejecutando SFS (Sequential Forward Selection con Grupos)...")
         # Pipeline para manejar escalado en CV interno
         est = Pipeline([
             ('scaler', StandardScaler()),
@@ -353,11 +472,11 @@ class DepressionFeaturePipeline:
         Escala y ejecuta sobre todo el dataset de entrenamiento.
         """
         if BorutaPy is None:
-            print("   [!] Boruta no instalado. Saltando.")
+            self.logger.warning("Boruta no instalado. Saltando.")
             return []
-        print("   -> Ejecutando Boruta (Shadow Features)...")
+        self.logger.debug("Ejecutando Boruta (Shadow Features)...")
         if groups is not None:
-            print("   [!] Advertencia: Boruta no soporta grupos, ejecutando sin validación grupal")
+            self.logger.warning("Boruta no soporta grupos, ejecutando sin validación grupal")
         
         # Escalamos internamente
         scaler = StandardScaler()
@@ -386,10 +505,10 @@ class DepressionFeaturePipeline:
         Usa GAFeatureSelectionCV de sklearn-genetic-opt.
         """
         if GAFeatureSelectionCV is None:
-            print("   [!] Sklearn-genetic no instalado. Saltando.")
+            self.logger.warning("Sklearn-genetic no instalado. Saltando.")
             return []
 
-        print("   -> Ejecutando Algoritmo Genético (con Grupos)...")
+        self.logger.debug("Ejecutando Algoritmo Genético (con Grupos)...")
         
         # 1. CV grupal con fallback
         cv_inner = self._get_group_cv()
@@ -426,7 +545,7 @@ class DepressionFeaturePipeline:
         return X.columns[selector.support_].tolist()
 
     def _run_kbest_mi(self, X, y, **kwargs):
-        print("   -> Ejecutando SelectKBest (Mutual Information)...")
+        self.logger.debug("Ejecutando SelectKBest (Mutual Information)...")
         # Mutual Info no requiere escalado, pero lo hacemos por consistencia
         # k adaptativo: selecciona features según configuración
         k = min(
@@ -438,7 +557,7 @@ class DepressionFeaturePipeline:
         return X.columns[selector.get_support()].tolist()
 
     def _run_tree_importance(self, X, y, **kwargs):
-        print("   -> Ejecutando Tree Importance (Random Forest)...")
+        self.logger.debug("Ejecutando Tree Importance (Random Forest)...")
         # Árboles no requieren escalado, pero podemos escalar por consistencia
         model = RandomForestClassifier(
             n_estimators=self.config['tree_n_estimators'], 
@@ -458,7 +577,10 @@ class DepressionFeaturePipeline:
         
         # Asegurar mínimo de features configurado
         if len(selected) < self.config['tree_min_features']:
-            print(f"   [!] Solo {len(selected)} features con threshold percentil {self.config['tree_percentile']}, usando top {self.config['tree_min_features']} por importancia")
+            self.logger.debug(
+                f"Solo {len(selected)} features con threshold percentil {self.config['tree_percentile']}, "
+                f"usando top {self.config['tree_min_features']} por importancia"
+            )
             top_indices = np.argsort(importances)[-self.config['tree_min_features']:]
             selected = X.columns[top_indices].tolist()
         
@@ -473,7 +595,7 @@ class DepressionFeaturePipeline:
         if threshold is None:
             threshold = kwargs.get('threshold', self.config['correlation_threshold'])
         
-        print(f"   -> Ejecutando Filtro de Correlación (th={threshold})...")
+        self.logger.debug(f"Ejecutando Filtro de Correlación (th={threshold})...")
         # Calcular matriz de correlación absoluta
         corr_matrix = X.corr().abs()
         
@@ -492,7 +614,7 @@ class DepressionFeaturePipeline:
         SVM Lineal con penalización L1. 
         Similar a Lasso pero busca márgenes geométricos máximos en lugar de verosimilitud.
         """
-        print("   -> Ejecutando SVM Linear (L1 penalty)...")
+        self.logger.debug("Ejecutando SVM Linear (L1 penalty)...")
         # Escalamos internamente (SVM requiere escalado)
         scaler = StandardScaler()
         X_scaled = scaler.fit_transform(X)
@@ -516,7 +638,7 @@ class DepressionFeaturePipeline:
         El Kernel RBF no tiene coeficientes directos. Usamos 'Permutation Importance'
         para medir qué tanto cae el rendimiento si desordenamos una feature.
         """
-        print("   -> Ejecutando SVM Radial (Permutation Importance)...")
+        self.logger.debug("Ejecutando SVM Radial (Permutation Importance)...")
         # 1. Escalar y ajustar el modelo
         scaler = StandardScaler()
         X_scaled = scaler.fit_transform(X)
@@ -543,7 +665,7 @@ class DepressionFeaturePipeline:
         Es el punto medio entre Lasso (selección pura) y Ridge (manejo de colinealidad).
         l1_ratio configurable mezcla ambos mundos.
         """
-        print("   -> Ejecutando ElasticNet (LogReg L1+L2)...")
+        self.logger.debug("Ejecutando ElasticNet (LogReg L1+L2)...")
         # Escalamos internamente
         scaler = StandardScaler()
         X_scaled = scaler.fit_transform(X)
@@ -572,7 +694,7 @@ class DepressionFeaturePipeline:
         try:
             model.fit(X_tr, y_tr)
         except Exception as e:
-            print(f"   [Warning] Juez {prefix} falló: {e}")
+            self.logger.warning(f"Juez {prefix} falló: {e}")
             return {}
 
         y_pred = model.predict(X_te)
@@ -716,13 +838,13 @@ class DepressionFeaturePipeline:
             #"Genetic": self._run_genetic    # Lento
         }
 
-        print(f"\n[COMPETENCIA] Iniciando evaluación de {len(selectors_map)} métodos...")
+        self.logger.info(f"Iniciando evaluación de {len(selectors_map)} métodos...")
         
         # Limpiamos resultados previos
         self.results = {}
         
         for name, func in selectors_map.items():
-            print(f"\n--- Método: {name} ---")
+            self.logger.info(f"--- Método: {name} ---")
             try:
                 # A. SELECCIÓN
                 # CRÍTICO: Pasamos 'groups=groups_train' para que RFECV/Genetic respeten al paciente
@@ -730,11 +852,11 @@ class DepressionFeaturePipeline:
                 selected_feats = func(X_train, y_train, groups=groups_train)
                 
                 n_selected = len(selected_feats)
-                print(f"   -> Seleccionó {n_selected} features.")
+                self.logger.info(f"Seleccionó {n_selected} features")
                 
                 # B. VALIDACIÓN PREVIA
                 if n_selected == 0:
-                    print("   [!] Cero features seleccionadas. Saltando evaluación.")
+                    self.logger.warning("Cero features seleccionadas. Saltando evaluación.")
                     continue
                 
                 # C. EVALUACIÓN (JUEZ DOBLE)
@@ -745,7 +867,7 @@ class DepressionFeaturePipeline:
                 
                 # Check de seguridad por si el Juez falló
                 if metrics is None:
-                    print("   [!] Falló la evaluación del Juez (Metrics is None).")
+                    self.logger.warning("Falló la evaluación del Juez (Metrics is None).")
                     continue
                 
                 # D. GUARDADO
@@ -755,7 +877,7 @@ class DepressionFeaturePipeline:
                 }
                 
             except Exception as e:
-                print(f"   [ERROR CRÍTICO] Falló el método {name}: {str(e)}")
+                self.logger.error(f"Falló el método {name}: {str(e)}")
                 # No detenemos el loop, seguimos con el siguiente selector
 
         # 5. Guardar JSON Final
@@ -764,7 +886,7 @@ class DepressionFeaturePipeline:
         # 6. Retornar DataFrame Resumen
         # Usamos list comprehension seguro para evitar errores si self.results está vacío
         if not self.results:
-            print("[ADVERTENCIA] No se generaron resultados válidos.")
+            self.logger.warning("No se generaron resultados válidos.")
             return pd.DataFrame()
             
         return pd.DataFrame.from_dict({k: v['metrics'] for k, v in self.results.items()}, orient='index')
@@ -861,7 +983,7 @@ class DepressionFeaturePipeline:
 
             with open(filename, 'w') as f:
                 json.dump(final_output, f, default=convert, indent=4)
-            print(f"\n[OUTPUT] Resultados detallados (con metadatos recuperados) guardados en: {filename}")
+            self.logger.info(f"Resultados detallados (con metadatos recuperados) guardados en: {filename}")
             
             # Exportar también a CSVs para análisis manual
             self._export_features_to_csv(target_name, final_output)
@@ -882,7 +1004,7 @@ class DepressionFeaturePipeline:
         os.makedirs(output_dir, exist_ok=True)
         
         # 1. CSV RESUMEN: Matriz de selección
-        print("\n[CSV EXPORT] Generando matriz de selección...")
+        self.logger.info("Generando matriz de selección CSV...")
         
         # Recolectar todas las features únicas
         all_features = set()
@@ -916,11 +1038,11 @@ class DepressionFeaturePipeline:
         df_summary = pd.DataFrame(summary_rows)
         summary_filename = os.path.join(output_dir, f"features_summary_{target_name}_{self.experiment_name}_{timestamp}.csv")
         df_summary.to_csv(summary_filename, index=False)
-        print(f"[CSV EXPORT] ✓ Matriz de selección guardada: {summary_filename}")
-        print(f"             {len(all_features)} features únicas, {len(final_output)} métodos")
+        self.logger.info(f"Matriz de selección guardada: {summary_filename}")
+        self.logger.debug(f"{len(all_features)} features únicas, {len(final_output)} métodos")
         
         # 2. CSVs INDIVIDUALES por método
-        print("[CSV EXPORT] Generando CSVs individuales por método...")
+        self.logger.info("Generando CSVs individuales por método...")
         
         for method_name, model_data in final_output.items():
             # Nombre seguro para archivo (remover caracteres especiales)
@@ -929,7 +1051,7 @@ class DepressionFeaturePipeline:
             # Convertir detalles a DataFrame
             features_details = model_data['selected_features_details']
             if not features_details:
-                print(f"             ⊘ {method_name}: Sin features seleccionadas")
+                self.logger.debug(f"{method_name}: Sin features seleccionadas")
                 continue
             
             df_method = pd.DataFrame(features_details)
@@ -941,10 +1063,10 @@ class DepressionFeaturePipeline:
             # Guardar
             method_filename = os.path.join(output_dir, f"features_{safe_method}_{target_name}_{self.experiment_name}_{timestamp}.csv")
             df_method.to_csv(method_filename, index=False)
-            print(f"             ✓ {method_name}: {len(features_details)} features → {method_filename}")
+            self.logger.debug(f"{method_name}: {len(features_details)} features → {method_filename}")
         
-        print(f"\n[CSV EXPORT] ✓ Exportación CSV completada ({len(final_output) + 1} archivos generados)")
-        print(f"[CSV EXPORT] ✓ Archivos guardados en: {output_dir}/")
+        self.logger.info(f"Exportación CSV completada: {len(final_output) + 1} archivos generados")
+        self.logger.info(f"Archivos guardados en: {output_dir}/")
 
     # =========================================================================
     # 5. VISUALIZACIÓN
@@ -952,7 +1074,7 @@ class DepressionFeaturePipeline:
     def visualize_comparison(self):
         """Genera gráficos comparativos de los modelos (Lineal vs RF)."""
         if not self.results:
-            print("No hay resultados para visualizar.")
+            self.logger.warning("No hay resultados para visualizar.")
             return
 
         metrics_df = pd.DataFrame.from_dict({k: v['metrics'] for k, v in self.results.items()}, orient='index')
