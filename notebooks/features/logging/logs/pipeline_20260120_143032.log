@@ -1,0 +1,29 @@
+2026-01-20 14:30:32 [INFO] Logging inicializado: features/logging/logs/pipeline_20260120_143032.log
+2026-01-20 14:30:32 [INFO] Experimento: logging
+2026-01-20 14:30:32 [INFO] Iniciando preparación para target: 'target_binary_risk'
+2026-01-20 14:30:32 [WARNING] 21710 valores NaN encontrados. Eliminando filas...
+2026-01-20 14:30:32 [INFO] Después de eliminar NaN: 9632 muestras restantes
+2026-01-20 14:30:32 [INFO] Distribución de clases: {0: 7653, 1: 1979}
+2026-01-20 14:30:32 [INFO] Número de grupos únicos: 3368
+2026-01-20 14:30:32 [INFO] Datos SIN escalar (cada selector manejará su escalado). Train shape: (7679, 256), Test shape: (1953, 256)
+2026-01-20 14:30:32 [DEBUG] Grupos en train: 2694, Test: 674
+2026-01-20 14:30:32 [INFO] Iniciando evaluación de 3 métodos...
+2026-01-20 14:30:32 [INFO] --- Método: Correlation Filter (>0.85) ---
+2026-01-20 14:30:32 [DEBUG] Ejecutando Filtro de Correlación (th=0.5)...
+2026-01-20 14:30:33 [INFO] Seleccionó 112 features
+2026-01-20 14:30:34 [INFO] --- Método: SelectKBest (Mutual Info) ---
+2026-01-20 14:30:34 [DEBUG] Ejecutando SelectKBest (Mutual Information)...
+2026-01-20 14:30:41 [INFO] Seleccionó 25 features
+2026-01-20 14:30:41 [INFO] --- Método: Tree Importance (Mean) ---
+2026-01-20 14:30:41 [DEBUG] Ejecutando Tree Importance (Random Forest)...
+2026-01-20 14:30:44 [INFO] Seleccionó 52 features
+2026-01-20 14:30:45 [INFO] Resultados detallados (con metadatos recuperados) guardados en: results_selectors_target_binary_risk_logging_20260120_143045.json
+2026-01-20 14:30:45 [INFO] Generando matriz de selección CSV...
+2026-01-20 14:30:45 [INFO] Matriz de selección guardada: features/logging/features_summary_target_binary_risk_logging_20260120_143045.csv
+2026-01-20 14:30:45 [DEBUG] 158 features únicas, 3 métodos
+2026-01-20 14:30:45 [INFO] Generando CSVs individuales por método...
+2026-01-20 14:30:45 [DEBUG] Correlation Filter (>0.85): 112 features → features/logging/features_Correlation_Filter_gt0.85_target_binary_risk_logging_20260120_143045.csv
+2026-01-20 14:30:45 [DEBUG] SelectKBest (Mutual Info): 25 features → features/logging/features_SelectKBest_Mutual_Info_target_binary_risk_logging_20260120_143045.csv
+2026-01-20 14:30:45 [DEBUG] Tree Importance (Mean): 52 features → features/logging/features_Tree_Importance_Mean_target_binary_risk_logging_20260120_143045.csv
+2026-01-20 14:30:45 [INFO] Exportación CSV completada: 4 archivos generados
+2026-01-20 14:30:45 [INFO] Archivos guardados en: features/logging/

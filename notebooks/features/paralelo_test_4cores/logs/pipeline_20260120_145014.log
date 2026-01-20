@@ -1,0 +1,25 @@
+2026-01-20 14:50:14 [INFO] Logging inicializado: features/paralelo_test_4cores/logs/pipeline_20260120_145014.log
+2026-01-20 14:50:14 [INFO] Experimento: paralelo_test_4cores
+2026-01-20 14:50:14 [INFO] Iniciando preparación para target: 'target_binary_risk'
+2026-01-20 14:50:14 [WARNING] 21710 valores NaN encontrados. Eliminando filas...
+2026-01-20 14:50:14 [INFO] Después de eliminar NaN: 9632 muestras restantes
+2026-01-20 14:50:14 [INFO] Distribución de clases: {0: 7653, 1: 1979}
+2026-01-20 14:50:14 [INFO] Número de grupos únicos: 3368
+2026-01-20 14:50:14 [INFO] Datos SIN escalar (cada selector manejará su escalado). Train shape: (7679, 256), Test shape: (1953, 256)
+2026-01-20 14:50:14 [DEBUG] Grupos en train: 2694, Test: 674
+2026-01-20 14:50:14 [INFO] Iniciando evaluación de 3 métodos (n_jobs=4)...
+2026-01-20 14:50:14 [INFO] Modo paralelo: ejecutando selectores en 4 cores
+2026-01-20 14:50:14 [WARNING] En modo paralelo, los logs pueden aparecer desordenados
+2026-01-20 14:50:38 [INFO] [Correlation Filter (>0.85)] Completado exitosamente
+2026-01-20 14:50:38 [INFO] [SelectKBest (Mutual Info)] Completado exitosamente
+2026-01-20 14:50:38 [INFO] [Tree Importance (Mean)] Completado exitosamente
+2026-01-20 14:50:38 [INFO] Resultados detallados (con metadatos recuperados) guardados en: results_selectors_target_binary_risk_paralelo_test_4cores_20260120_145038.json
+2026-01-20 14:50:38 [INFO] Generando matriz de selección CSV...
+2026-01-20 14:50:38 [INFO] Matriz de selección guardada: features/paralelo_test_4cores/features_summary_target_binary_risk_paralelo_test_4cores_20260120_145038.csv
+2026-01-20 14:50:38 [DEBUG] 157 features únicas, 3 métodos
+2026-01-20 14:50:38 [INFO] Generando CSVs individuales por método...
+2026-01-20 14:50:38 [DEBUG] Correlation Filter (>0.85): 112 features → features/paralelo_test_4cores/features_Correlation_Filter_gt0.85_target_binary_risk_paralelo_test_4cores_20260120_145038.csv
+2026-01-20 14:50:38 [DEBUG] SelectKBest (Mutual Info): 25 features → features/paralelo_test_4cores/features_SelectKBest_Mutual_Info_target_binary_risk_paralelo_test_4cores_20260120_145038.csv
+2026-01-20 14:50:38 [DEBUG] Tree Importance (Mean): 52 features → features/paralelo_test_4cores/features_Tree_Importance_Mean_target_binary_risk_paralelo_test_4cores_20260120_145038.csv
+2026-01-20 14:50:38 [INFO] Exportación CSV completada: 4 archivos generados
+2026-01-20 14:50:38 [INFO] Archivos guardados en: features/paralelo_test_4cores/

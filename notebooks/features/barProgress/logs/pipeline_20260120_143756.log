@@ -1,0 +1,29 @@
+2026-01-20 14:37:56 [INFO] Logging inicializado: features/barProgress/logs/pipeline_20260120_143756.log
+2026-01-20 14:37:56 [INFO] Experimento: barProgress
+2026-01-20 14:37:56 [INFO] Iniciando preparación para target: 'target_binary_risk'
+2026-01-20 14:37:56 [WARNING] 21710 valores NaN encontrados. Eliminando filas...
+2026-01-20 14:37:56 [INFO] Después de eliminar NaN: 9632 muestras restantes
+2026-01-20 14:37:56 [INFO] Distribución de clases: {0: 7653, 1: 1979}
+2026-01-20 14:37:56 [INFO] Número de grupos únicos: 3368
+2026-01-20 14:37:56 [INFO] Datos SIN escalar (cada selector manejará su escalado). Train shape: (7679, 256), Test shape: (1953, 256)
+2026-01-20 14:37:56 [DEBUG] Grupos en train: 2694, Test: 674
+2026-01-20 14:37:56 [INFO] Iniciando evaluación de 3 métodos...
+2026-01-20 14:37:56 [INFO] --- Método: Correlation Filter (>0.85) ---
+2026-01-20 14:37:56 [DEBUG] Ejecutando Filtro de Correlación (th=0.5)...
+2026-01-20 14:37:57 [INFO] Seleccionó 112 features
+2026-01-20 14:37:58 [INFO] --- Método: SelectKBest (Mutual Info) ---
+2026-01-20 14:37:58 [DEBUG] Ejecutando SelectKBest (Mutual Information)...
+2026-01-20 14:38:04 [INFO] Seleccionó 25 features
+2026-01-20 14:38:04 [INFO] --- Método: Tree Importance (Mean) ---
+2026-01-20 14:38:04 [DEBUG] Ejecutando Tree Importance (Random Forest)...
+2026-01-20 14:38:07 [INFO] Seleccionó 52 features
+2026-01-20 14:38:08 [INFO] Resultados detallados (con metadatos recuperados) guardados en: results_selectors_target_binary_risk_barProgress_20260120_143808.json
+2026-01-20 14:38:08 [INFO] Generando matriz de selección CSV...
+2026-01-20 14:38:08 [INFO] Matriz de selección guardada: features/barProgress/features_summary_target_binary_risk_barProgress_20260120_143808.csv
+2026-01-20 14:38:08 [DEBUG] 157 features únicas, 3 métodos
+2026-01-20 14:38:08 [INFO] Generando CSVs individuales por método...
+2026-01-20 14:38:08 [DEBUG] Correlation Filter (>0.85): 112 features → features/barProgress/features_Correlation_Filter_gt0.85_target_binary_risk_barProgress_20260120_143808.csv
+2026-01-20 14:38:08 [DEBUG] SelectKBest (Mutual Info): 25 features → features/barProgress/features_SelectKBest_Mutual_Info_target_binary_risk_barProgress_20260120_143808.csv
+2026-01-20 14:38:08 [DEBUG] Tree Importance (Mean): 52 features → features/barProgress/features_Tree_Importance_Mean_target_binary_risk_barProgress_20260120_143808.csv
+2026-01-20 14:38:08 [INFO] Exportación CSV completada: 4 archivos generados
+2026-01-20 14:38:08 [INFO] Archivos guardados en: features/barProgress/

@@ -1,0 +1,31 @@
+2026-01-20 15:18:04 [INFO] Logging inicializado: features/test_fast/logs/pipeline_20260120_151804.log
+2026-01-20 15:18:04 [INFO] Experimento: test_fast
+2026-01-20 15:18:04 [INFO] Iniciando preparación para target: 'target_binary_risk'
+2026-01-20 15:18:04 [WARNING] 21710 valores NaN encontrados. Eliminando filas...
+2026-01-20 15:18:04 [INFO] Después de eliminar NaN: 9632 muestras restantes
+2026-01-20 15:18:04 [INFO] Distribución de clases: {0: 7653, 1: 1979}
+2026-01-20 15:18:04 [INFO] Número de grupos únicos: 3368
+2026-01-20 15:18:04 [INFO] Datos SIN escalar (cada selector manejará su escalado). Train shape: (7679, 256), Test shape: (1953, 256)
+2026-01-20 15:18:04 [DEBUG] Grupos en train: 2694, Test: 674
+2026-01-20 15:18:04 [INFO] Selectores a ejecutar: ['Correlation Filter (>0.85)', 'SelectKBest (Mutual Info)', 'Tree Importance (Mean)']
+2026-01-20 15:18:04 [INFO] Iniciando evaluación de 3 métodos (n_jobs=1)...
+2026-01-20 15:18:04 [DEBUG] Modo secuencial: ejecutando selectores uno por uno
+2026-01-20 15:18:04 [INFO] --- Método: Correlation Filter (>0.85) ---
+2026-01-20 15:18:04 [DEBUG] Ejecutando Filtro de Correlación (th=0.85)...
+2026-01-20 15:18:05 [INFO] [Correlation Filter (>0.85)] Seleccionó 198 features
+2026-01-20 15:18:05 [INFO] --- Método: SelectKBest (Mutual Info) ---
+2026-01-20 15:18:05 [DEBUG] Ejecutando SelectKBest (Mutual Information)...
+2026-01-20 15:18:11 [INFO] [SelectKBest (Mutual Info)] Seleccionó 25 features
+2026-01-20 15:18:12 [INFO] --- Método: Tree Importance (Mean) ---
+2026-01-20 15:18:12 [DEBUG] Ejecutando Tree Importance (Random Forest)...
+2026-01-20 15:18:15 [INFO] [Tree Importance (Mean)] Seleccionó 64 features
+2026-01-20 15:18:15 [INFO] Resultados detallados (con metadatos recuperados) guardados en: results_selectors_target_binary_risk_test_fast_20260120_151815.json
+2026-01-20 15:18:15 [INFO] Generando matriz de selección CSV...
+2026-01-20 15:18:15 [INFO] Matriz de selección guardada: features/test_fast/features_summary_target_binary_risk_test_fast_20260120_151815.csv
+2026-01-20 15:18:15 [DEBUG] 211 features únicas, 3 métodos
+2026-01-20 15:18:15 [INFO] Generando CSVs individuales por método...
+2026-01-20 15:18:15 [DEBUG] Correlation Filter (>0.85): 198 features → features/test_fast/features_Correlation_Filter_gt0.85_target_binary_risk_test_fast_20260120_151815.csv
+2026-01-20 15:18:15 [DEBUG] SelectKBest (Mutual Info): 25 features → features/test_fast/features_SelectKBest_Mutual_Info_target_binary_risk_test_fast_20260120_151815.csv
+2026-01-20 15:18:15 [DEBUG] Tree Importance (Mean): 64 features → features/test_fast/features_Tree_Importance_Mean_target_binary_risk_test_fast_20260120_151815.csv
+2026-01-20 15:18:15 [INFO] Exportación CSV completada: 4 archivos generados
+2026-01-20 15:18:15 [INFO] Archivos guardados en: features/test_fast/

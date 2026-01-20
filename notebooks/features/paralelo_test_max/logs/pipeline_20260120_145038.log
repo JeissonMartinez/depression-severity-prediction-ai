@@ -1,0 +1,25 @@
+2026-01-20 14:50:38 [INFO] Logging inicializado: features/paralelo_test_max/logs/pipeline_20260120_145038.log
+2026-01-20 14:50:38 [INFO] Experimento: paralelo_test_max
+2026-01-20 14:50:38 [INFO] Iniciando preparación para target: 'target_binary_risk'
+2026-01-20 14:50:38 [WARNING] 21710 valores NaN encontrados. Eliminando filas...
+2026-01-20 14:50:38 [INFO] Después de eliminar NaN: 9632 muestras restantes
+2026-01-20 14:50:38 [INFO] Distribución de clases: {0: 7653, 1: 1979}
+2026-01-20 14:50:38 [INFO] Número de grupos únicos: 3368
+2026-01-20 14:50:38 [INFO] Datos SIN escalar (cada selector manejará su escalado). Train shape: (7679, 256), Test shape: (1953, 256)
+2026-01-20 14:50:38 [DEBUG] Grupos en train: 2694, Test: 674
+2026-01-20 14:50:38 [INFO] Iniciando evaluación de 3 métodos (n_jobs=-1)...
+2026-01-20 14:50:38 [INFO] Modo paralelo: ejecutando selectores en todos los cores
+2026-01-20 14:50:38 [WARNING] En modo paralelo, los logs pueden aparecer desordenados
+2026-01-20 14:51:02 [INFO] [Correlation Filter (>0.85)] Completado exitosamente
+2026-01-20 14:51:02 [INFO] [SelectKBest (Mutual Info)] Completado exitosamente
+2026-01-20 14:51:02 [INFO] [Tree Importance (Mean)] Completado exitosamente
+2026-01-20 14:51:02 [INFO] Resultados detallados (con metadatos recuperados) guardados en: results_selectors_target_binary_risk_paralelo_test_max_20260120_145102.json
+2026-01-20 14:51:02 [INFO] Generando matriz de selección CSV...
+2026-01-20 14:51:02 [INFO] Matriz de selección guardada: features/paralelo_test_max/features_summary_target_binary_risk_paralelo_test_max_20260120_145102.csv
+2026-01-20 14:51:02 [DEBUG] 158 features únicas, 3 métodos
+2026-01-20 14:51:02 [INFO] Generando CSVs individuales por método...
+2026-01-20 14:51:02 [DEBUG] Correlation Filter (>0.85): 112 features → features/paralelo_test_max/features_Correlation_Filter_gt0.85_target_binary_risk_paralelo_test_max_20260120_145102.csv
+2026-01-20 14:51:02 [DEBUG] SelectKBest (Mutual Info): 25 features → features/paralelo_test_max/features_SelectKBest_Mutual_Info_target_binary_risk_paralelo_test_max_20260120_145102.csv
+2026-01-20 14:51:02 [DEBUG] Tree Importance (Mean): 52 features → features/paralelo_test_max/features_Tree_Importance_Mean_target_binary_risk_paralelo_test_max_20260120_145102.csv
+2026-01-20 14:51:02 [INFO] Exportación CSV completada: 4 archivos generados
+2026-01-20 14:51:02 [INFO] Archivos guardados en: features/paralelo_test_max/

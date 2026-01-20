@@ -1,0 +1,31 @@
+2026-01-20 15:19:20 [INFO] Logging inicializado: features/test_custom/logs/pipeline_20260120_151920.log
+2026-01-20 15:19:20 [INFO] Experimento: test_custom
+2026-01-20 15:19:20 [INFO] Iniciando preparación para target: 'target_binary_risk'
+2026-01-20 15:19:20 [WARNING] 21710 valores NaN encontrados. Eliminando filas...
+2026-01-20 15:19:20 [INFO] Después de eliminar NaN: 9632 muestras restantes
+2026-01-20 15:19:20 [INFO] Distribución de clases: {0: 7653, 1: 1979}
+2026-01-20 15:19:20 [INFO] Número de grupos únicos: 3368
+2026-01-20 15:19:20 [INFO] Datos SIN escalar (cada selector manejará su escalado). Train shape: (7679, 256), Test shape: (1953, 256)
+2026-01-20 15:19:20 [DEBUG] Grupos en train: 2694, Test: 674
+2026-01-20 15:19:20 [INFO] Selectores a ejecutar: ['Lasso (L1)', 'SelectKBest (Mutual Info)', 'Tree Importance (Mean)']
+2026-01-20 15:19:20 [INFO] Iniciando evaluación de 3 métodos (n_jobs=1)...
+2026-01-20 15:19:20 [DEBUG] Modo secuencial: ejecutando selectores uno por uno
+2026-01-20 15:19:20 [INFO] --- Método: Lasso (L1) ---
+2026-01-20 15:19:20 [DEBUG] Ejecutando Lasso (L1)...
+2026-01-20 15:19:21 [INFO] [Lasso (L1)] Seleccionó 164 features
+2026-01-20 15:19:21 [INFO] --- Método: SelectKBest (Mutual Info) ---
+2026-01-20 15:19:21 [DEBUG] Ejecutando SelectKBest (Mutual Information)...
+2026-01-20 15:19:28 [INFO] [SelectKBest (Mutual Info)] Seleccionó 25 features
+2026-01-20 15:19:28 [INFO] --- Método: Tree Importance (Mean) ---
+2026-01-20 15:19:28 [DEBUG] Ejecutando Tree Importance (Random Forest)...
+2026-01-20 15:19:31 [INFO] [Tree Importance (Mean)] Seleccionó 64 features
+2026-01-20 15:19:32 [INFO] Resultados detallados (con metadatos recuperados) guardados en: results_selectors_target_binary_risk_test_custom_20260120_151932.json
+2026-01-20 15:19:32 [INFO] Generando matriz de selección CSV...
+2026-01-20 15:19:32 [INFO] Matriz de selección guardada: features/test_custom/features_summary_target_binary_risk_test_custom_20260120_151932.csv
+2026-01-20 15:19:32 [DEBUG] 191 features únicas, 3 métodos
+2026-01-20 15:19:32 [INFO] Generando CSVs individuales por método...
+2026-01-20 15:19:32 [DEBUG] Lasso (L1): 164 features → features/test_custom/features_Lasso_L1_target_binary_risk_test_custom_20260120_151932.csv
+2026-01-20 15:19:32 [DEBUG] SelectKBest (Mutual Info): 25 features → features/test_custom/features_SelectKBest_Mutual_Info_target_binary_risk_test_custom_20260120_151932.csv
+2026-01-20 15:19:32 [DEBUG] Tree Importance (Mean): 64 features → features/test_custom/features_Tree_Importance_Mean_target_binary_risk_test_custom_20260120_151932.csv
+2026-01-20 15:19:32 [INFO] Exportación CSV completada: 4 archivos generados
+2026-01-20 15:19:32 [INFO] Archivos guardados en: features/test_custom/
