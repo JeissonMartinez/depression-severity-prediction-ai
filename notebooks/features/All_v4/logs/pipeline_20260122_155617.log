@@ -1,0 +1,118 @@
+2026-01-22 15:56:17 [INFO] Logging inicializado: features/All_v4/logs/pipeline_20260122_155617.log
+2026-01-22 15:56:17 [INFO] Experimento: All_v4
+2026-01-22 15:56:17 [INFO] Iniciando preparación para target: 'target_binary_risk'
+2026-01-22 15:56:17 [INFO] Features numéricas seleccionadas: 118
+2026-01-22 15:56:17 [INFO] Distribución de clases: {0: 7653, 1: 1979}
+2026-01-22 15:56:17 [INFO] Participantes únicos totales: 3368
+2026-01-22 15:56:17 [INFO] Train shape: (7679, 118), Test shape: (1953, 118)
+2026-01-22 15:56:17 [INFO] Participantes en train: 2694, Participantes en test: 674
+2026-01-22 15:56:17 [DEBUG] Datos sin escalar (cada selector manejará su escalado)
+2026-01-22 15:56:17 [INFO] Selectores a ejecutar: ['Correlation Filter Pearson', 'Correlation Filter Spearman', 'SelectKBest (Mutual Info)', 'Tree Importance (Mean)', 'Lasso (L1)', 'ElasticNet (L1+L2)', 'SVM Linear (L1)', 'LightGBM Importance', 'RFECV (Random Forest)', 'Boruta', 'SVM Radial (Permutation)', 'SFS (Forward)', 'Genetic (CatBoost)']
+2026-01-22 15:56:17 [INFO] Iniciando evaluación de 13 métodos (n_jobs=1)...
+2026-01-22 15:56:17 [DEBUG] Modo secuencial: ejecutando selectores uno por uno
+2026-01-22 15:56:17 [INFO] --- Método: Correlation Filter Pearson ---
+2026-01-22 15:56:17 [DEBUG] Ejecutando Filtro de Correlación Pearson (th=0.5)...
+2026-01-22 15:56:17 [INFO] [Correlation Filter Pearson] Seleccionó 83 features
+2026-01-22 15:56:18 [INFO] --- Método: Correlation Filter Spearman ---
+2026-01-22 15:56:18 [DEBUG] Ejecutando Filtro de Correlación Spearman (th=0.5)...
+2026-01-22 15:56:18 [INFO] [Correlation Filter Spearman] Seleccionó 91 features
+2026-01-22 15:56:19 [INFO] --- Método: SelectKBest (Mutual Info) ---
+2026-01-22 15:56:19 [DEBUG] Ejecutando SelectKBest (Mutual Information)...
+2026-01-22 15:56:21 [INFO] [SelectKBest (Mutual Info)] Seleccionó 35 features
+2026-01-22 15:56:22 [INFO] --- Método: Tree Importance (Mean) ---
+2026-01-22 15:56:22 [DEBUG] Ejecutando Tree Importance (Random Forest)...
+2026-01-22 15:56:23 [INFO] [Tree Importance (Mean)] Seleccionó 36 features
+2026-01-22 15:56:24 [INFO] --- Método: Lasso (L1) ---
+2026-01-22 15:56:24 [DEBUG] Ejecutando Lasso (L1)...
+2026-01-22 15:56:24 [INFO] [Lasso (L1)] Seleccionó 23 features
+2026-01-22 15:56:25 [INFO] --- Método: ElasticNet (L1+L2) ---
+2026-01-22 15:56:25 [DEBUG] Ejecutando ElasticNet (LogReg L1+L2)...
+2026-01-22 15:56:25 [INFO] [ElasticNet (L1+L2)] Seleccionó 39 features
+2026-01-22 15:56:26 [INFO] --- Método: SVM Linear (L1) ---
+2026-01-22 15:56:26 [DEBUG] Ejecutando SVM Linear (L1 penalty)...
+2026-01-22 15:56:26 [INFO] [SVM Linear (L1)] Seleccionó 71 features
+2026-01-22 15:56:27 [INFO] --- Método: LightGBM Importance ---
+2026-01-22 15:56:28 [DEBUG] Ejecutando LightGBM Importance...
+2026-01-22 15:56:28 [DEBUG] Solo 8 features con threshold percentil 95, usando top 25 por importancia
+2026-01-22 15:56:28 [INFO] [LightGBM Importance] Seleccionó 25 features
+2026-01-22 15:56:30 [INFO] --- Método: RFECV (Random Forest) ---
+2026-01-22 15:56:30 [DEBUG] Ejecutando RFECV (Recursivo con Grupos)...
+2026-01-22 15:56:43 [INFO] [RFECV (Random Forest)] Seleccionó 33 features
+2026-01-22 15:56:45 [INFO] --- Método: Boruta ---
+2026-01-22 15:56:45 [DEBUG] Ejecutando Boruta (Shadow Features)...
+2026-01-22 15:56:45 [WARNING] Boruta no soporta grupos, ejecutando sin validación grupal
+2026-01-22 15:57:06 [INFO] [Boruta] Seleccionó 5 features
+2026-01-22 15:57:07 [INFO] --- Método: SVM Radial (Permutation) ---
+2026-01-22 15:57:07 [DEBUG] Ejecutando SVM Radial (Permutation Importance)...
+2026-01-22 16:11:25 [INFO] [SVM Radial (Permutation)] Seleccionó 101 features
+2026-01-22 16:11:27 [INFO] --- Método: SFS (Forward) ---
+2026-01-22 16:11:27 [DEBUG] Ejecutando SFS (Sequential Forward Selection con Grupos)...
+2026-01-22 16:16:20 [INFO] [SFS (Forward)] Seleccionó 11 features
+2026-01-22 16:16:20 [INFO] --- Método: Genetic (CatBoost) ---
+2026-01-22 16:16:21 [DEBUG] Ejecutando Algoritmo Genético (evaluador: CatBoost)...
+2026-01-22 16:16:21 [WARNING] Algoritmo Genético no soporta validación grupal (limitación de sklearn-genetic-opt), usando CV estratificado
+2026-01-22 16:45:02 [INFO] [Genetic (CatBoost)] Seleccionó 47 features
+2026-01-22 16:45:03 [INFO] Resultados detallados (con metadatos recuperados) guardados en: features/All_v4/results_selectors_target_binary_risk_All_v4_20260122_164503.json
+2026-01-22 16:45:03 [INFO] Generando matriz de selección CSV...
+2026-01-22 16:45:03 [INFO] Matriz de selección guardada: features/All_v4/f_summary_target_binary_risk_All_v4_20260122_164503.csv
+2026-01-22 16:45:03 [DEBUG] 117 features únicas, 13 métodos
+2026-01-22 16:45:03 [INFO] Generando CSVs individuales por método...
+2026-01-22 16:45:03 [DEBUG] Correlation Filter Pearson: 83 features → features/All_v4/Correlation_Filter_Pearson_target_binary_risk_All_v4_20260122_164503.csv
+2026-01-22 16:45:03 [DEBUG] Correlation Filter Spearman: 91 features → features/All_v4/Correlation_Filter_Spearman_target_binary_risk_All_v4_20260122_164503.csv
+2026-01-22 16:45:03 [DEBUG] SelectKBest (Mutual Info): 35 features → features/All_v4/SelectKBest_Mutual_Info_target_binary_risk_All_v4_20260122_164503.csv
+2026-01-22 16:45:03 [DEBUG] Tree Importance (Mean): 36 features → features/All_v4/Tree_Importance_Mean_target_binary_risk_All_v4_20260122_164503.csv
+2026-01-22 16:45:03 [DEBUG] Lasso (L1): 23 features → features/All_v4/Lasso_L1_target_binary_risk_All_v4_20260122_164503.csv
+2026-01-22 16:45:03 [DEBUG] ElasticNet (L1+L2): 39 features → features/All_v4/ElasticNet_L1+L2_target_binary_risk_All_v4_20260122_164503.csv
+2026-01-22 16:45:03 [DEBUG] SVM Linear (L1): 71 features → features/All_v4/SVM_Linear_L1_target_binary_risk_All_v4_20260122_164503.csv
+2026-01-22 16:45:03 [DEBUG] LightGBM Importance: 25 features → features/All_v4/LightGBM_Importance_target_binary_risk_All_v4_20260122_164503.csv
+2026-01-22 16:45:03 [DEBUG] RFECV (Random Forest): 33 features → features/All_v4/RFECV_Random_Forest_target_binary_risk_All_v4_20260122_164503.csv
+2026-01-22 16:45:03 [DEBUG] Boruta: 5 features → features/All_v4/Boruta_target_binary_risk_All_v4_20260122_164503.csv
+2026-01-22 16:45:03 [DEBUG] SVM Radial (Permutation): 101 features → features/All_v4/SVM_Radial_Permutation_target_binary_risk_All_v4_20260122_164503.csv
+2026-01-22 16:45:03 [DEBUG] SFS (Forward): 11 features → features/All_v4/SFS_Forward_target_binary_risk_All_v4_20260122_164503.csv
+2026-01-22 16:45:03 [DEBUG] Genetic (CatBoost): 47 features → features/All_v4/Genetic_CatBoost_target_binary_risk_All_v4_20260122_164503.csv
+2026-01-22 16:45:03 [INFO] Exportación CSV completada: 14 archivos generados
+2026-01-22 16:45:03 [INFO] Archivos guardados en: features/All_v4/
+2026-01-22 16:45:04 [INFO] Análisis de resultados del Pipeline: All_v4
+2026-01-22 16:45:04 [INFO] ✅ Features cargadas
+2026-01-22 16:45:05 [INFO] 📊 EVALUACIÓN DE SELECTORES - FILTROS JERÁRQUICOS
+2026-01-22 16:45:05 [INFO] Modelo de referencia: LINEAR
+2026-01-22 16:45:05 [INFO] Total de selectores: 13
+2026-01-22 16:45:05 [INFO] 1️⃣  FILTRO DE CALIDAD: MCC (Matthews Correlation Coefficient)
+2026-01-22 16:45:05 [INFO]    MCC promedio: 0.1492
+2026-01-22 16:45:05 [INFO]    MCC std: 0.0458
+2026-01-22 16:45:05 [INFO]    Umbral de aceptación: 0.1263
+2026-01-22 16:45:05 [INFO]    Criterio: MCC >= 0.1263
+2026-01-22 16:45:05 [INFO] 2️⃣  ORDENAMIENTO POR ROBUSTEZ: AUPRC (Area Under Precision-Recall)
+2026-01-22 16:45:05 [INFO]    AUPRC máximo: 0.3540
+2026-01-22 16:45:05 [INFO]    AUPRC mínimo: 0.3175
+2026-01-22 16:45:05 [INFO]    Rango: 0.0366
+2026-01-22 16:45:05 [INFO] 3️⃣  DESEMPATE POR EFICIENCIA: AIC y N_Features
+2026-01-22 16:45:05 [INFO]    Criterio de desempate:
+2026-01-22 16:45:05 [INFO]       1. Maximizar AUPRC (↑)
+2026-01-22 16:45:05 [INFO]       2. Minimizar AIC (↓)
+2026-01-22 16:45:05 [INFO]       3. Minimizar N_Features (↓)
+2026-01-22 16:45:05 [INFO] ✅ Evaluación completada:
+2026-01-22 16:45:05 [INFO]    • Aprobados guardados en: self.approved_selectors
+2026-01-22 16:45:05 [INFO]    • Rechazados guardados en: self.rejected_selectors
+2026-01-22 16:45:05 [INFO]    • Ranking completo en: self.selector_ranking
+2026-01-22 16:45:05 [INFO] 📊 EVALUACIÓN DE SELECTORES - FILTROS JERÁRQUICOS
+2026-01-22 16:45:05 [INFO] Modelo de referencia: RF
+2026-01-22 16:45:05 [INFO] Total de selectores: 13
+2026-01-22 16:45:05 [INFO] 1️⃣  FILTRO DE CALIDAD: MCC (Matthews Correlation Coefficient)
+2026-01-22 16:45:05 [INFO]    MCC promedio: 0.0770
+2026-01-22 16:45:05 [INFO]    MCC std: 0.0356
+2026-01-22 16:45:05 [INFO]    Umbral de aceptación: 0.0592
+2026-01-22 16:45:05 [INFO]    Criterio: MCC >= 0.0592
+2026-01-22 16:45:05 [INFO] 2️⃣  ORDENAMIENTO POR ROBUSTEZ: AUPRC (Area Under Precision-Recall)
+2026-01-22 16:45:05 [INFO]    AUPRC máximo: 0.3425
+2026-01-22 16:45:05 [INFO]    AUPRC mínimo: 0.2708
+2026-01-22 16:45:05 [INFO]    Rango: 0.0717
+2026-01-22 16:45:05 [INFO] 3️⃣  DESEMPATE POR EFICIENCIA: AIC y N_Features
+2026-01-22 16:45:05 [INFO]    Criterio de desempate:
+2026-01-22 16:45:05 [INFO]       1. Maximizar AUPRC (↑)
+2026-01-22 16:45:05 [INFO]       2. Minimizar AIC (↓)
+2026-01-22 16:45:05 [INFO]       3. Minimizar N_Features (↓)
+2026-01-22 16:45:05 [INFO] ✅ Evaluación completada:
+2026-01-22 16:45:05 [INFO]    • Aprobados guardados en: self.approved_selectors
+2026-01-22 16:45:05 [INFO]    • Rechazados guardados en: self.rejected_selectors
+2026-01-22 16:45:05 [INFO]    • Ranking completo en: self.selector_ranking

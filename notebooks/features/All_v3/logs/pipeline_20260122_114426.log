@@ -1,0 +1,352 @@
+2026-01-22 11:44:26 [INFO] Logging inicializado: features/All_v3/logs/pipeline_20260122_114426.log
+2026-01-22 11:44:26 [INFO] Experimento: All_v3
+2026-01-22 11:44:26 [INFO] Iniciando preparación para target: 'target_binary_risk'
+2026-01-22 11:44:26 [INFO] Features numéricas seleccionadas: 118
+2026-01-22 11:44:26 [INFO] Distribución de clases: {0: 7653, 1: 1979}
+2026-01-22 11:44:26 [INFO] Participantes únicos totales: 3368
+2026-01-22 11:44:27 [INFO] Train shape: (7679, 118), Test shape: (1953, 118)
+2026-01-22 11:44:27 [INFO] Participantes en train: 2694, Participantes en test: 674
+2026-01-22 11:44:27 [DEBUG] Datos sin escalar (cada selector manejará su escalado)
+2026-01-22 11:44:27 [INFO] Selectores a ejecutar: ['Correlation Filter Pearson', 'Correlation Filter Spearman', 'SelectKBest (Mutual Info)', 'Tree Importance (Mean)', 'Lasso (L1)', 'ElasticNet (L1+L2)', 'SVM Linear (L1)', 'LightGBM Importance', 'RFECV (Random Forest)', 'Boruta', 'SVM Radial (Permutation)', 'SFS (Forward)', 'Genetic (CatBoost)']
+2026-01-22 11:44:27 [INFO] Iniciando evaluación de 13 métodos (n_jobs=-1)...
+2026-01-22 11:44:27 [INFO] Modo paralelo: ejecutando selectores en todos los cores
+2026-01-22 11:44:27 [WARNING] En modo paralelo, los logs pueden aparecer desordenados
+2026-01-22 13:09:56 [INFO] [Correlation Filter Pearson] Completado exitosamente
+2026-01-22 13:09:56 [INFO] [Correlation Filter Spearman] Completado exitosamente
+2026-01-22 13:09:56 [INFO] [SelectKBest (Mutual Info)] Completado exitosamente
+2026-01-22 13:09:56 [INFO] [Tree Importance (Mean)] Completado exitosamente
+2026-01-22 13:09:56 [INFO] [Lasso (L1)] Completado exitosamente
+2026-01-22 13:09:56 [INFO] [ElasticNet (L1+L2)] Completado exitosamente
+2026-01-22 13:09:56 [INFO] [SVM Linear (L1)] Completado exitosamente
+2026-01-22 13:09:56 [INFO] [LightGBM Importance] Completado exitosamente
+2026-01-22 13:09:56 [INFO] [RFECV (Random Forest)] Completado exitosamente
+2026-01-22 13:09:56 [INFO] [Boruta] Completado exitosamente
+2026-01-22 13:09:56 [INFO] [SVM Radial (Permutation)] Completado exitosamente
+2026-01-22 13:09:56 [INFO] [SFS (Forward)] Completado exitosamente
+2026-01-22 13:09:56 [INFO] [Genetic (CatBoost)] Completado exitosamente
+2026-01-22 13:09:56 [INFO] Resultados detallados (con metadatos recuperados) guardados en: features/All_v3/results_selectors_target_binary_risk_All_v3_20260122_130956.json
+2026-01-22 13:09:56 [INFO] Generando matriz de selección CSV...
+2026-01-22 13:09:56 [INFO] Matriz de selección guardada: features/All_v3/f_summary_target_binary_risk_All_v3_20260122_130956.csv
+2026-01-22 13:09:56 [DEBUG] 118 features únicas, 13 métodos
+2026-01-22 13:09:56 [INFO] Generando CSVs individuales por método...
+2026-01-22 13:09:57 [DEBUG] Correlation Filter Pearson: 83 features → features/All_v3/Correlation_Filter_Pearson_target_binary_risk_All_v3_20260122_130956.csv
+2026-01-22 13:09:57 [DEBUG] Correlation Filter Spearman: 91 features → features/All_v3/Correlation_Filter_Spearman_target_binary_risk_All_v3_20260122_130956.csv
+2026-01-22 13:09:57 [DEBUG] SelectKBest (Mutual Info): 35 features → features/All_v3/SelectKBest_Mutual_Info_target_binary_risk_All_v3_20260122_130956.csv
+2026-01-22 13:09:57 [DEBUG] Tree Importance (Mean): 36 features → features/All_v3/Tree_Importance_Mean_target_binary_risk_All_v3_20260122_130956.csv
+2026-01-22 13:09:57 [DEBUG] Lasso (L1): 23 features → features/All_v3/Lasso_L1_target_binary_risk_All_v3_20260122_130956.csv
+2026-01-22 13:09:57 [DEBUG] ElasticNet (L1+L2): 39 features → features/All_v3/ElasticNet_L1+L2_target_binary_risk_All_v3_20260122_130956.csv
+2026-01-22 13:09:57 [DEBUG] SVM Linear (L1): 71 features → features/All_v3/SVM_Linear_L1_target_binary_risk_All_v3_20260122_130956.csv
+2026-01-22 13:09:57 [DEBUG] LightGBM Importance: 25 features → features/All_v3/LightGBM_Importance_target_binary_risk_All_v3_20260122_130956.csv
+2026-01-22 13:09:57 [DEBUG] RFECV (Random Forest): 33 features → features/All_v3/RFECV_Random_Forest_target_binary_risk_All_v3_20260122_130956.csv
+2026-01-22 13:09:57 [DEBUG] Boruta: 5 features → features/All_v3/Boruta_target_binary_risk_All_v3_20260122_130956.csv
+2026-01-22 13:09:57 [DEBUG] SVM Radial (Permutation): 101 features → features/All_v3/SVM_Radial_Permutation_target_binary_risk_All_v3_20260122_130956.csv
+2026-01-22 13:09:57 [DEBUG] SFS (Forward): 11 features → features/All_v3/SFS_Forward_target_binary_risk_All_v3_20260122_130956.csv
+2026-01-22 13:09:57 [DEBUG] Genetic (CatBoost): 46 features → features/All_v3/Genetic_CatBoost_target_binary_risk_All_v3_20260122_130956.csv
+2026-01-22 13:09:57 [INFO] Exportación CSV completada: 14 archivos generados
+2026-01-22 13:09:57 [INFO] Archivos guardados en: features/All_v3/
+2026-01-22 13:09:57 [INFO] Usando resultados enriquecidos de la instancia (evitando lectura de archivos)
+2026-01-22 13:09:57 [INFO] ✅ Correlation Filter Pearson: 83 features cargadas
+2026-01-22 13:09:57 [INFO] ✅ Correlation Filter Spearman: 91 features cargadas
+2026-01-22 13:09:57 [INFO] ✅ SelectKBest (Mutual Info): 35 features cargadas
+2026-01-22 13:09:57 [INFO] ✅ Tree Importance (Mean): 36 features cargadas
+2026-01-22 13:09:57 [INFO] ✅ Lasso (L1): 23 features cargadas
+2026-01-22 13:09:57 [INFO] ✅ ElasticNet (L1+L2): 39 features cargadas
+2026-01-22 13:09:57 [INFO] ✅ SVM Linear (L1): 71 features cargadas
+2026-01-22 13:09:57 [INFO] ✅ LightGBM Importance: 25 features cargadas
+2026-01-22 13:09:57 [INFO] ✅ RFECV (Random Forest): 33 features cargadas
+2026-01-22 13:09:57 [INFO] ✅ Boruta: 5 features cargadas
+2026-01-22 13:09:57 [INFO] ✅ SVM Radial (Permutation): 101 features cargadas
+2026-01-22 13:09:57 [INFO] ✅ SFS (Forward): 11 features cargadas
+2026-01-22 13:09:57 [INFO] ✅ Genetic (CatBoost): 46 features cargadas
+2026-01-22 14:34:01 [INFO] ================================================================================
+2026-01-22 14:34:01 [INFO] 📊 EVALUACIÓN DE SELECTORES - FILTROS JERÁRQUICOS
+2026-01-22 14:34:01 [INFO] ================================================================================
+2026-01-22 14:34:01 [INFO] Modelo de referencia: LINEAR
+2026-01-22 14:34:01 [INFO] Total de selectores: 13
+2026-01-22 14:34:01 [INFO] 
+--------------------------------------------------------------------------------
+2026-01-22 14:34:01 [INFO] 1️⃣  FILTRO DE CALIDAD: MCC (Matthews Correlation Coefficient)
+2026-01-22 14:34:01 [INFO] --------------------------------------------------------------------------------
+2026-01-22 14:34:01 [INFO]    MCC promedio: 0.1469
+2026-01-22 14:34:01 [INFO]    MCC std: 0.0455
+2026-01-22 14:34:01 [INFO]    Umbral de aceptación: 0.1242
+2026-01-22 14:34:01 [INFO]    Criterio: MCC >= 0.1242
+2026-01-22 14:34:01 [INFO] 
+   ✅ Aprobados (MCC): 9/13
+2026-01-22 14:34:01 [INFO]    ❌ Rechazados (MCC): 4/13
+2026-01-22 14:34:01 [INFO] 
+   Selectores rechazados por MCC bajo:
+2026-01-22 14:34:01 [INFO]       • SelectKBest (Mutual Info): MCC=0.1134 (< 0.1242)
+2026-01-22 14:34:01 [INFO]       • Tree Importance (Mean): MCC=0.0929 (< 0.1242)
+2026-01-22 14:34:01 [INFO]       • LightGBM Importance: MCC=0.0688 (< 0.1242)
+2026-01-22 14:34:01 [INFO]       • Boruta: MCC=0.0701 (< 0.1242)
+2026-01-22 14:34:01 [INFO] 
+--------------------------------------------------------------------------------
+2026-01-22 14:34:01 [INFO] 2️⃣  ORDENAMIENTO POR ROBUSTEZ: AUPRC (Area Under Precision-Recall)
+2026-01-22 14:34:01 [INFO] --------------------------------------------------------------------------------
+2026-01-22 14:34:01 [INFO]    AUPRC máximo: 0.3540
+2026-01-22 14:34:01 [INFO]    AUPRC mínimo: 0.3175
+2026-01-22 14:34:01 [INFO]    Rango: 0.0366
+2026-01-22 14:34:01 [INFO] 
+--------------------------------------------------------------------------------
+2026-01-22 14:34:01 [INFO] 3️⃣  DESEMPATE POR EFICIENCIA: AIC y N_Features
+2026-01-22 14:34:01 [INFO] --------------------------------------------------------------------------------
+2026-01-22 14:34:01 [INFO]    Criterio de desempate:
+2026-01-22 14:34:01 [INFO]       1. Maximizar AUPRC (↑)
+2026-01-22 14:34:01 [INFO]       2. Minimizar AIC (↓)
+2026-01-22 14:34:01 [INFO]       3. Minimizar N_Features (↓)
+2026-01-22 14:34:01 [INFO] 
+================================================================================
+2026-01-22 14:34:01 [INFO] 📋 RANKING FINAL DE SELECTORES (Mejor → Peor)
+2026-01-22 14:34:01 [INFO] ================================================================================
+2026-01-22 14:34:01 [INFO] 
+✅ Evaluación completada:
+2026-01-22 14:34:01 [INFO]    • Aprobados guardados en: self.approved_selectors
+2026-01-22 14:34:01 [INFO]    • Rechazados guardados en: self.rejected_selectors
+2026-01-22 14:34:01 [INFO]    • Ranking completo en: self.selector_ranking
+2026-01-22 14:39:37 [ERROR] Columnas faltantes en métricas: ['tree_mcc', 'tree_auprc', 'tree_aic']
+2026-01-22 14:40:10 [ERROR] Columnas faltantes en métricas: ['tree_mcc', 'tree_auprc', 'tree_aic']
+2026-01-22 14:40:16 [ERROR] Columnas faltantes en métricas: ['tree_mcc', 'tree_auprc', 'tree_aic']
+2026-01-22 14:40:50 [WARNING] model_preference 'rf' no válido. Usando 'linear'.
+2026-01-22 14:40:50 [INFO] ================================================================================
+2026-01-22 14:40:50 [INFO] 📊 EVALUACIÓN DE SELECTORES - FILTROS JERÁRQUICOS
+2026-01-22 14:40:50 [INFO] ================================================================================
+2026-01-22 14:40:50 [INFO] Modelo de referencia: LINEAR
+2026-01-22 14:40:50 [INFO] Total de selectores: 13
+2026-01-22 14:40:50 [INFO] 
+--------------------------------------------------------------------------------
+2026-01-22 14:40:50 [INFO] 1️⃣  FILTRO DE CALIDAD: MCC (Matthews Correlation Coefficient)
+2026-01-22 14:40:50 [INFO] --------------------------------------------------------------------------------
+2026-01-22 14:40:50 [INFO]    MCC promedio: 0.1469
+2026-01-22 14:40:50 [INFO]    MCC std: 0.0455
+2026-01-22 14:40:50 [INFO]    Umbral de aceptación: 0.1242
+2026-01-22 14:40:50 [INFO]    Criterio: MCC >= 0.1242
+2026-01-22 14:40:50 [INFO] 
+   ✅ Aprobados (MCC): 9/13
+2026-01-22 14:40:50 [INFO]    ❌ Rechazados (MCC): 4/13
+2026-01-22 14:40:50 [INFO] 
+   Selectores rechazados por MCC bajo:
+2026-01-22 14:40:50 [INFO]       • SelectKBest (Mutual Info): MCC=0.1134 (< 0.1242)
+2026-01-22 14:40:50 [INFO]       • Tree Importance (Mean): MCC=0.0929 (< 0.1242)
+2026-01-22 14:40:50 [INFO]       • LightGBM Importance: MCC=0.0688 (< 0.1242)
+2026-01-22 14:40:50 [INFO]       • Boruta: MCC=0.0701 (< 0.1242)
+2026-01-22 14:40:50 [INFO] 
+--------------------------------------------------------------------------------
+2026-01-22 14:40:50 [INFO] 2️⃣  ORDENAMIENTO POR ROBUSTEZ: AUPRC (Area Under Precision-Recall)
+2026-01-22 14:40:50 [INFO] --------------------------------------------------------------------------------
+2026-01-22 14:40:50 [INFO]    AUPRC máximo: 0.3540
+2026-01-22 14:40:50 [INFO]    AUPRC mínimo: 0.3175
+2026-01-22 14:40:50 [INFO]    Rango: 0.0366
+2026-01-22 14:40:50 [INFO] 
+--------------------------------------------------------------------------------
+2026-01-22 14:40:50 [INFO] 3️⃣  DESEMPATE POR EFICIENCIA: AIC y N_Features
+2026-01-22 14:40:50 [INFO] --------------------------------------------------------------------------------
+2026-01-22 14:40:50 [INFO]    Criterio de desempate:
+2026-01-22 14:40:50 [INFO]       1. Maximizar AUPRC (↑)
+2026-01-22 14:40:50 [INFO]       2. Minimizar AIC (↓)
+2026-01-22 14:40:50 [INFO]       3. Minimizar N_Features (↓)
+2026-01-22 14:40:50 [INFO] 
+================================================================================
+2026-01-22 14:40:50 [INFO] 📋 RANKING FINAL DE SELECTORES (Mejor → Peor)
+2026-01-22 14:40:50 [INFO] ================================================================================
+2026-01-22 14:40:51 [INFO] 
+✅ Evaluación completada:
+2026-01-22 14:40:51 [INFO]    • Aprobados guardados en: self.approved_selectors
+2026-01-22 14:40:51 [INFO]    • Rechazados guardados en: self.rejected_selectors
+2026-01-22 14:40:51 [INFO]    • Ranking completo en: self.selector_ranking
+2026-01-22 14:41:50 [ERROR] Columnas faltantes en métricas: ['tree_mcc', 'tree_auprc', 'tree_aic']
+2026-01-22 14:42:51 [INFO] ================================================================================
+2026-01-22 14:42:51 [INFO] 📊 EVALUACIÓN DE SELECTORES - FILTROS JERÁRQUICOS
+2026-01-22 14:42:51 [INFO] ================================================================================
+2026-01-22 14:42:51 [INFO] Modelo de referencia: RF
+2026-01-22 14:42:51 [INFO] Total de selectores: 13
+2026-01-22 14:42:51 [INFO] 
+--------------------------------------------------------------------------------
+2026-01-22 14:42:51 [INFO] 1️⃣  FILTRO DE CALIDAD: MCC (Matthews Correlation Coefficient)
+2026-01-22 14:42:51 [INFO] --------------------------------------------------------------------------------
+2026-01-22 14:42:51 [INFO]    MCC promedio: 0.0782
+2026-01-22 14:42:51 [INFO]    MCC std: 0.0365
+2026-01-22 14:42:51 [INFO]    Umbral de aceptación: 0.0599
+2026-01-22 14:42:51 [INFO]    Criterio: MCC >= 0.0599
+2026-01-22 14:42:51 [INFO] 
+   ✅ Aprobados (MCC): 9/13
+2026-01-22 14:42:51 [INFO]    ❌ Rechazados (MCC): 4/13
+2026-01-22 14:42:51 [INFO] 
+   Selectores rechazados por MCC bajo:
+2026-01-22 14:42:51 [INFO]       • Correlation Filter Pearson: MCC=0.0490 (< 0.0599)
+2026-01-22 14:42:51 [INFO]       • Tree Importance (Mean): MCC=0.0562 (< 0.0599)
+2026-01-22 14:42:51 [INFO]       • SVM Radial (Permutation): MCC=-0.0116 (< 0.0599)
+2026-01-22 14:42:51 [INFO]       • Genetic (CatBoost): MCC=0.0512 (< 0.0599)
+2026-01-22 14:42:51 [INFO] 
+--------------------------------------------------------------------------------
+2026-01-22 14:42:51 [INFO] 2️⃣  ORDENAMIENTO POR ROBUSTEZ: AUPRC (Area Under Precision-Recall)
+2026-01-22 14:42:51 [INFO] --------------------------------------------------------------------------------
+2026-01-22 14:42:51 [INFO]    AUPRC máximo: 0.3425
+2026-01-22 14:42:51 [INFO]    AUPRC mínimo: 0.2708
+2026-01-22 14:42:51 [INFO]    Rango: 0.0717
+2026-01-22 14:42:51 [INFO] 
+--------------------------------------------------------------------------------
+2026-01-22 14:42:51 [INFO] 3️⃣  DESEMPATE POR EFICIENCIA: AIC y N_Features
+2026-01-22 14:42:51 [INFO] --------------------------------------------------------------------------------
+2026-01-22 14:42:51 [INFO]    Criterio de desempate:
+2026-01-22 14:42:51 [INFO]       1. Maximizar AUPRC (↑)
+2026-01-22 14:42:51 [INFO]       2. Minimizar AIC (↓)
+2026-01-22 14:42:51 [INFO]       3. Minimizar N_Features (↓)
+2026-01-22 14:42:51 [INFO] 
+================================================================================
+2026-01-22 14:42:51 [INFO] 📋 RANKING FINAL DE SELECTORES (Mejor → Peor)
+2026-01-22 14:42:51 [INFO] ================================================================================
+2026-01-22 14:42:51 [INFO] 
+✅ Evaluación completada:
+2026-01-22 14:42:51 [INFO]    • Aprobados guardados en: self.approved_selectors
+2026-01-22 14:42:51 [INFO]    • Rechazados guardados en: self.rejected_selectors
+2026-01-22 14:42:51 [INFO]    • Ranking completo en: self.selector_ranking
+2026-01-22 15:18:55 [INFO] 📊 EVALUACIÓN DE SELECTORES - FILTROS JERÁRQUICOS
+2026-01-22 15:18:55 [INFO] Modelo de referencia: RF
+2026-01-22 15:18:55 [INFO] Total de selectores: 13
+2026-01-22 15:18:55 [INFO] 1️⃣  FILTRO DE CALIDAD: MCC (Matthews Correlation Coefficient)
+2026-01-22 15:18:55 [INFO]    MCC promedio: 0.0782
+2026-01-22 15:18:55 [INFO]    MCC std: 0.0365
+2026-01-22 15:18:55 [INFO]    Umbral de aceptación: 0.0599
+2026-01-22 15:18:55 [INFO]    Criterio: MCC >= 0.0599
+2026-01-22 15:18:55 [INFO]    ✅ Aprobados (MCC): 9/13
+2026-01-22 15:18:55 [INFO]    ❌ Rechazados (MCC): 4/13
+2026-01-22 15:18:55 [INFO]      Selectores rechazados por MCC bajo:
+2026-01-22 15:18:55 [INFO]       • Correlation Filter Pearson: MCC=0.0490 (< 0.0599)
+2026-01-22 15:18:55 [INFO]       • Tree Importance (Mean): MCC=0.0562 (< 0.0599)
+2026-01-22 15:18:55 [INFO]       • SVM Radial (Permutation): MCC=-0.0116 (< 0.0599)
+2026-01-22 15:18:55 [INFO]       • Genetic (CatBoost): MCC=0.0512 (< 0.0599)
+2026-01-22 15:18:55 [INFO] 2️⃣  ORDENAMIENTO POR ROBUSTEZ: AUPRC (Area Under Precision-Recall)
+2026-01-22 15:18:55 [INFO]    AUPRC máximo: 0.3425
+2026-01-22 15:18:55 [INFO]    AUPRC mínimo: 0.2708
+2026-01-22 15:18:55 [INFO]    Rango: 0.0717
+2026-01-22 15:18:55 [INFO] 3️⃣  DESEMPATE POR EFICIENCIA: AIC y N_Features
+2026-01-22 15:18:55 [INFO]    Criterio de desempate:
+2026-01-22 15:18:55 [INFO]       1. Maximizar AUPRC (↑)
+2026-01-22 15:18:55 [INFO]       2. Minimizar AIC (↓)
+2026-01-22 15:18:55 [INFO]       3. Minimizar N_Features (↓)
+2026-01-22 15:18:55 [INFO] ✅ Evaluación completada:
+2026-01-22 15:18:55 [INFO]    • Aprobados guardados en: self.approved_selectors
+2026-01-22 15:18:55 [INFO]    • Rechazados guardados en: self.rejected_selectors
+2026-01-22 15:18:55 [INFO]    • Ranking completo en: self.selector_ranking
+2026-01-22 15:21:42 [INFO] 📊 EVALUACIÓN DE SELECTORES - FILTROS JERÁRQUICOS
+2026-01-22 15:21:42 [INFO] Modelo de referencia: RF
+2026-01-22 15:21:42 [INFO] Total de selectores: 13
+2026-01-22 15:21:42 [INFO] 1️⃣  FILTRO DE CALIDAD: MCC (Matthews Correlation Coefficient)
+2026-01-22 15:21:42 [INFO]    MCC promedio: 0.0782
+2026-01-22 15:21:42 [INFO]    MCC std: 0.0365
+2026-01-22 15:21:42 [INFO]    Umbral de aceptación: 0.0599
+2026-01-22 15:21:42 [INFO]    Criterio: MCC >= 0.0599
+2026-01-22 15:21:42 [INFO]    ✅ Aprobados (MCC): 9/13
+2026-01-22 15:21:42 [INFO]    ❌ Rechazados (MCC): 4/13
+2026-01-22 15:21:42 [INFO]      Selectores rechazados por MCC bajo:
+2026-01-22 15:21:42 [INFO]       • Correlation Filter Pearson: MCC=0.0490 (< 0.0599)
+2026-01-22 15:21:42 [INFO]       • Tree Importance (Mean): MCC=0.0562 (< 0.0599)
+2026-01-22 15:21:42 [INFO]       • SVM Radial (Permutation): MCC=-0.0116 (< 0.0599)
+2026-01-22 15:21:42 [INFO]       • Genetic (CatBoost): MCC=0.0512 (< 0.0599)
+2026-01-22 15:21:42 [INFO] 2️⃣  ORDENAMIENTO POR ROBUSTEZ: AUPRC (Area Under Precision-Recall)
+2026-01-22 15:21:42 [INFO]    AUPRC máximo: 0.3425
+2026-01-22 15:21:42 [INFO]    AUPRC mínimo: 0.2708
+2026-01-22 15:21:42 [INFO]    Rango: 0.0717
+2026-01-22 15:21:42 [INFO] 3️⃣  DESEMPATE POR EFICIENCIA: AIC y N_Features
+2026-01-22 15:21:42 [INFO]    Criterio de desempate:
+2026-01-22 15:21:42 [INFO]       1. Maximizar AUPRC (↑)
+2026-01-22 15:21:42 [INFO]       2. Minimizar AIC (↓)
+2026-01-22 15:21:42 [INFO]       3. Minimizar N_Features (↓)
+2026-01-22 15:21:43 [INFO] ✅ Evaluación completada:
+2026-01-22 15:21:43 [INFO]    • Aprobados guardados en: self.approved_selectors
+2026-01-22 15:21:43 [INFO]    • Rechazados guardados en: self.rejected_selectors
+2026-01-22 15:21:43 [INFO]    • Ranking completo en: self.selector_ranking
+2026-01-22 15:22:15 [INFO] 📊 EVALUACIÓN DE SELECTORES - FILTROS JERÁRQUICOS
+2026-01-22 15:22:15 [INFO] Modelo de referencia: RF
+2026-01-22 15:22:15 [INFO] Total de selectores: 13
+2026-01-22 15:22:15 [INFO] 1️⃣  FILTRO DE CALIDAD: MCC (Matthews Correlation Coefficient)
+2026-01-22 15:22:15 [INFO]    MCC promedio: 0.0782
+2026-01-22 15:22:15 [INFO]    MCC std: 0.0365
+2026-01-22 15:22:15 [INFO]    Umbral de aceptación: 0.0599
+2026-01-22 15:22:15 [INFO]    Criterio: MCC >= 0.0599
+2026-01-22 15:22:15 [INFO]    ✅ Aprobados (MCC): 9/13
+2026-01-22 15:22:15 [INFO]    ❌ Rechazados (MCC): 4/13
+2026-01-22 15:22:15 [INFO]      Selectores rechazados por MCC bajo:
+2026-01-22 15:22:15 [INFO]       • Correlation Filter Pearson: MCC=0.0490 (< 0.0599)
+2026-01-22 15:22:15 [INFO]       • Tree Importance (Mean): MCC=0.0562 (< 0.0599)
+2026-01-22 15:22:15 [INFO]       • SVM Radial (Permutation): MCC=-0.0116 (< 0.0599)
+2026-01-22 15:22:15 [INFO]       • Genetic (CatBoost): MCC=0.0512 (< 0.0599)
+2026-01-22 15:22:15 [INFO] 2️⃣  ORDENAMIENTO POR ROBUSTEZ: AUPRC (Area Under Precision-Recall)
+2026-01-22 15:22:15 [INFO]    AUPRC máximo: 0.3425
+2026-01-22 15:22:15 [INFO]    AUPRC mínimo: 0.2708
+2026-01-22 15:22:15 [INFO]    Rango: 0.0717
+2026-01-22 15:22:15 [INFO] 3️⃣  DESEMPATE POR EFICIENCIA: AIC y N_Features
+2026-01-22 15:22:15 [INFO]    Criterio de desempate:
+2026-01-22 15:22:15 [INFO]       1. Maximizar AUPRC (↑)
+2026-01-22 15:22:15 [INFO]       2. Minimizar AIC (↓)
+2026-01-22 15:22:15 [INFO]       3. Minimizar N_Features (↓)
+2026-01-22 15:22:15 [INFO] ✅ Evaluación completada:
+2026-01-22 15:22:15 [INFO]    • Aprobados guardados en: self.approved_selectors
+2026-01-22 15:22:15 [INFO]    • Rechazados guardados en: self.rejected_selectors
+2026-01-22 15:22:15 [INFO]    • Ranking completo en: self.selector_ranking
+2026-01-22 15:22:23 [INFO] 📊 EVALUACIÓN DE SELECTORES - FILTROS JERÁRQUICOS
+2026-01-22 15:22:23 [INFO] Modelo de referencia: RF
+2026-01-22 15:22:23 [INFO] Total de selectores: 13
+2026-01-22 15:22:23 [INFO] 1️⃣  FILTRO DE CALIDAD: MCC (Matthews Correlation Coefficient)
+2026-01-22 15:22:23 [INFO]    MCC promedio: 0.0782
+2026-01-22 15:22:23 [INFO]    MCC std: 0.0365
+2026-01-22 15:22:23 [INFO]    Umbral de aceptación: 0.0599
+2026-01-22 15:22:23 [INFO]    Criterio: MCC >= 0.0599
+2026-01-22 15:22:23 [INFO]    ✅ Aprobados (MCC): 9/13
+2026-01-22 15:22:23 [INFO]    ❌ Rechazados (MCC): 4/13
+2026-01-22 15:22:23 [INFO] 2️⃣  ORDENAMIENTO POR ROBUSTEZ: AUPRC (Area Under Precision-Recall)
+2026-01-22 15:22:23 [INFO]    AUPRC máximo: 0.3425
+2026-01-22 15:22:23 [INFO]    AUPRC mínimo: 0.2708
+2026-01-22 15:22:23 [INFO]    Rango: 0.0717
+2026-01-22 15:22:23 [INFO] 3️⃣  DESEMPATE POR EFICIENCIA: AIC y N_Features
+2026-01-22 15:22:23 [INFO]    Criterio de desempate:
+2026-01-22 15:22:23 [INFO]       1. Maximizar AUPRC (↑)
+2026-01-22 15:22:23 [INFO]       2. Minimizar AIC (↓)
+2026-01-22 15:22:23 [INFO]       3. Minimizar N_Features (↓)
+2026-01-22 15:22:23 [INFO] ✅ Evaluación completada:
+2026-01-22 15:22:23 [INFO]    • Aprobados guardados en: self.approved_selectors
+2026-01-22 15:22:23 [INFO]    • Rechazados guardados en: self.rejected_selectors
+2026-01-22 15:22:23 [INFO]    • Ranking completo en: self.selector_ranking
+2026-01-22 15:22:33 [INFO] 📊 EVALUACIÓN DE SELECTORES - FILTROS JERÁRQUICOS
+2026-01-22 15:22:33 [INFO] Modelo de referencia: RF
+2026-01-22 15:22:33 [INFO] Total de selectores: 13
+2026-01-22 15:22:33 [INFO] 1️⃣  FILTRO DE CALIDAD: MCC (Matthews Correlation Coefficient)
+2026-01-22 15:22:33 [INFO]    MCC promedio: 0.0782
+2026-01-22 15:22:33 [INFO]    MCC std: 0.0365
+2026-01-22 15:22:33 [INFO]    Umbral de aceptación: 0.0599
+2026-01-22 15:22:33 [INFO]    Criterio: MCC >= 0.0599
+2026-01-22 15:22:33 [INFO] 2️⃣  ORDENAMIENTO POR ROBUSTEZ: AUPRC (Area Under Precision-Recall)
+2026-01-22 15:22:33 [INFO]    AUPRC máximo: 0.3425
+2026-01-22 15:22:33 [INFO]    AUPRC mínimo: 0.2708
+2026-01-22 15:22:33 [INFO]    Rango: 0.0717
+2026-01-22 15:22:33 [INFO] 3️⃣  DESEMPATE POR EFICIENCIA: AIC y N_Features
+2026-01-22 15:22:33 [INFO]    Criterio de desempate:
+2026-01-22 15:22:33 [INFO]       1. Maximizar AUPRC (↑)
+2026-01-22 15:22:33 [INFO]       2. Minimizar AIC (↓)
+2026-01-22 15:22:33 [INFO]       3. Minimizar N_Features (↓)
+2026-01-22 15:22:33 [INFO] ✅ Evaluación completada:
+2026-01-22 15:22:33 [INFO]    • Aprobados guardados en: self.approved_selectors
+2026-01-22 15:22:33 [INFO]    • Rechazados guardados en: self.rejected_selectors
+2026-01-22 15:22:33 [INFO]    • Ranking completo en: self.selector_ranking
+2026-01-22 15:23:51 [INFO] 📊 EVALUACIÓN DE SELECTORES - FILTROS JERÁRQUICOS
+2026-01-22 15:23:51 [INFO] Modelo de referencia: LINEAR
+2026-01-22 15:23:51 [INFO] Total de selectores: 13
+2026-01-22 15:23:51 [INFO] 1️⃣  FILTRO DE CALIDAD: MCC (Matthews Correlation Coefficient)
+2026-01-22 15:23:51 [INFO]    MCC promedio: 0.1469
+2026-01-22 15:23:51 [INFO]    MCC std: 0.0455
+2026-01-22 15:23:51 [INFO]    Umbral de aceptación: 0.1242
+2026-01-22 15:23:51 [INFO]    Criterio: MCC >= 0.1242
+2026-01-22 15:23:51 [INFO] 2️⃣  ORDENAMIENTO POR ROBUSTEZ: AUPRC (Area Under Precision-Recall)
+2026-01-22 15:23:51 [INFO]    AUPRC máximo: 0.3540
+2026-01-22 15:23:51 [INFO]    AUPRC mínimo: 0.3175
+2026-01-22 15:23:51 [INFO]    Rango: 0.0366
+2026-01-22 15:23:51 [INFO] 3️⃣  DESEMPATE POR EFICIENCIA: AIC y N_Features
+2026-01-22 15:23:51 [INFO]    Criterio de desempate:
+2026-01-22 15:23:51 [INFO]       1. Maximizar AUPRC (↑)
+2026-01-22 15:23:51 [INFO]       2. Minimizar AIC (↓)
+2026-01-22 15:23:51 [INFO]       3. Minimizar N_Features (↓)
+2026-01-22 15:23:51 [INFO] ✅ Evaluación completada:
+2026-01-22 15:23:51 [INFO]    • Aprobados guardados en: self.approved_selectors
+2026-01-22 15:23:51 [INFO]    • Rechazados guardados en: self.rejected_selectors
+2026-01-22 15:23:51 [INFO]    • Ranking completo en: self.selector_ranking

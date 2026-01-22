@@ -161,7 +161,7 @@ def plot_sankey_simple(df):
 
 # ==========================================
 
-def plot_top_correlaciones(df, target_col='phq9_cat_delta', top_n=20):
+def plot_top_correlaciones(df, target_col='phq9_cat_delta', top_n=20, method='spearman'):
     """
     Calcula la correlación de Spearman de todas las features contra el target
     y muestra las Top N más fuertes (positivas y negativas).
@@ -170,10 +170,10 @@ def plot_top_correlaciones(df, target_col='phq9_cat_delta', top_n=20):
     numeric_df = df.select_dtypes(include=[np.number])
     
     # Calcular correlación solo contra el target (más rápido que matriz completa)
-    correlations = numeric_df.corrwith(numeric_df[target_col], method='spearman')
+    correlations = numeric_df.corrwith(numeric_df[target_col], method=method)
     
     # Eliminar el target mismo y columnas obvias
-    correlations = correlations.drop([target_col, 'phq9_cat_end', 'phq9_cat_start', 'target_binary_risk'], errors='ignore')
+    correlations = correlations.drop([target_col], errors='ignore')
     
     # Ordenar por valor absoluto (Series.sort_values no necesita 'by')
     correlations_abs = correlations.abs()
@@ -188,7 +188,7 @@ def plot_top_correlaciones(df, target_col='phq9_cat_delta', top_n=20):
     plt.figure(figsize=(10, 8))
     sns.barplot(x=plot_data.values, y=plot_data.index, palette=colors)
     
-    plt.title(f"Top {top_n} Features Correlacionadas con '{target_col}' (Spearman)", fontsize=14)
+    plt.title(f"Top {top_n} Features Correlacionadas con '{target_col}' ({method})", fontsize=14)
     plt.xlabel("Coeficiente de Correlación")
     plt.axvline(0, color='black', linewidth=0.8)
     plt.grid(axis='x', linestyle='--', alpha=0.5)

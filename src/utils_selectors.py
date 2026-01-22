@@ -1506,7 +1506,7 @@ class DepressionFeaturePipeline:
         # 1. Usar directamente los resultados enriquecidos de la instancia
         # (Más eficiente y robusto que leer el JSON desde disco)
         pipeline_results = self.enriched_results
-        self.logger.info(f"Usando resultados enriquecidos de la instancia (evitando lectura de archivos)")
+        self.logger.info(f"Análisis de resultados del Pipeline: {self.experiment_name}")
         
         # 2. Extraer features seleccionadas con su metadata
         selectors_features = {}
@@ -1518,16 +1518,14 @@ class DepressionFeaturePipeline:
                     # Extraer lista de features y sus detalles
                     features_details = pipeline_results[selector_name]['selected_features_details']
                     features_list = [f['name'] for f in features_details]
-                    
                     selectors_features[selector_name] = features_list
                     selectors_features_metadata[selector_name] = features_details
-                    
-                    self.logger.info(f"✅ {selector_name}: {len(features_list)} features cargadas")
                 else:
                     self.logger.warning(f"No se encontraron resultados para {selector_name}")
             except Exception as e:
                 self.logger.warning(f"No se pudo cargar features para {selector_name}: {e}")
-        
+        self.logger.info(f"✅ Features cargadas")
+
         # 3. Contar frecuencia de features y construir metadata completa
         all_features_flat = [feat for features_list in selectors_features.values() for feat in features_list]
         feature_counts = Counter(all_features_flat)
@@ -1556,7 +1554,7 @@ class DepressionFeaturePipeline:
         print("=" * 80)
         print("📊 TOP 30 FEATURES MÁS REPETIDAS EN TODOS LOS SELECTORES")
         print("=" * 80)
-        print(f"\nTotal de selectores: {len(selectors_features)}")
+        print(f"Total de selectores: {len(selectors_features)}")
         print(f"Total de features únicas seleccionadas: {len(feature_counts)}")
         
         # Importar IPython display solo si está disponible (para notebooks)
@@ -1590,7 +1588,7 @@ class DepressionFeaturePipeline:
             
             consensus_df = pd.DataFrame(consensus_rows)
             
-            print(f"\n✨ Total de features con consenso universal: {len(consensus_features)}")
+            print(f"Total de features con consenso universal: {len(consensus_features)}")
             print(f"   (Seleccionadas por los {n_selectores} selectores)\n")
             
             try:
@@ -1605,8 +1603,7 @@ class DepressionFeaturePipeline:
                 theme_consensus = consensus_df['theme'].value_counts()
                 print(theme_consensus)
         else:
-            print(f"\n⚠️  No hay features seleccionadas por TODOS los {n_selectores} selectores.")
-            print("    (Esto es normal - cada selector tiene criterios diferentes)")
+            print(f"⚠️  No hay features seleccionadas por TODOS los {n_selectores} selectores.")
             consensus_df = pd.DataFrame()  # DataFrame vacío para retorno
         
         # 5. Análisis por Theme
@@ -1626,7 +1623,7 @@ class DepressionFeaturePipeline:
         # Crear DataFrame con conteos por selector y theme
         theme_selector_df = pd.DataFrame(theme_by_selector).fillna(0).astype(int)
         
-        print("\nDistribución de Themes por Selector:")
+        print("Distribución de Themes por Selector:")
         try:
             from IPython.display import display
             display(theme_selector_df)
@@ -1644,7 +1641,7 @@ class DepressionFeaturePipeline:
                                         columns=['theme', 'total_features']).sort_values('total_features', ascending=False)
         
         print("\n" + "-" * 80)
-        print("Totales de Features por Theme (Todos los Selectores):")
+        print("📌 TOTALES DE FEATURES POR THEME (TODOS LOS SELECTORES):")
         print("-" * 80)
         try:
             from IPython.display import display
@@ -1653,6 +1650,9 @@ class DepressionFeaturePipeline:
             print(theme_totals_df)
         
         # 7. Gráficos (solo si hay datos para graficar)
+        print("\n" + "-" * 80)
+        print("📊 GRÁFICOS PARA ANÁLISIS:")
+        print("-" * 80)
         if len(selectors_features) > 0 and len(feature_counts) > 0:
             fig, axes = plt.subplots(2, 2, figsize=(16, 12))
             
@@ -1708,7 +1708,7 @@ class DepressionFeaturePipeline:
             plt.tight_layout()
             plt.show()
         else:
-            print("\n⚠️  No se generaron gráficos porque no hay features seleccionadas.")
+            print("⚠️  No se generaron gráficos porque no hay features seleccionadas.")
         
         # 8. Resumen final
         summary = {
@@ -1721,3 +1721,280 @@ class DepressionFeaturePipeline:
         }
         
         return summary
+
+    def evaluate_selector_competition(self, model_preference='linear'):
+        """
+        Evalúa los resultados de la competencia de selectores aplicando filtros jerárquicos
+        para determinar qué selectores aprobaron y cuáles no.
+        
+        ESTRATEGIA DE EVALUACIÓN:
+        1. Filtro de Calidad (MCC): Descarta selectores con MCC cercano a 0 o bajo promedio
+        2. Robustez (AUPRC): Maximiza la confiabilidad de alertas
+        3. Eficiencia (AIC): Desempate por parsimonia (menos features, mejor)
+        
+        :param model_preference: Modelo para evaluar ('linear' para LogisticRegression, 
+                                 'tree' para RandomForest). Default: 'linear'
+        
+        :return: Dictionary con:
+                - 'approved': Lista de selectores que pasaron el filtro
+                - 'rejected': Lista de selectores que NO pasaron el filtro
+                - 'metrics_summary': DataFrame con métricas de todos los selectores
+                - 'evaluation_criteria': Detalles de los criterios aplicados
+        
+        EJEMPLO:
+        >>> pipeline = DepressionFeaturePipeline(dictionary_df)
+        >>> results = pipeline.run_competition(df, 'binary_risk', 'id_participant')
+        >>> evaluation = pipeline.evaluate_selector_competition(model_preference='linear')
+        >>> print(f"Aprobados: {evaluation['approved']}")
+        >>> print(f"Rechazados: {evaluation['rejected']}")
+        """
+        # --- VALIDACIONES ---
+        if not self.results:
+            self.logger.error("No hay resultados de competencia. Ejecuta run_competition() primero.")
+            return None
+        
+        # Validar model_preference
+        if model_preference not in ['linear', 'rf', 'tree']:
+            self.logger.warning(f"model_preference '{model_preference}' no válido. Usando 'linear'.")
+            model_preference = 'linear'
+        
+        # Seleccionar prefijo de métricas según modelo
+        # Nota: 'tree' es un alias de 'rf' para compatibilidad
+        if model_preference == 'linear':
+            metric_prefix = 'linear'
+        elif model_preference in ['rf', 'tree']:
+            metric_prefix = 'rf'  # El prefijo real en las métricas es 'rf'
+        else:
+            metric_prefix = 'linear'  # Fallback
+        
+        # --- PREPARAR DATAFRAME DE MÉTRICAS ---
+        metrics_df = pd.DataFrame.from_dict(
+            {k: v['metrics'] for k, v in self.results.items()}, 
+            orient='index'
+        )
+        
+        # Agregar columna con número de features
+        metrics_df['n_features'] = [len(v['features']) for v in self.results.values()]
+        
+        # Columnas clave para evaluación
+        mcc_col = f'{metric_prefix}_mcc'
+        auprc_col = f'{metric_prefix}_auprc'
+        aic_col = f'{metric_prefix}_aic'
+        
+        # Validar que las columnas existen
+        required_cols = [mcc_col, auprc_col, aic_col, 'n_features']
+        missing_cols = [col for col in required_cols if col not in metrics_df.columns]
+        if missing_cols:
+            self.logger.error(f"Columnas faltantes en métricas: {missing_cols}")
+            return None
+        
+        self.logger.info("📊 EVALUACIÓN DE SELECTORES - FILTROS JERÁRQUICOS")
+        self.logger.info(f"Modelo de referencia: {model_preference.upper()}")
+        self.logger.info(f"Total de selectores: {len(metrics_df)}")
+        
+        # --- PASO 1: FILTRO DE CALIDAD (MCC) ---
+        self.logger.info("1️⃣  FILTRO DE CALIDAD: MCC (Matthews Correlation Coefficient)")
+        
+        # Calcular promedio y umbral
+        mcc_mean = metrics_df[mcc_col].mean()
+        mcc_std = metrics_df[mcc_col].std()
+        mcc_threshold = max(0.05, mcc_mean - 0.5 * mcc_std)  # Mínimo 0.05 o media - 0.5*std
+        
+        self.logger.info(f"   MCC promedio: {mcc_mean:.4f}")
+        self.logger.info(f"   MCC std: {mcc_std:.4f}")
+        self.logger.info(f"   Umbral de aceptación: {mcc_threshold:.4f}")
+        self.logger.info(f"   Criterio: MCC >= {mcc_threshold:.4f}")
+        
+        # Filtrar selectores por MCC
+        approved_mcc = metrics_df[metrics_df[mcc_col] >= mcc_threshold].copy()
+        rejected_mcc = metrics_df[metrics_df[mcc_col] < mcc_threshold].copy()
+        
+        # --- PASO 2: ORDENAMIENTO POR ROBUSTEZ (AUPRC) ---
+        if len(approved_mcc) == 0:
+            self.logger.warning("\n⚠️  NINGÚN SELECTOR PASÓ EL FILTRO DE MCC")
+            self.logger.warning("    Considera revisar los datos o relajar el umbral.")
+            
+            # Guardar resultados vacíos en atributos
+            self.approved_selectors = []
+            self.rejected_selectors = list(metrics_df.index)
+            
+            return {
+                'approved': [],
+                'rejected': list(metrics_df.index),
+                'metrics_summary': metrics_df.sort_values(mcc_col, ascending=False),
+                'evaluation_criteria': {
+                    'mcc_threshold': mcc_threshold,
+                    'mcc_mean': mcc_mean,
+                    'model_preference': model_preference
+                }
+            }
+        
+        self.logger.info("2️⃣  ORDENAMIENTO POR ROBUSTEZ: AUPRC (Area Under Precision-Recall)")
+        # Ordenar por AUPRC descendente (mayor AUPRC = más confiable)
+        approved_mcc_sorted = approved_mcc.sort_values(auprc_col, ascending=False)
+        
+        auprc_max = approved_mcc_sorted[auprc_col].max()
+        auprc_min = approved_mcc_sorted[auprc_col].min()
+        
+        self.logger.info(f"   AUPRC máximo: {auprc_max:.4f}")
+        self.logger.info(f"   AUPRC mínimo: {auprc_min:.4f}")
+        self.logger.info(f"   Rango: {auprc_max - auprc_min:.4f}")
+        
+        # --- PASO 3: ANÁLISIS DE EFICIENCIA (AIC y N_Features) ---
+        self.logger.info("3️⃣  DESEMPATE POR EFICIENCIA: AIC y N_Features")
+        
+        # Ordenar por AUPRC (desc), luego AIC (asc), luego n_features (asc)
+        final_ranking = approved_mcc_sorted.sort_values(
+            by=[auprc_col, aic_col, 'n_features'],
+            ascending=[False, True, True]  # AUPRC↓, AIC↑, n_features↑
+        )
+        
+        self.logger.info("   Criterio de desempate:")
+        self.logger.info("      1. Maximizar AUPRC (↑)")
+        self.logger.info("      2. Minimizar AIC (↓)")
+        self.logger.info("      3. Minimizar N_Features (↓)")
+        
+        # Crear tabla de ranking para display
+        ranking_display = final_ranking[[mcc_col, auprc_col, aic_col, 'n_features']].copy()
+        ranking_display['Rank'] = range(1, len(ranking_display) + 1)
+        ranking_display = ranking_display[['Rank', mcc_col, auprc_col, aic_col, 'n_features']]
+        ranking_display.columns = ['Rank', 'MCC', 'AUPRC', 'AIC', 'N_Features']
+    
+        # --- GUARDAR EN ATRIBUTOS DE LA INSTANCIA ---
+        self.approved_selectors = list(final_ranking.index)
+        self.rejected_selectors = list(rejected_mcc.index)
+        self.selector_ranking = final_ranking
+        
+        self.logger.info(f"✅ Evaluación completada:")
+        self.logger.info(f"   • Aprobados guardados en: self.approved_selectors")
+        self.logger.info(f"   • Rechazados guardados en: self.rejected_selectors")
+        self.logger.info(f"   • Ranking completo en: self.selector_ranking")
+        
+        # Resumen estadístico
+        print("\n\n📊 RESUMEN ESTADÍSTICO")
+        print(f"   Total evaluados:     {len(metrics_df)}")
+        print(f"   ✅ Aprobados (MCC):  {len(approved_mcc)}")
+        print(f"   ❌ Rechazados (MCC): {len(rejected_mcc)}")
+        print(f"\n   Mejor selector:      {final_ranking.index[0]}")
+        print(f"      • MCC:       {final_ranking.iloc[0][mcc_col]:.4f}")
+        print(f"      • AUPRC:     {final_ranking.iloc[0][auprc_col]:.4f}")
+        print(f"      • AIC:       {final_ranking.iloc[0][aic_col]:.2f}")
+        print(f"      • Features:  {int(final_ranking.iloc[0]['n_features'])}")
+        
+        # Mostrar Selectores aprobados
+        # Mostrar 
+        try:
+            print("\n✅ SELECTORES APROBADOS:")
+            from IPython.display import display
+            print(f"Modelo evaluador: {model_preference.upper()}")
+            display(ranking_display)
+        except ImportError:
+            print(ranking_display.to_string())
+
+        # Mostrar selectores rechazados
+        if len(rejected_mcc) > 0:
+            print("❌ SELECTORES RECHAZADOS (MCC Insuficiente):")
+            rejected_display = rejected_mcc[[mcc_col, auprc_col, aic_col, 'n_features']].copy()
+            rejected_display.columns = ['MCC', 'AUPRC', 'AIC', 'N_Features']
+            try:
+                from IPython.display import display
+                display(rejected_display)
+            except ImportError:
+                print(rejected_display.to_string())
+
+        # --- RETORNAR RESUMEN ---
+        return {
+            'approved': self.approved_selectors,
+            'rejected': self.rejected_selectors,
+            'metrics_summary': metrics_df.sort_values(mcc_col, ascending=False),
+            'ranking': final_ranking,
+            'evaluation_criteria': {
+                'mcc_threshold': mcc_threshold,
+                'mcc_mean': mcc_mean,
+                'mcc_std': mcc_std,
+                'model_preference': model_preference,
+                'metric_prefix': metric_prefix
+            }
+        }
+
+def set_config_2():
+    """
+    Actualiza el diccionario de configuración con nuevos parámetros por defecto.
+    Mantiene los valores existentes si ya están definidos.
+    """
+    params_selectos = {
+        # --- Cross-Validation ---
+        'cv_n_splits': 3,
+                
+        # --- Lasso ---
+        'lasso_C': 0.01,         # Antes 0.1
+                
+        # --- RFECV ---
+        'rfecv_n_estimators': 100,  # Antes 50
+        'rfecv_max_depth': 3,       # Antes 5
+        'rfecv_step': 0.15,         # Antes 0.05
+        'rfecv_min_features': 25,    # Antes 5
+                
+        # --- SFS ---
+        'sfs_tol': 0.0005,       # Antes 0.001
+        'sfs_max_iter': 1000,
+                
+        # --- Boruta ---
+        'boruta_n_estimators': 100,
+        'boruta_max_depth': 10,     # Antes 5
+        'boruta_max_iter': 100,     # Antes 50
+                
+        # --- Genetic Algorithm ---
+        'genetic_population_size': 100,     # Antes 30
+        'genetic_crossover_prob': 0.5,
+        'genetic_mutation_prob': 0.5,       # Antes 0.1
+        'genetic_generations': 40,          # Antes 20
+        'genetic_tournament_size': 10,       # Antes 3
+        'genetic_catboost_iterations': 50,
+        'genetic_catboost_depth': 3,        # Antes 5
+        'genetic_catboost_learning_rate': 0.1,
+        'genetic_catboost_l2_leaf_reg': 15.0,    # Antes 3.0
+                
+        # --- SelectKBest ---
+        'kbest_k_max': 50,          # Antes 25
+        'kbest_k_min': 25,          # Antes 5
+        'kbest_k_ratio': 0.3,
+                
+        # --- Tree Importance ---
+        'tree_n_estimators': 150,       # Antes 100
+        'tree_percentile': 70,          # Antes 75
+        'tree_min_features': 25,        # Antes 10
+                
+        # --- LightGBM ---
+        'lightgbm_n_estimators': 100,
+        'lightgbm_max_depth': 5,
+        'lightgbm_learning_rate': 0.1,
+        'lightgbm_num_leaves': 25,      # Antes 31
+        'lightgbm_min_child_samples': 20,
+        'lightgbm_reg_alpha': 0.1,      # Antes 0.0
+        'lightgbm_reg_lambda': 0.1,     # Antes 0.0
+        'lightgbm_percentile': 95,      # Antes 75
+        'lightgbm_min_features': 25,    # Antes 10
+                
+        # --- Correlation Filter ---
+        'correlation_threshold': 0.5,   # Antes 0.6
+                
+        # --- SVM Linear ---
+        'svm_linear_C': 0.01,
+        'svm_linear_max_iter': 2000,
+                
+        # --- SVM RBF ---
+        'svm_rbf_n_repeats': 5,
+                
+        # --- ElasticNet ---
+        'elasticnet_l1_ratio': 0.5,
+        'elasticnet_C': 0.1,
+        'elasticnet_max_iter': 2000,
+                
+        # --- Evaluador (Judge) ---
+        'judge_logreg_max_iter': 3000,
+        'judge_rf_n_estimators': 200,
+        'judge_rf_max_depth': 15        # Antes 12
+
+    }
+    return params_selectos
