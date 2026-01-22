@@ -8,8 +8,7 @@ data/data_v1/
 .venv/
 *.env
 
-# Modelos
-models/
+# Modelos antiguos
 models/models_v1/
 
 # Utils antiguos
