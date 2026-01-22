@@ -1,0 +1,60 @@
+2026-01-21 23:30:07 [INFO] Logging inicializado: features/All_v2/logs/pipeline_20260121_233007.log
+2026-01-21 23:30:07 [INFO] Experimento: All_v2
+2026-01-21 23:30:07 [INFO] Iniciando preparación para target: 'target_binary_risk'
+2026-01-21 23:30:07 [INFO] Features numéricas seleccionadas: 118
+2026-01-21 23:30:07 [INFO] Distribución de clases: {0: 7653, 1: 1979}
+2026-01-21 23:30:07 [INFO] Participantes únicos totales: 3368
+2026-01-21 23:30:07 [INFO] Train shape: (7679, 118), Test shape: (1953, 118)
+2026-01-21 23:30:07 [INFO] Participantes en train: 2694, Participantes en test: 674
+2026-01-21 23:30:07 [DEBUG] Datos sin escalar (cada selector manejará su escalado)
+2026-01-21 23:30:07 [INFO] Selectores a ejecutar: ['Correlation Filter Pearson', 'Correlation Filter Spearman', 'SelectKBest (Mutual Info)', 'Tree Importance (Mean)', 'Lasso (L1)', 'ElasticNet (L1+L2)', 'SVM Linear (L1)', 'LightGBM Importance', 'RFECV (Random Forest)', 'Boruta', 'SVM Radial (Permutation)', 'SFS (Forward)', 'Genetic (CatBoost)']
+2026-01-21 23:30:07 [INFO] Iniciando evaluación de 13 métodos (n_jobs=-1)...
+2026-01-21 23:30:07 [INFO] Modo paralelo: ejecutando selectores en todos los cores
+2026-01-21 23:30:07 [WARNING] En modo paralelo, los logs pueden aparecer desordenados
+2026-01-22 00:02:02 [INFO] [Correlation Filter Pearson] Completado exitosamente
+2026-01-22 00:02:02 [INFO] [Correlation Filter Spearman] Completado exitosamente
+2026-01-22 00:02:02 [INFO] [SelectKBest (Mutual Info)] Completado exitosamente
+2026-01-22 00:02:02 [INFO] [Tree Importance (Mean)] Completado exitosamente
+2026-01-22 00:02:02 [INFO] [Lasso (L1)] Completado exitosamente
+2026-01-22 00:02:02 [INFO] [ElasticNet (L1+L2)] Completado exitosamente
+2026-01-22 00:02:02 [INFO] [SVM Linear (L1)] Completado exitosamente
+2026-01-22 00:02:02 [INFO] [LightGBM Importance] Completado exitosamente
+2026-01-22 00:02:02 [INFO] [RFECV (Random Forest)] Completado exitosamente
+2026-01-22 00:02:02 [INFO] [Boruta] Completado exitosamente
+2026-01-22 00:02:02 [INFO] [SVM Radial (Permutation)] Completado exitosamente
+2026-01-22 00:02:02 [INFO] [SFS (Forward)] Completado exitosamente
+2026-01-22 00:02:02 [INFO] [Genetic (CatBoost)] Completado exitosamente
+2026-01-22 00:02:02 [INFO] Resultados detallados (con metadatos recuperados) guardados en: features/All_v2/results_selectors_target_binary_risk_All_v2_20260122_000202.json
+2026-01-22 00:02:02 [INFO] Generando matriz de selección CSV...
+2026-01-22 00:02:02 [INFO] Matriz de selección guardada: features/All_v2/f_summary_target_binary_risk_All_v2_20260122_000202.csv
+2026-01-22 00:02:02 [DEBUG] 118 features únicas, 13 métodos
+2026-01-22 00:02:02 [INFO] Generando CSVs individuales por método...
+2026-01-22 00:02:02 [DEBUG] Correlation Filter Pearson: 99 features → features/All_v2/Correlation_Filter_Pearson_target_binary_risk_All_v2_20260122_000202.csv
+2026-01-22 00:02:02 [DEBUG] Correlation Filter Spearman: 103 features → features/All_v2/Correlation_Filter_Spearman_target_binary_risk_All_v2_20260122_000202.csv
+2026-01-22 00:02:02 [DEBUG] SelectKBest (Mutual Info): 25 features → features/All_v2/SelectKBest_Mutual_Info_target_binary_risk_All_v2_20260122_000202.csv
+2026-01-22 00:02:02 [DEBUG] Tree Importance (Mean): 30 features → features/All_v2/Tree_Importance_Mean_target_binary_risk_All_v2_20260122_000202.csv
+2026-01-22 00:02:02 [DEBUG] Lasso (L1): 93 features → features/All_v2/Lasso_L1_target_binary_risk_All_v2_20260122_000202.csv
+2026-01-22 00:02:02 [DEBUG] ElasticNet (L1+L2): 39 features → features/All_v2/ElasticNet_L1+L2_target_binary_risk_All_v2_20260122_000202.csv
+2026-01-22 00:02:02 [DEBUG] SVM Linear (L1): 71 features → features/All_v2/SVM_Linear_L1_target_binary_risk_All_v2_20260122_000202.csv
+2026-01-22 00:02:02 [DEBUG] LightGBM Importance: 31 features → features/All_v2/LightGBM_Importance_target_binary_risk_All_v2_20260122_000202.csv
+2026-01-22 00:02:02 [DEBUG] RFECV (Random Forest): 93 features → features/All_v2/RFECV_Random_Forest_target_binary_risk_All_v2_20260122_000202.csv
+2026-01-22 00:02:02 [DEBUG] Boruta: 7 features → features/All_v2/Boruta_target_binary_risk_All_v2_20260122_000202.csv
+2026-01-22 00:02:02 [DEBUG] SVM Radial (Permutation): 101 features → features/All_v2/SVM_Radial_Permutation_target_binary_risk_All_v2_20260122_000202.csv
+2026-01-22 00:02:02 [DEBUG] SFS (Forward): 9 features → features/All_v2/SFS_Forward_target_binary_risk_All_v2_20260122_000202.csv
+2026-01-22 00:02:02 [DEBUG] Genetic (CatBoost): 50 features → features/All_v2/Genetic_CatBoost_target_binary_risk_All_v2_20260122_000202.csv
+2026-01-22 00:02:02 [INFO] Exportación CSV completada: 14 archivos generados
+2026-01-22 00:02:02 [INFO] Archivos guardados en: features/All_v2/
+2026-01-22 00:02:02 [INFO] Usando resultados enriquecidos de la instancia (evitando lectura de archivos)
+2026-01-22 00:02:02 [INFO] ✅ Correlation Filter Pearson: 99 features cargadas
+2026-01-22 00:02:02 [INFO] ✅ Correlation Filter Spearman: 103 features cargadas
+2026-01-22 00:02:02 [INFO] ✅ SelectKBest (Mutual Info): 25 features cargadas
+2026-01-22 00:02:02 [INFO] ✅ Tree Importance (Mean): 30 features cargadas
+2026-01-22 00:02:02 [INFO] ✅ Lasso (L1): 93 features cargadas
+2026-01-22 00:02:02 [INFO] ✅ ElasticNet (L1+L2): 39 features cargadas
+2026-01-22 00:02:02 [INFO] ✅ SVM Linear (L1): 71 features cargadas
+2026-01-22 00:02:02 [INFO] ✅ LightGBM Importance: 31 features cargadas
+2026-01-22 00:02:02 [INFO] ✅ RFECV (Random Forest): 93 features cargadas
+2026-01-22 00:02:02 [INFO] ✅ Boruta: 7 features cargadas
+2026-01-22 00:02:02 [INFO] ✅ SVM Radial (Permutation): 101 features cargadas
+2026-01-22 00:02:02 [INFO] ✅ SFS (Forward): 9 features cargadas
+2026-01-22 00:02:02 [INFO] ✅ Genetic (CatBoost): 50 features cargadas

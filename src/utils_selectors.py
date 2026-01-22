@@ -7,12 +7,14 @@ import pandas as pd
 import numpy as np
 import json
 import os
+import glob
 import logging
 import matplotlib.pyplot as plt
 import seaborn as sns
 from datetime import datetime
 import joblib
 from joblib import Parallel, delayed
+from collections import Counter
 
 # Modelos y Selectores
 from sklearn.feature_selection import (RFECV, SequentialFeatureSelector, SelectKBest, f_classif, mutual_info_classif, SelectFromModel)
@@ -51,98 +53,50 @@ from sklearn.inspection import permutation_importance
 # =========================================================================
 class DepressionFeaturePipeline:
     """
-    Pipeline de competencia de selectores de features para predicción de riesgo de depresión.
+    Pipeline automatizado para selección de features mediante competencia de múltiples algoritmos.
+    Diseñado para predicción de riesgo de depresión con validación grupal (sin data leakage).
     
-    EJEMPLO DE USO:
+    DESCRIPCIÓN GENERAL:
+    Ejecuta 13 métodos de selección de features (filtros, wrappers, embedded, metaheurísticos),
+    evalúa cada subset con un doble juez (LogisticRegression + RandomForest), y genera reportes
+    comparativos con métricas (MCC, AUPRC, AIC) y metadatos de features.
     
-    # 1. Uso básico (verbose=True por defecto, logs con timestamp)
-    pipeline = DepressionFeaturePipeline(dictionary_df, experiment_name="exp_baseline")
-    results = pipeline.run_competition(df, target_col='target_binary_risk', group_col='id_participant')
-    # Output: 2026-01-20 14:30:15 [INFO] Iniciando preparación para target: 'target_binary_risk'
+    MÉTODOS DE SELECCIÓN DISPONIBLES:
+    - Filtros: Correlation (Pearson/Spearman), SelectKBest (Mutual Info)
+    - Tree-based: RandomForest, LightGBM
+    - Lineales: Lasso (L1), ElasticNet (L1+L2), SVM Linear
+    - Wrappers: RFECV (Recursive), SFS (Forward), Boruta (Shadow)
+    - Metaheurísticos: Genetic Algorithm (CatBoost)
+    - Kernel: SVM Radial (Permutation)
     
-    # 2. Modo silencioso (solo WARNING/ERROR en consola, DEBUG en archivo)
-    pipeline = DepressionFeaturePipeline(dictionary_df, experiment_name="exp_silent", verbose=False)
-    results = pipeline.run_competition(df, target_col='target_binary_risk', group_col='id_participant')
+    FLUJO DE TRABAJO:
+    1. Preparación: Split train/test con GroupShuffleSplit (mantiene integridad de participantes)
+    2. Selección: Cada método elige su subset óptimo (con CV grupal interno si aplica)
+    3. Evaluación: Doble juez entrena modelos con el subset y calcula métricas en test
+    4. Reporte: Exporta JSON detallado + CSVs (matriz de selección + features por método)
     
-    # 3. Uso con configuración personalizada
-    custom_config = {
-        'cv_n_splits': 5,                # Más folds para CV más robusto
-        'genetic_generations': 20,       # Más generaciones para mejor búsqueda
-        'tree_percentile': 80,           # Más selectivo (top 20%)
-        'correlation_threshold': 0.90    # Correlación más estricta
-    }
-    pipeline = DepressionFeaturePipeline(dictionary_df, experiment_name="exp_custom", config=custom_config)
-    results = pipeline.run_competition(df, target_col='target_binary_risk', group_col='id_participant')
+    EJEMPLO BÁSICO:
+    >>> pipeline = DepressionFeaturePipeline(dictionary_df, experiment_name="exp_01")
+    >>> results = pipeline.run_competition(df, target_col='binary_risk', group_col='id_participant')
+    >>> print(results.sort_values('linear_mcc', ascending=False))  # Ordenar por MCC
     
-    # 4. Configurar logging con nivel DEBUG en consola
-    pipeline = DepressionFeaturePipeline(dictionary_df, experiment_name="exp_debug")
-    pipeline.setup_logging(level=logging.DEBUG)  # Ver detalles de cada selector
-    results = pipeline.run_competition(df, target_col='target_binary_risk', group_col='id_participant')
+    EJEMPLO AVANZADO (Paralelo + Selectores Rápidos):
+    >>> pipeline = DepressionFeaturePipeline(dictionary_df, experiment_name="exp_fast", verbose=False)
+    >>> results = pipeline.run_competition(df, target_col='binary_risk', group_col='id_participant',
+    ...                                     n_jobs=-1, selectors='fast')
     
-    # 5. Ejecución paralela (acelerar pipeline con múltiples cores)
-    pipeline = DepressionFeaturePipeline(dictionary_df, experiment_name="exp_fast")
-    results = pipeline.run_competition(
-        df, target_col='target_binary_risk', group_col='id_participant', 
-        n_jobs=4  # Usar 4 cores en paralelo
-    )
+    OUTPUTS GENERADOS:
+    - features/{experiment_name}/logs/pipeline_YYYYMMDD_HHMMSS.log (log detallado)
+    - features/{experiment_name}/results_selectors_{target}_{experiment}_YYYYMMDD_HHMMSS.json
+    - features/{experiment_name}/f_summary_{target}_{experiment}_YYYYMMDD_HHMMSS.csv (matriz)
+    - features/{experiment_name}/features_{method}_{target}_{experiment}_YYYYMMDD_HHMMSS.csv (individuales)
     
-    # 6. Ejecución paralela máxima (usar todos los cores disponibles)
-    pipeline = DepressionFeaturePipeline(dictionary_df, experiment_name="exp_ultra_fast")
-    results = pipeline.run_competition(
-        df, target_col='target_binary_risk', group_col='id_participant', 
-        n_jobs=-1  # -1 = todos los cores disponibles
-    )
-    
-    # 7. Logging con archivo personalizado adicional
-    pipeline = DepressionFeaturePipeline(dictionary_df, experiment_name="exp_prod")
-    pipeline.setup_logging(log_file="custom_logs/production_run.log")
-    results = pipeline.run_competition(df, target_col='target_binary_risk', group_col='id_participant')
-    
-    # 8. Selección de selectores por grupo (solo rápidos para pruebas)
-    pipeline = DepressionFeaturePipeline(dictionary_df, experiment_name="exp_quick_test")
-    results = pipeline.run_competition(
-        df, target_col='target_binary_risk', group_col='id_participant',
-        selectors='fast'  # Solo: Correlation, SelectKBest, Tree Importance
-    )
-    
-    # 9. Selección de selectores por grupo (solo lentos para análisis profundo)
-    pipeline = DepressionFeaturePipeline(dictionary_df, experiment_name="exp_deep_analysis")
-    results = pipeline.run_competition(
-        df, target_col='target_binary_risk', group_col='id_participant',
-        selectors='slow'  # Solo: RFECV, SFS, Boruta, Genetic
-    )
-    
-    # 10. Lista personalizada de selectores
-    pipeline = DepressionFeaturePipeline(dictionary_df, experiment_name="exp_custom_selectors")
-    results = pipeline.run_competition(
-        df, target_col='target_binary_risk', group_col='id_participant',
-        selectors=['Lasso (L1)', 'RFECV (RandomForest)', 'Genetic Algorithm']
-    )
-    
-    # 11. Todos los selectores excepto algunos (exclusión)
-    pipeline = DepressionFeaturePipeline(dictionary_df, experiment_name="exp_no_slow")
-    results = pipeline.run_competition(
-        df, target_col='target_binary_risk', group_col='id_participant',
-        exclude_selectors=['Genetic Algorithm', 'Boruta']  # Excluir los más lentos
-    )
-    
-    # 12. Consultar selectores disponibles
-    pipeline = DepressionFeaturePipeline(dictionary_df, experiment_name="exp_info")
-    print("Selectores rápidos:", pipeline.get_available_selectors('fast'))
-    print("Todos los selectores:", pipeline.get_available_selectors())
-    
-    CARACTERÍSTICAS:
-    - Logs automáticos en features/{experiment_name}/logs/pipeline_YYYYMMDD_HHMMSS.log
-    - Progress bar automática si tqdm está instalado (solo en modo secuencial)
-    - Paralelización opcional con n_jobs (1=secuencial, >1=paralelo, -1=todos los cores)
-    - Si tqdm no está disponible, funciona sin progress bar
-    - Exports automáticos: JSON + CSVs en features/{experiment_name}/
-    - Selección flexible de selectores (grupos predefinidos o lista personalizada)
-    
-    NOTA PARALELIZACIÓN:
-    - n_jobs=1 (default): Secuencial, logs ordenados, progress bar visible
-    - n_jobs>1 o -1: Paralelo, logs pueden desordenarse, más rápido en datasets grandes
-    - La paralelización es más efectiva con 10+ selectores y datasets >5000 muestras
+    NOTAS TÉCNICAS:
+    - Validación grupal evita data leakage (mismo participante no en train y test)
+    - Escalado interno por selector (evita leakage en CV)
+    - Manejo robusto de NaN, clases desbalanceadas y grupos pequeños
+    - Progress bar automática (tqdm) en modo secuencial
+    - Paralelización con joblib (backend='loky')
     """
     
     def __init__(self, dictionary_df, experiment_name="depression_risk_v1", config=None, verbose=True):
@@ -219,7 +173,7 @@ class DepressionFeaturePipeline:
             'lightgbm_min_features': 10,
             
             # --- Correlation Filter ---
-            'correlation_threshold': 0.85,
+            'correlation_threshold': 0.6,
             
             # --- SVM Linear ---
             'svm_linear_C': 0.01,
@@ -402,8 +356,8 @@ class DepressionFeaturePipeline:
         """
         # Mapa completo de selectores disponibles (nombres reales del sistema)
         all_selectors = [
-            "Correlation Filter Pearson (>0.85)",
-            "Correlation Filter Spearman (>0.85)",
+            "Correlation Filter Pearson",
+            "Correlation Filter Spearman",
             "SelectKBest (Mutual Info)",
             "Tree Importance (Mean)",
             "LightGBM Importance",
@@ -426,9 +380,8 @@ class DepressionFeaturePipeline:
         
         # Mapeo de nombres simplificados a nombres reales
         name_mapping = {
-            'Correlation Filter (Pearson)': 'Correlation Filter Pearson (>0.85)',
-            'Correlation Filter (Spearman)': 'Correlation Filter Spearman (>0.85)',
-            'Correlation Filter': 'Correlation Filter Pearson (>0.85)',  # Backward compatibility
+            'Correlation Filter (Pearson)': 'Correlation Filter Pearson',
+            'Correlation Filter (Spearman)': 'Correlation Filter Spearman',
             'SelectKBest (f_classif)': 'SelectKBest (Mutual Info)',
             'Tree Importance (RandomForest)': 'Tree Importance (Mean)',
             'LightGBM Importance': 'LightGBM Importance',
@@ -481,9 +434,8 @@ class DepressionFeaturePipeline:
         if exclude_selectors:
             # Crear mapeo de nombres simplificados a nombres reales
             name_mapping = {
-                'Correlation Filter (Pearson)': 'Correlation Filter Pearson (>0.85)',
-                'Correlation Filter (Spearman)': 'Correlation Filter Spearman (>0.85)',
-                'Correlation Filter': 'Correlation Filter Pearson (>0.85)',  # Backward compatibility
+                'Correlation Filter (Pearson)': 'Correlation Filter Pearson',
+                'Correlation Filter (Spearman)': 'Correlation Filter Spearman',
                 'SelectKBest (f_classif)': 'SelectKBest (Mutual Info)',
                 'Tree Importance (RandomForest)': 'Tree Importance (Mean)',
                 'LightGBM Importance': 'LightGBM Importance',
@@ -529,47 +481,40 @@ class DepressionFeaturePipeline:
     # =========================================================================
     def prepare_data(self, df, target_col, group_col, test_size=0.2, random_state=42):
         """
-        Divide y escala los datos respetando la integridad del participante.
+        Divide los datos respetando la integridad del participante.
+        Asume que el dataset ya está limpio.
+        
+        :param df: DataFrame limpio con features y target
+        :param target_col: Nombre de la columna objetivo
+        :param group_col: Nombre de la columna de agrupación (participantes)
+        :param test_size: Proporción del test set (default: 0.2)
+        :param random_state: Semilla para reproducibilidad
+        :return: X_train, X_test, y_train, y_test, groups_train
         """
         self.logger.info(f"Iniciando preparación para target: '{target_col}'")
         
-        # Filtrar columnas numéricas (excluyendo metadatos)
-        cols_exclude = [
-                        # --- Metadata
-                        group_col, 'month', 'quarter', 
-                        # --- Respuestas Futuras (Leakage_future)
-                        'phq9_cat_end', 
-                        'phq9_score_end', 
-                        'phq9_cat_delta', 
-                        'phq9_change_direction',
-                        # --- Baseline clínico
-                        'phq9_score_start',
-                        #'phq9_cat_start', 
-                        # --- Target Feature
-                        target_col
-                        ]
+        # Filtrar columnas numéricas (excluir solo group_col y target_col)
+        cols_exclude = [group_col, target_col]
         
         # Selección de features numéricas
         features = [c for c in df.columns if c not in cols_exclude and np.issubdtype(df[c].dtype, np.number)]
+        
+        self.logger.info(f"Features numéricas seleccionadas: {len(features)}")
         
         X = df[features]
         y = df[target_col]
         groups = df[group_col]
         
-        # *** CRÍTICO: ELIMINAR FILAS CON NaN ***
+        # Verificación de nulos (solo advertir si existen)
         null_counts = X.isnull().sum()
         total_nulls = null_counts.sum()
         
         if total_nulls > 0:
-            self.logger.warning(f"{total_nulls} valores NaN encontrados. Eliminando filas...")
-            # Eliminar filas con NaN manteniendo sincronización
-            mask_valid = ~X.isnull().any(axis=1)
-            X = X[mask_valid].reset_index(drop=True)
-            y = y[mask_valid].reset_index(drop=True)
-            groups = groups[mask_valid].reset_index(drop=True)
-            self.logger.info(f"Después de eliminar NaN: {len(X)} muestras restantes")
+            self.logger.warning(f"⚠️ {total_nulls} valores NaN encontrados en {(null_counts > 0).sum()} features")
+            self.logger.warning(f"Features con NaN: {null_counts[null_counts > 0].to_dict()}")
+            self.logger.warning("El dataset debería estar limpio. Considera revisar el preprocesamiento.")
         
-        # Validar distribución de clases (advertencia si hay desbalance extremo)
+        # Validar distribución de clases
         class_counts = y.value_counts()
         min_class_count = class_counts.min()
         self.logger.info(f"Distribución de clases: {class_counts.to_dict()}")
@@ -582,24 +527,26 @@ class DepressionFeaturePipeline:
         
         # Validar número de grupos únicos
         n_unique_groups = groups.nunique()
-        self.logger.info(f"Número de grupos únicos: {n_unique_groups}")
+        self.logger.info(f"Participantes únicos totales: {n_unique_groups}")
         
         if n_unique_groups < 10:
-            self.logger.warning(f"Solo {n_unique_groups} grupos disponibles. CV grupal puede ser inestable.")
+            self.logger.warning(f"Solo {n_unique_groups} participantes disponibles. CV grupal puede ser inestable.")
 
-        # Group Split - IMPORTANTE: usar .values en lugar de .iloc para evitar problemas de índices
+        # Group Split
         gss = GroupShuffleSplit(n_splits=1, test_size=test_size, random_state=random_state)
         train_idx, test_idx = next(gss.split(X, y, groups))
 
-        # Usar .iloc es seguro aquí porque reset_index(drop=True) ya reseteo los índices a 0,1,2...
         X_train, X_test = X.iloc[train_idx], X.iloc[test_idx]
         y_train, y_test = y.iloc[train_idx], y.iloc[test_idx]
         groups_train = groups.iloc[train_idx].reset_index(drop=True)
+        groups_test = groups.iloc[test_idx].reset_index(drop=True)
         
-        # NOTA: NO escalamos aquí para evitar data leakage en CV interno de selectores
-        # Cada selector manejará su propio escalado según necesite
-        self.logger.info(f"Datos SIN escalar (cada selector manejará su escalado). Train shape: {X_train.shape}, Test shape: {X_test.shape}")
-        self.logger.debug(f"Grupos en train: {groups_train.nunique()}, Test: {groups.iloc[test_idx].nunique()}")
+        # Logs detallados del split
+        self.logger.info(f"Train shape: {X_train.shape}, Test shape: {X_test.shape}")
+        self.logger.info(f"Participantes en train: {groups_train.nunique()}, Participantes en test: {groups_test.nunique()}")
+        
+        # Cada selector manejará su propio escalado según necesite 
+        self.logger.debug("Datos sin escalar (cada selector manejará su escalado)")
         
         return X_train, X_test, y_train, y_test, groups_train
 
@@ -1245,8 +1192,8 @@ class DepressionFeaturePipeline:
         # Mapa de Selectores (Todos los disponibles)
         selectors_map_full = {
             # --- Rápidos / Filtros ---
-            "Correlation Filter Pearson (>0.85)": self._run_correlation_pearson,
-            "Correlation Filter Spearman (>0.85)": self._run_correlation_spearman,
+            "Correlation Filter Pearson": self._run_correlation_pearson,
+            "Correlation Filter Spearman": self._run_correlation_spearman,
             "SelectKBest (Mutual Info)": self._run_kbest_mi,
             "Tree Importance (Mean)": self._run_tree_importance,
             
@@ -1435,6 +1382,9 @@ class DepressionFeaturePipeline:
                 json.dump(final_output, f, default=convert, indent=4)
             self.logger.info(f"Resultados detallados (con metadatos recuperados) guardados en: {filename}")
             
+            # Guardar en la instancia para uso posterior (evita tener que leer el JSON)
+            self.enriched_results = final_output
+            
             # Exportar también a CSVs para análisis manual
             self._export_features_to_csv(target_name, final_output)
 
@@ -1521,50 +1471,253 @@ class DepressionFeaturePipeline:
     # =========================================================================
     # 5. VISUALIZACIÓN
     # =========================================================================
-    def visualize_comparison(self):
-        """Genera gráficos comparativos de los modelos (Lineal vs RF)."""
+    def analyze_pipeline_results(self, target_col, results_df=None):
+        """
+        Analiza los resultados del pipeline de selección de features.
+        
+        Parámetros:
+        - target_col: Nombre de la columna target (requerido para localizar archivos JSON)
+        - results_df: DataFrame con resultados de métricas (opcional, se genera desde self.results si no se provee)
+        
+        Retorna:
+        - Dictionary con análisis detallado incluyendo:
+            * top_30_features: Top 30 features más seleccionadas
+            * consensus_features: Features seleccionadas por TODOS los selectores
+            * theme_by_selector: Distribución de themes por selector
+            * theme_totals: Totales de features por theme
+            * selectors_features: Diccionario de features por selector
+            * feature_counts: Conteo de frecuencia de cada feature
+        """
+        
+        # Validación: Asegurar que hay resultados disponibles
         if not self.results:
-            self.logger.warning("No hay resultados para visualizar.")
-            return
-
-        metrics_df = pd.DataFrame.from_dict({k: v['metrics'] for k, v in self.results.items()}, orient='index')
+            self.logger.warning("No hay resultados del pipeline. Ejecuta run_competition() primero.")
+            return None
         
-        # Ordenar por el promedio de MCC de ambos jueces (Consenso)
-        # Si rf_mcc existe, lo promediamos, si no, solo linear
-        if 'rf_mcc' in metrics_df.columns:
-            metrics_df['mean_mcc'] = (metrics_df['linear_mcc'] + metrics_df['rf_mcc']) / 2
-        else:
-            metrics_df['mean_mcc'] = metrics_df['linear_mcc']
+        # Validación: Asegurar que hay resultados enriquecidos disponibles
+        if not hasattr(self, 'enriched_results') or not self.enriched_results:
+            self.logger.error("No hay resultados enriquecidos. Asegúrate de ejecutar run_competition() completamente.")
+            return None
+        
+        # Generar results_df si no se provee
+        if results_df is None:
+            results_df = pd.DataFrame.from_dict({k: v['metrics'] for k, v in self.results.items()}, orient='index')
+        
+        # 1. Usar directamente los resultados enriquecidos de la instancia
+        # (Más eficiente y robusto que leer el JSON desde disco)
+        pipeline_results = self.enriched_results
+        self.logger.info(f"Usando resultados enriquecidos de la instancia (evitando lectura de archivos)")
+        
+        # 2. Extraer features seleccionadas con su metadata
+        selectors_features = {}
+        selectors_features_metadata = {}  # Para guardar toda la info de category/theme
+        
+        for selector_name in results_df.index:
+            try:
+                if selector_name in pipeline_results:
+                    # Extraer lista de features y sus detalles
+                    features_details = pipeline_results[selector_name]['selected_features_details']
+                    features_list = [f['name'] for f in features_details]
+                    
+                    selectors_features[selector_name] = features_list
+                    selectors_features_metadata[selector_name] = features_details
+                    
+                    self.logger.info(f"✅ {selector_name}: {len(features_list)} features cargadas")
+                else:
+                    self.logger.warning(f"No se encontraron resultados para {selector_name}")
+            except Exception as e:
+                self.logger.warning(f"No se pudo cargar features para {selector_name}: {e}")
+        
+        # 3. Contar frecuencia de features y construir metadata completa
+        all_features_flat = [feat for features_list in selectors_features.values() for feat in features_list]
+        feature_counts = Counter(all_features_flat)
+        
+        # Crear un diccionario con la metadata de cada feature (usando el primer selector que la tenga)
+        feature_metadata = {}
+        for selector_name, features_details in selectors_features_metadata.items():
+            for feat_info in features_details:
+                feat_name = feat_info['name']
+                if feat_name not in feature_metadata:
+                    feature_metadata[feat_name] = {
+                        'category': feat_info.get('category', 'Unknown'),
+                        'subcategory': feat_info.get('subcategory', 'Unknown'),
+                        'theme': feat_info.get('theme', 'Unknown')
+                    }
+        
+        # Top 30 features más repetidas con metadata del JSON
+        top_30_features = feature_counts.most_common(30)
+        top_30_df = pd.DataFrame(top_30_features, columns=['feature_name', 'count'])
+        
+        # Agregar metadata desde el diccionario construido
+        top_30_df['theme'] = top_30_df['feature_name'].map(lambda x: feature_metadata.get(x, {}).get('theme', 'Unknown'))
+        top_30_df['category'] = top_30_df['feature_name'].map(lambda x: feature_metadata.get(x, {}).get('category', 'Unknown'))
+        top_30_df['subcategory'] = top_30_df['feature_name'].map(lambda x: feature_metadata.get(x, {}).get('subcategory', 'Unknown'))
+        
+        print("=" * 80)
+        print("📊 TOP 30 FEATURES MÁS REPETIDAS EN TODOS LOS SELECTORES")
+        print("=" * 80)
+        print(f"\nTotal de selectores: {len(selectors_features)}")
+        print(f"Total de features únicas seleccionadas: {len(feature_counts)}")
+        
+        # Importar IPython display solo si está disponible (para notebooks)
+        try:
+            from IPython.display import display
+            display(top_30_df)
+        except ImportError:
+            print(top_30_df)
+        
+        # 4. Features que aparecen en TODOS los selectores (Consenso Universal)
+        print("\n" + "=" * 80)
+        print("🌟 FEATURES SELECCIONADAS POR TODOS LOS SELECTORES (CONSENSO UNIVERSAL)")
+        print("=" * 80)
+        
+        n_selectores = len(selectors_features)
+        # Filtrar features que aparecen exactamente en todos los selectores
+        consensus_features = [feat for feat, count in feature_counts.items() if count == n_selectores]
+        
+        if consensus_features:
+            # Crear DataFrame con metadata completa
+            consensus_rows = []
+            for feat in sorted(consensus_features):
+                row = {
+                    'feature_name': feat,
+                    'theme': feature_metadata.get(feat, {}).get('theme', 'Unknown'),
+                    'category': feature_metadata.get(feat, {}).get('category', 'Unknown'),
+                    'subcategory': feature_metadata.get(feat, {}).get('subcategory', 'Unknown'),
+                    'selected_by': n_selectores  # Confirma que fue seleccionada por todos
+                }
+                consensus_rows.append(row)
             
-        metrics_df = metrics_df.sort_values('mean_mcc', ascending=False)
-
-        # Plot 1: MCC Comparativo (Lineal vs RF)
-        fig, axes = plt.subplots(1, 3, figsize=(18, 6))
-        
-        # Preparamos datos para seaborn (melt)
-        cols_mcc = ['linear_mcc', 'rf_mcc'] if 'rf_mcc' in metrics_df.columns else ['linear_mcc']
-        plot_data = metrics_df[cols_mcc].reset_index().melt(id_vars='index', var_name='Judge', value_name='MCC')
-        
-        sns.barplot(x='index', y='MCC', hue='Judge', data=plot_data, ax=axes[0], palette='muted')
-        axes[0].set_title("Calidad de Predicción (MCC): Lineal vs Random Forest")
-        axes[0].tick_params(axis='x', rotation=90)
-        axes[0].set_xlabel("Selector")
-        
-        # Plot 2: AUPRC (Usamos el del Juez RF que suele ser más realista en complejas)
-        if 'rf_auprc' in metrics_df.columns:
-            sns.barplot(x=metrics_df.index, y='rf_auprc', data=metrics_df, ax=axes[1], palette='magma')
-            axes[1].set_title("AUPRC (Juez Random Forest)")
+            consensus_df = pd.DataFrame(consensus_rows)
+            
+            print(f"\n✨ Total de features con consenso universal: {len(consensus_features)}")
+            print(f"   (Seleccionadas por los {n_selectores} selectores)\n")
+            
+            try:
+                from IPython.display import display
+                display(consensus_df)
+            except ImportError:
+                print(consensus_df)
+            
+            # Estadísticas por theme de features consensuadas
+            if len(consensus_df) > 0:
+                print("\n📊 Distribución por Theme de Features Consensuadas:")
+                theme_consensus = consensus_df['theme'].value_counts()
+                print(theme_consensus)
         else:
-            sns.barplot(x=metrics_df.index, y='linear_auprc', data=metrics_df, ax=axes[1], palette='magma')
-            axes[1].set_title("AUPRC (Juez Lineal)")
-        axes[1].tick_params(axis='x', rotation=90)
+            print(f"\n⚠️  No hay features seleccionadas por TODOS los {n_selectores} selectores.")
+            print("    (Esto es normal - cada selector tiene criterios diferentes)")
+            consensus_df = pd.DataFrame()  # DataFrame vacío para retorno
         
-        # Plot 3: Eficiencia (AIC Lineal vs N Features)
-        # Usamos AIC Lineal porque RF no tiene AIC
-        if 'linear_aic' in metrics_df.columns:
-            sns.scatterplot(data=metrics_df, x='n_features', y='linear_aic', hue=metrics_df.index, s=200, ax=axes[2])
-            axes[2].set_title("Eficiencia: AIC (Lineal) vs # Features")
-            axes[2].set_ylabel("AIC (Menor es mejor)")
+        # 5. Análisis por Theme
+        print("\n" + "=" * 80)
+        print("🎨 ANÁLISIS POR THEME (TEMA)")
+        print("=" * 80)
         
-        plt.tight_layout()
-        plt.show()
+        # Contar features por theme en cada selector usando metadata del JSON
+        theme_by_selector = {}
+        
+        for selector_name, features_details in selectors_features_metadata.items():
+            # Contar themes en este selector
+            themes = [f.get('theme', 'Unknown') for f in features_details]
+            theme_counts = pd.Series(themes).value_counts()
+            theme_by_selector[selector_name] = theme_counts
+        
+        # Crear DataFrame con conteos por selector y theme
+        theme_selector_df = pd.DataFrame(theme_by_selector).fillna(0).astype(int)
+        
+        print("\nDistribución de Themes por Selector:")
+        try:
+            from IPython.display import display
+            display(theme_selector_df)
+        except ImportError:
+            print(theme_selector_df)
+        
+        # 6. Totales por Theme usando metadata del JSON
+        theme_totals = {}
+        for features_details in selectors_features_metadata.values():
+            themes = [f.get('theme', 'Unknown') for f in features_details]
+            for theme in themes:
+                theme_totals[theme] = theme_totals.get(theme, 0) + 1
+        
+        theme_totals_df = pd.DataFrame(list(theme_totals.items()), 
+                                        columns=['theme', 'total_features']).sort_values('total_features', ascending=False)
+        
+        print("\n" + "-" * 80)
+        print("Totales de Features por Theme (Todos los Selectores):")
+        print("-" * 80)
+        try:
+            from IPython.display import display
+            display(theme_totals_df)
+        except ImportError:
+            print(theme_totals_df)
+        
+        # 7. Gráficos (solo si hay datos para graficar)
+        if len(selectors_features) > 0 and len(feature_counts) > 0:
+            fig, axes = plt.subplots(2, 2, figsize=(16, 12))
+            
+            # Gráfico 1: Top 30 features más repetidas
+            ax1 = axes[0, 0]
+            if len(top_30_df) > 0:
+                top_30_df.sort_values('count', ascending=True).tail(15).plot(
+                    x='feature_name', y='count', kind='barh', ax=ax1, color='steelblue', legend=False
+                )
+                ax1.set_title('Top 15 Features Más Seleccionadas (de Top 30)', fontsize=12, fontweight='bold')
+                ax1.set_xlabel('Frecuencia de Selección')
+                ax1.set_ylabel('Feature Name')
+            else:
+                ax1.text(0.5, 0.5, 'No hay features seleccionadas', ha='center', va='center', fontsize=12)
+                ax1.set_title('Top 15 Features Más Seleccionadas (de Top 30)', fontsize=12, fontweight='bold')
+            
+            # Gráfico 2: Distribución de Themes totales
+            ax2 = axes[0, 1]
+            if len(theme_totals_df) > 0:
+                theme_totals_df.sort_values('total_features', ascending=True).plot(
+                    x='theme', y='total_features', kind='barh', ax=ax2, color='coral', legend=False
+                )
+                ax2.set_title('Total de Features Seleccionadas por Theme', fontsize=12, fontweight='bold')
+                ax2.set_xlabel('Cantidad de Features')
+                ax2.set_ylabel('Theme')
+            else:
+                ax2.text(0.5, 0.5, 'No hay themes para mostrar', ha='center', va='center', fontsize=12)
+                ax2.set_title('Total de Features Seleccionadas por Theme', fontsize=12, fontweight='bold')
+            
+            # Gráfico 3: Heatmap de Themes por Selector
+            ax3 = axes[1, 0]
+            if len(theme_selector_df) > 0 and len(theme_selector_df.columns) > 0:
+                sns.heatmap(theme_selector_df, annot=True, fmt='d', cmap='YlOrRd', ax=ax3, cbar_kws={'label': 'Cantidad'})
+                ax3.set_title('Heatmap: Themes vs Selectores', fontsize=12, fontweight='bold')
+                ax3.set_xlabel('Selector')
+                ax3.set_ylabel('Theme')
+                plt.setp(ax3.get_xticklabels(), rotation=45, ha='right', fontsize=8)
+            else:
+                ax3.text(0.5, 0.5, 'No hay datos para heatmap', ha='center', va='center', fontsize=12)
+                ax3.set_title('Heatmap: Themes vs Selectores', fontsize=12, fontweight='bold')
+            
+            # Gráfico 4: Pie chart de Themes totales
+            ax4 = axes[1, 1]
+            if len(theme_totals_df) > 0:
+                colors = plt.cm.Set3(range(len(theme_totals_df)))
+                ax4.pie(theme_totals_df['total_features'], labels=theme_totals_df['theme'], 
+                        autopct='%1.1f%%', colors=colors, startangle=90)
+                ax4.set_title('Proporción de Features por Theme', fontsize=12, fontweight='bold')
+            else:
+                ax4.text(0.5, 0.5, 'No hay datos para pie chart', ha='center', va='center', fontsize=12)
+                ax4.set_title('Proporción de Features por Theme', fontsize=12, fontweight='bold')
+            
+            plt.tight_layout()
+            plt.show()
+        else:
+            print("\n⚠️  No se generaron gráficos porque no hay features seleccionadas.")
+        
+        # 8. Resumen final
+        summary = {
+            'top_30_features': top_30_df,
+            'consensus_features': consensus_df,  # Features en TODOS los selectores
+            'theme_by_selector': theme_selector_df,
+            'theme_totals': theme_totals_df,
+            'selectors_features': selectors_features,
+            'feature_counts': feature_counts
+        }
+        
+        return summary
