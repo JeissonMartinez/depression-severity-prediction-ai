@@ -2,6 +2,7 @@
 data/00_raw/
 data/01_processed/
 data/02_final/
+data/data_v1/
 
 # Entorno
 .venv/
@@ -9,10 +10,18 @@ data/02_final/
 
 # Modelos
 models/
+models/models_v1/
+
+# Utils antiguos
+src/utils_v1/
 
 # Caché de Python y Jupyter
 __pycache__/
 .ipynb_checkpoints/
+
+# Información de entrenamiento
+notebooks/catboost_info/
+notebooks/features/Tests_v1/
 
 # Archivos de OS
 .DS_Store
