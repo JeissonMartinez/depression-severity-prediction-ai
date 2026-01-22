@@ -25,6 +25,7 @@ from sklearn.pipeline import Pipeline
 from sklearn.metrics import (accuracy_score, f1_score, matthews_corrcoef, log_loss, average_precision_score, roc_auc_score, confusion_matrix, precision_recall_curve)
 from sklearn.base import clone
 from sklearn.metrics import balanced_accuracy_score
+from xgboost import XGBClassifier
 
 # Imports opcionales con manejo de errores
 try:
@@ -191,6 +192,10 @@ class DepressionFeaturePipeline:
             'genetic_mutation_prob': 0.2,
             'genetic_generations': 10,
             'genetic_tournament_size': 3,
+            'genetic_catboost_iterations': 50,
+            'genetic_catboost_depth': 5,
+            'genetic_catboost_learning_rate': 0.1,
+            'genetic_catboost_l2_leaf_reg': 3.0,
             
             # --- SelectKBest ---
             'kbest_k_max': 25,
@@ -201,6 +206,17 @@ class DepressionFeaturePipeline:
             'tree_n_estimators': 100,
             'tree_percentile': 75,
             'tree_min_features': 10,
+            
+            # --- LightGBM ---
+            'lightgbm_n_estimators': 100,
+            'lightgbm_max_depth': 5,
+            'lightgbm_learning_rate': 0.1,
+            'lightgbm_num_leaves': 31,
+            'lightgbm_min_child_samples': 20,
+            'lightgbm_reg_alpha': 0.0,
+            'lightgbm_reg_lambda': 0.0,
+            'lightgbm_percentile': 75,
+            'lightgbm_min_features': 10,
             
             # --- Correlation Filter ---
             'correlation_threshold': 0.85,
@@ -219,8 +235,8 @@ class DepressionFeaturePipeline:
             
             # --- Evaluador (Judge) ---
             'judge_logreg_max_iter': 3000,
-            'judge_rf_n_estimators': 50,
-            'judge_rf_max_depth': 5
+            'judge_rf_n_estimators': 200,
+            'judge_rf_max_depth': 12
         }
         
         # Merge de configuración personalizada con defaults
@@ -230,8 +246,8 @@ class DepressionFeaturePipeline:
         
         # Grupos predefinidos de selectores (clasificados por velocidad/complejidad)
         self.selector_groups = {
-            'fast': ['Correlation Filter', 'SelectKBest (f_classif)', 'Tree Importance (RandomForest)'],
-            'medium': ['Lasso (L1)', 'SVM Linear (L1)', 'ElasticNet (L1+L2)', 'SVM RBF (Permutation)'],
+            'fast': ['Correlation Filter (Pearson)', 'Correlation Filter (Spearman)', 'SelectKBest (f_classif)', 'Tree Importance (RandomForest)'],
+            'medium': ['Lasso (L1)', 'SVM Linear (L1)', 'ElasticNet (L1+L2)', 'SVM RBF (Permutation)', 'LightGBM Importance'],
             'slow': ['RFECV (RandomForest)', 'SFS (LogisticRegression)', 'Boruta', 'Genetic Algorithm'],
             'all': None  # None significa todos los selectores disponibles
         }
@@ -386,9 +402,11 @@ class DepressionFeaturePipeline:
         """
         # Mapa completo de selectores disponibles (nombres reales del sistema)
         all_selectors = [
-            "Correlation Filter (>0.85)",
+            "Correlation Filter Pearson (>0.85)",
+            "Correlation Filter Spearman (>0.85)",
             "SelectKBest (Mutual Info)",
             "Tree Importance (Mean)",
+            "LightGBM Importance",
             "Lasso (L1)",
             "ElasticNet (L1+L2)",
             "SVM Linear (L1)",
@@ -396,7 +414,7 @@ class DepressionFeaturePipeline:
             "Boruta",
             "SVM Radial (Permutation)",
             "SFS (Forward)",
-            "Genetic"
+            "Genetic (CatBoost)"
         ]
         
         if group is None:
@@ -408,9 +426,12 @@ class DepressionFeaturePipeline:
         
         # Mapeo de nombres simplificados a nombres reales
         name_mapping = {
-            'Correlation Filter': 'Correlation Filter (>0.85)',
+            'Correlation Filter (Pearson)': 'Correlation Filter Pearson (>0.85)',
+            'Correlation Filter (Spearman)': 'Correlation Filter Spearman (>0.85)',
+            'Correlation Filter': 'Correlation Filter Pearson (>0.85)',  # Backward compatibility
             'SelectKBest (f_classif)': 'SelectKBest (Mutual Info)',
             'Tree Importance (RandomForest)': 'Tree Importance (Mean)',
+            'LightGBM Importance': 'LightGBM Importance',
             'Lasso (L1)': 'Lasso (L1)',
             'SVM Linear (L1)': 'SVM Linear (L1)',
             'ElasticNet (L1+L2)': 'ElasticNet (L1+L2)',
@@ -418,7 +439,8 @@ class DepressionFeaturePipeline:
             'RFECV (RandomForest)': 'RFECV (Random Forest)',
             'SFS (LogisticRegression)': 'SFS (Forward)',
             'Boruta': 'Boruta',
-            'Genetic Algorithm': 'Genetic'
+            'Genetic Algorithm': 'Genetic (CatBoost)',
+            'Genetic': 'Genetic (CatBoost)'
         }
         
         # Obtener selectores del grupo
@@ -459,9 +481,12 @@ class DepressionFeaturePipeline:
         if exclude_selectors:
             # Crear mapeo de nombres simplificados a nombres reales
             name_mapping = {
-                'Correlation Filter': 'Correlation Filter (>0.85)',
+                'Correlation Filter (Pearson)': 'Correlation Filter Pearson (>0.85)',
+                'Correlation Filter (Spearman)': 'Correlation Filter Spearman (>0.85)',
+                'Correlation Filter': 'Correlation Filter Pearson (>0.85)',  # Backward compatibility
                 'SelectKBest (f_classif)': 'SelectKBest (Mutual Info)',
                 'Tree Importance (RandomForest)': 'Tree Importance (Mean)',
+                'LightGBM Importance': 'LightGBM Importance',
                 'Lasso (L1)': 'Lasso (L1)',
                 'SVM Linear (L1)': 'SVM Linear (L1)',
                 'ElasticNet (L1+L2)': 'ElasticNet (L1+L2)',
@@ -469,7 +494,8 @@ class DepressionFeaturePipeline:
                 'RFECV (RandomForest)': 'RFECV (Random Forest)',
                 'SFS (LogisticRegression)': 'SFS (Forward)',
                 'Boruta': 'Boruta',
-                'Genetic Algorithm': 'Genetic'
+                'Genetic Algorithm': 'Genetic (CatBoost)',
+                'Genetic': 'Genetic (CatBoost)'
             }
             
             # Normalizar nombres de exclusión
@@ -616,13 +642,15 @@ class DepressionFeaturePipeline:
             ))
         ])
         
+        # importance_getter para acceder al RandomForest dentro del Pipeline
         selector = RFECV(
             estimator=est, 
             step=self.config['rfecv_step'], 
             cv=cv_inner, 
             scoring='balanced_accuracy', 
             min_features_to_select=self.config['rfecv_min_features'], 
-            n_jobs=-1
+            n_jobs=-1,
+            importance_getter='named_steps.clf.feature_importances_'  # Acceso correcto al RF
         )
         
         # Pasamos los grupos al fit del selector
@@ -630,7 +658,12 @@ class DepressionFeaturePipeline:
         return X.columns[selector.support_].tolist()
 
     def _run_sfs(self, X, y, groups=None, **kwargs):
+        from sklearn import set_config
+        
         self.logger.debug("Ejecutando SFS (Sequential Forward Selection con Grupos)...")
+        # Habilitar metadata routing para pasar groups
+        set_config(enable_metadata_routing=True)
+        
         # Pipeline para manejar escalado en CV interno
         est = Pipeline([
             ('scaler', StandardScaler()),
@@ -663,6 +696,9 @@ class DepressionFeaturePipeline:
             selector.fit(X, y, groups=groups)
         else:
             selector.fit(X, y)
+        
+        # Restaurar configuración por defecto
+        set_config(enable_metadata_routing=False)
         
         return X.columns[selector.support_].tolist()
 
@@ -702,34 +738,71 @@ class DepressionFeaturePipeline:
 
     def _run_genetic(self, X, y, groups=None, **kwargs):
         """
-        Algoritmo Genético con validación grupal.
+        Algoritmo Genético con CatBoost como evaluador.
         Usa GAFeatureSelectionCV de sklearn-genetic-opt.
+        
+        CatBoost ofrece:
+        - Importancias más estables que RandomForest
+        - Mejor manejo de desbalance con auto_class_weights
+        - Ordered boosting para reducir overfitting
+        
+        LIMITACIÓN: sklearn-genetic-opt NO soporta validación grupal directamente.
+        GAFeatureSelectionCV.fit() no acepta el parámetro 'groups', por lo que 
+        usamos CV estratificado estándar en lugar de grupal.
         """
         if GAFeatureSelectionCV is None:
             self.logger.warning("Sklearn-genetic no instalado. Saltando.")
             return []
-
-        self.logger.debug("Ejecutando Algoritmo Genético (con Grupos)...")
         
-        # 1. CV grupal con fallback
-        cv_inner = self._get_group_cv()
+        try:
+            from catboost import CatBoostClassifier
+        except ImportError:
+            self.logger.warning("CatBoost no instalado. Ejecuta: pip install catboost")
+            self.logger.info("Usando RandomForest como fallback...")
+            # Fallback a RandomForest si CatBoost no está disponible
+            from sklearn.ensemble import RandomForestClassifier
+            clf = RandomForestClassifier(
+                n_estimators=50,
+                max_depth=5,
+                class_weight='balanced',
+                random_state=42,
+                n_jobs=-1
+            )
+            use_catboost = False
+        else:
+            # Calcular scale_pos_weight para desbalance
+            n_negative = len(y[y == 0])
+            n_positive = len(y[y == 1]) if len(y[y == 1]) > 0 else 1
+            scale_pos_weight = n_negative / n_positive
+            
+            clf = CatBoostClassifier(
+                iterations=self.config['genetic_catboost_iterations'],
+                depth=self.config['genetic_catboost_depth'],
+                learning_rate=self.config['genetic_catboost_learning_rate'],
+                l2_leaf_reg=self.config['genetic_catboost_l2_leaf_reg'],
+                auto_class_weights='Balanced',  # Manejo automático de desbalance
+                random_state=42,
+                verbose=False,  # Silenciar output
+                thread_count=-1  # Usar todos los cores
+            )
+            use_catboost = True
 
-        # 2. Pipeline para escalar dentro de cada fold
+        self.logger.debug(f"Ejecutando Algoritmo Genético (evaluador: {'CatBoost' if use_catboost else 'RandomForest'})...")
+        if groups is not None:
+            self.logger.warning("Algoritmo Genético no soporta validación grupal (limitación de sklearn-genetic-opt), usando CV estratificado")
+        
+        # Pipeline para escalar dentro de cada fold
+        # NOTA: CatBoost no requiere escalado, pero lo incluimos por consistencia con pipeline
         est = Pipeline([
             ('scaler', StandardScaler()),
-            ('clf', LogisticRegression(
-                solver='liblinear', 
-                class_weight='balanced', 
-                random_state=42, 
-                max_iter=self.config['sfs_max_iter']
-            ))
+            ('clf', clf)
         ])
         
         # Parámetros optimizados para balance tiempo/calidad
-        # (sklearn-genetic-opt >= 0.9 usa estos nombres de parámetros)
+        # Usar CV estratificado estándar (no grupal)
         selector = GAFeatureSelectionCV(
             estimator=est, 
-            cv=cv_inner,                
+            cv=self.config['cv_n_splits'],  # CV estratificado estándar (int)             
             scoring="balanced_accuracy",
             n_jobs=-1,
             verbose=0,
@@ -737,11 +810,12 @@ class DepressionFeaturePipeline:
             crossover_probability=self.config['genetic_crossover_prob'],
             mutation_probability=self.config['genetic_mutation_prob'],
             generations=self.config['genetic_generations'],
-            tournament_size=self.config['genetic_tournament_size']
+            tournament_size=self.config['genetic_tournament_size'],
+            max_features=50
         )
         
-        # 3. Pasar los grupos al fit
-        selector.fit(X, y, groups=groups)
+        # GAFeatureSelectionCV NO acepta 'groups' en fit()
+        selector.fit(X, y)
         
         return X.columns[selector.support_].tolist()
 
@@ -787,18 +861,93 @@ class DepressionFeaturePipeline:
         
         return selected
 
-    def _run_correlation_filter(self, X, y, threshold=None, **kwargs):
+    def _run_lightgbm_importance(self, X, y, **kwargs):
         """
-        Filtro no supervisado. Elimina variables altamente correlacionadas entre sí (colinealidad).
+        LightGBM Feature Importance.
+        Gradient Boosting más rápido que RandomForest con importancias más precisas.
+        No requiere escalado (tree-based), pero usa regularización para evitar overfitting.
+        """
+        try:
+            import lightgbm as lgb
+        except ImportError:
+            self.logger.warning("LightGBM no instalado. Ejecuta: pip install lightgbm")
+            return []
+        
+        self.logger.debug("Ejecutando LightGBM Importance...")
+        
+        # LightGBM no requiere escalado (tree-based), pero entrenamos directamente
+        model = lgb.LGBMClassifier(
+            n_estimators=self.config['lightgbm_n_estimators'],
+            max_depth=self.config['lightgbm_max_depth'],
+            learning_rate=self.config['lightgbm_learning_rate'],
+            num_leaves=self.config['lightgbm_num_leaves'],
+            min_child_samples=self.config['lightgbm_min_child_samples'],
+            reg_alpha=self.config['lightgbm_reg_alpha'],      # L1 regularization
+            reg_lambda=self.config['lightgbm_reg_lambda'],    # L2 regularization
+            class_weight='balanced',
+            random_state=42,
+            n_jobs=-1,
+            verbose=-1  # Silenciar warnings internos
+        )
+        
+        model.fit(X, y)
+        
+        # Threshold adaptativo: usar percentil configurado (similar a Tree Importance)
+        importances = model.feature_importances_
+        threshold_value = np.percentile(importances, self.config['lightgbm_percentile'])
+        
+        selector = SelectFromModel(model, threshold=threshold_value, prefit=True)
+        selected = X.columns[selector.get_support()].tolist()
+        
+        # Asegurar mínimo de features configurado
+        if len(selected) < self.config['lightgbm_min_features']:
+            self.logger.debug(
+                f"Solo {len(selected)} features con threshold percentil {self.config['lightgbm_percentile']}, "
+                f"usando top {self.config['lightgbm_min_features']} por importancia"
+            )
+            top_indices = np.argsort(importances)[-self.config['lightgbm_min_features']:]
+            selected = X.columns[top_indices].tolist()
+        
+        return selected
+
+    def _run_correlation_pearson(self, X, y, threshold=None, **kwargs):
+        """
+        Filtro no supervisado (Correlación de Pearson).
+        Elimina variables altamente correlacionadas entre sí (colinealidad lineal).
         De cada par correlacionado, elimina una arbitrariamente para reducir ruido.
         """
         # Threshold configurable vía kwargs o config
         if threshold is None:
             threshold = kwargs.get('threshold', self.config['correlation_threshold'])
         
-        self.logger.debug(f"Ejecutando Filtro de Correlación (th={threshold})...")
-        # Calcular matriz de correlación absoluta
-        corr_matrix = X.corr().abs()
+        self.logger.debug(f"Ejecutando Filtro de Correlación Pearson (th={threshold})...")
+        # Calcular matriz de correlación absoluta (Pearson por defecto)
+        corr_matrix = X.corr(method='pearson').abs()
+        
+        # Seleccionar el triángulo superior de la matriz
+        upper = corr_matrix.where(np.triu(np.ones(corr_matrix.shape), k=1).astype(bool))
+        
+        # Identificar columnas con correlación mayor al umbral
+        to_drop = [column for column in upper.columns if any(upper[column] > threshold)]
+        
+        # Retornar las columnas que SOBREVIVEN (Las que no están en to_drop)
+        selected = [c for c in X.columns if c not in to_drop]
+        return selected
+
+    def _run_correlation_spearman(self, X, y, threshold=None, **kwargs):
+        """
+        Filtro no supervisado (Correlación de Spearman).
+        Elimina variables altamente correlacionadas entre sí (colinealidad monotónica).
+        Usa correlación de rangos, más robusta a outliers y relaciones no lineales.
+        De cada par correlacionado, elimina una arbitrariamente para reducir ruido.
+        """
+        # Threshold configurable vía kwargs o config
+        if threshold is None:
+            threshold = kwargs.get('threshold', self.config['correlation_threshold'])
+        
+        self.logger.debug(f"Ejecutando Filtro de Correlación Spearman (th={threshold})...")
+        # Calcular matriz de correlación absoluta (Spearman - basado en rangos)
+        corr_matrix = X.corr(method='spearman').abs()
         
         # Seleccionar el triángulo superior de la matriz
         upper = corr_matrix.where(np.triu(np.ones(corr_matrix.shape), k=1).astype(bool))
@@ -890,6 +1039,11 @@ class DepressionFeaturePipeline:
     def _calculate_judge_metrics(self, model, X_tr, y_tr, X_te, y_te, prefix, is_multiclass):
         """
         Función auxiliar para entrenar un juez y sacar métricas con un prefijo.
+        Solo calcula MCC, AUPRC y AIC.
+        
+        AIC (Akaike Information Criterion):
+        - Juez Lineal: AIC teórico estándar (k = n_features + intercept)
+        - Juez RF: Pseudo-AIC heurístico (k = n_features para penalizar complejidad)
         """
         metrics = {}
         try:
@@ -901,40 +1055,16 @@ class DepressionFeaturePipeline:
         y_pred = model.predict(X_te)
         y_prob = model.predict_proba(X_te)
 
-        # Métricas duras
-        metrics[f'{prefix}_acc'] = accuracy_score(y_te, y_pred)
-        metrics[f'{prefix}_bal_acc'] = balanced_accuracy_score(y_te, y_pred)
+        # Métrica 1: MCC (Matthews Correlation Coefficient)
         metrics[f'{prefix}_mcc'] = matthews_corrcoef(y_te, y_pred)
         
-        # Métricas blandas
-        metrics[f'{prefix}_log_loss'] = log_loss(y_te, y_prob)
-
-        # AIC (Solo válido matemáticamente para modelos lineales/probabilísticos puros)
-        if 'linear' in prefix:
-            N = len(y_te)
-            # Cálculo correcto de parámetros:
-            # - Binario: n_features + 1 (intercept)
-            # - Multiclase (multinomial): (n_features + 1) × (n_classes - 1)
-            #   Cada clase (excepto referencia) tiene su vector de coeficientes
-            if is_multiclass:
-                n_classes = len(np.unique(y_te))
-                k = (X_tr.shape[1] + 1) * (n_classes - 1)
-            else:
-                k = X_tr.shape[1] + 1
-            
-            ll = -metrics[f'{prefix}_log_loss'] * N
-            metrics[f'{prefix}_aic'] = 2*k - 2*ll
-
-        # AUPRC / F1
+        # Métrica 2: AUPRC (Area Under Precision-Recall Curve)
         if is_multiclass:
-            metrics[f'{prefix}_f1'] = f1_score(y_te, y_pred, average='weighted')
             try:
                 metrics[f'{prefix}_auprc'] = average_precision_score(pd.get_dummies(y_te), y_prob, average="macro")
             except:
                 metrics[f'{prefix}_auprc'] = 0.0
         else:
-            metrics[f'{prefix}_f1'] = f1_score(y_te, y_pred)
-            
             # Manejo seguro de probabilidades para binario
             if y_prob.shape[1] == 2:
                 probs_pos = y_prob[:, 1]
@@ -942,10 +1072,29 @@ class DepressionFeaturePipeline:
                 probs_pos = y_prob[:, 0]
                 
             metrics[f'{prefix}_auprc'] = average_precision_score(y_te, probs_pos)
-            try:
-                metrics[f'{prefix}_roc_auc'] = roc_auc_score(y_te, probs_pos)
-            except ValueError:
-                metrics[f'{prefix}_roc_auc'] = 0.5
+        
+        # Métrica 3: AIC (Generalizado para ambos jueces)
+        # Calcular log_loss (proxy de verosimilitud para ambos modelos)
+        log_loss_value = log_loss(y_te, y_prob)
+        
+        N = len(y_te)
+        ll = -log_loss_value * N  # Aproximación de Log-Likelihood
+        
+        if 'linear' in prefix:
+            # AIC TEÓRICO: k = features + intercept
+            # Binario: n_features + 1
+            # Multiclase (multinomial): (n_features + 1) × (n_classes - 1)
+            if is_multiclass:
+                n_classes = len(np.unique(y_te))
+                k = (X_tr.shape[1] + 1) * (n_classes - 1)
+            else:
+                k = X_tr.shape[1] + 1
+        else:
+            # PSEUDO-AIC para Random Forest (Heurístico)
+            # k = número de features (penaliza complejidad del input)
+            k = X_tr.shape[1]
+        
+        metrics[f'{prefix}_aic'] = 2*k - 2*ll
                 
         return metrics
 
@@ -976,7 +1125,7 @@ class DepressionFeaturePipeline:
         multi_mode = 'multinomial' if is_multiclass else 'ovr'
         judge_linear = LogisticRegression(
             solver='lbfgs', 
-            multi_class=multi_mode, 
+            #multi_class=multi_mode, 
             max_iter=self.config['judge_logreg_max_iter'],
             class_weight='balanced', 
             random_state=42
@@ -1096,7 +1245,8 @@ class DepressionFeaturePipeline:
         # Mapa de Selectores (Todos los disponibles)
         selectors_map_full = {
             # --- Rápidos / Filtros ---
-            "Correlation Filter (>0.85)": self._run_correlation_filter,
+            "Correlation Filter Pearson (>0.85)": self._run_correlation_pearson,
+            "Correlation Filter Spearman (>0.85)": self._run_correlation_spearman,
             "SelectKBest (Mutual Info)": self._run_kbest_mi,
             "Tree Importance (Mean)": self._run_tree_importance,
             
@@ -1105,14 +1255,17 @@ class DepressionFeaturePipeline:
             "ElasticNet (L1+L2)": self._run_elasticnet,
             "SVM Linear (L1)": self._run_svm_linear,
             
+            # --- Medium / Gradient Boosting ---
+            "LightGBM Importance": self._run_lightgbm_importance,
+            
             # --- Complejos / Iterativos ---
             "RFECV (Random Forest)": self._run_rfecv,
             "Boruta": self._run_boruta,
             "SVM Radial (Permutation)": self._run_svm_rbf,
             
-            # --- Opcionales (Descomentar si se tiene tiempo/recursos) ---
-            "SFS (Forward)": self._run_sfs, # Lento
-            "Genetic": self._run_genetic    # Lento
+            # --- Lentos / Avanzados ---
+            "SFS (Forward)": self._run_sfs,
+            "Genetic (CatBoost)": self._run_genetic
         }
         
         # FILTRAR SELECTORES según parámetros selectors y exclude_selectors
@@ -1333,7 +1486,7 @@ class DepressionFeaturePipeline:
         
         # Guardar CSV resumen
         df_summary = pd.DataFrame(summary_rows)
-        summary_filename = os.path.join(output_dir, f"features_summary_{target_name}_{self.experiment_name}_{timestamp}.csv")
+        summary_filename = os.path.join(output_dir, f"f_summary_{target_name}_{self.experiment_name}_{timestamp}.csv")
         df_summary.to_csv(summary_filename, index=False)
         self.logger.info(f"Matriz de selección guardada: {summary_filename}")
         self.logger.debug(f"{len(all_features)} features únicas, {len(final_output)} métodos")
@@ -1358,7 +1511,7 @@ class DepressionFeaturePipeline:
                 df_method[f'metric_{metric_name}'] = metric_value
             
             # Guardar
-            method_filename = os.path.join(output_dir, f"features_{safe_method}_{target_name}_{self.experiment_name}_{timestamp}.csv")
+            method_filename = os.path.join(output_dir, f"{safe_method}_{target_name}_{self.experiment_name}_{timestamp}.csv")
             df_method.to_csv(method_filename, index=False)
             self.logger.debug(f"{method_name}: {len(features_details)} features → {method_filename}")
         

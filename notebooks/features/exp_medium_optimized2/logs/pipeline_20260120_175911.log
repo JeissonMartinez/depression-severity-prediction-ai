@@ -1,0 +1,13 @@
+2026-01-20 17:59:11 [INFO] Logging inicializado: features/exp_medium_optimized2/logs/pipeline_20260120_175911.log
+2026-01-20 17:59:11 [INFO] Experimento: exp_medium_optimized2
+2026-01-20 17:59:11 [INFO] Iniciando preparación para target: 'target_binary_risk'
+2026-01-20 17:59:11 [WARNING] 21710 valores NaN encontrados. Eliminando filas...
+2026-01-20 17:59:11 [INFO] Después de eliminar NaN: 9632 muestras restantes
+2026-01-20 17:59:11 [INFO] Distribución de clases: {0: 7653, 1: 1979}
+2026-01-20 17:59:11 [INFO] Número de grupos únicos: 3368
+2026-01-20 17:59:11 [INFO] Datos SIN escalar (cada selector manejará su escalado). Train shape: (7679, 256), Test shape: (1953, 256)
+2026-01-20 17:59:11 [DEBUG] Grupos en train: 2694, Test: 674
+2026-01-20 17:59:11 [INFO] Selectores a ejecutar: ['Lasso (L1)', 'SVM Linear (L1)', 'ElasticNet (L1+L2)', 'SVM Radial (Permutation)']
+2026-01-20 17:59:11 [INFO] Iniciando evaluación de 4 métodos (n_jobs=-1)...
+2026-01-20 17:59:11 [INFO] Modo paralelo: ejecutando selectores en todos los cores
+2026-01-20 17:59:11 [WARNING] En modo paralelo, los logs pueden aparecer desordenados

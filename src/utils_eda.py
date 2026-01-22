@@ -354,3 +354,98 @@ def plot_boxplots_top_features(df, top_features_names, target_col='phq9_change_d
         
     plt.tight_layout()
     plt.show()
+
+
+
+# ==========================================
+# DIMENSIÓN 4: REDUNDANCIA Y CLUSTERING
+# ==========================================
+from scipy.cluster import hierarchy
+from scipy.spatial.distance import squareform
+
+
+def plot_dendrograma_features(df, method='spearman', metric='ward'):
+    """
+    Agrupa las features basándose en qué tan similar es su comportamiento.
+    Ayuda a identificar bloques de información repetida.
+    
+    Parameters:
+    -----------
+    df : pd.DataFrame
+        DataFrame con las features a analizar
+    method : str, default='spearman'
+        Método de correlación: 'pearson', 'spearman', o 'kendall'
+    metric : str, default='ward'
+        Método de linkage para el dendrograma: 'ward', 'complete', 'average', etc.
+    """
+    # 1. Seleccionar solo numéricas y quitar targets
+    cols_drop = ['id_participant', 'month', 'quarter', 
+                 'phq9_cat_start', 'phq9_cat_end', 'phq9_score_start', 'phq9_score_end', 
+                 'phq9_cat_delta', 'phq9_change_direction', 'target_binary_risk']
+    
+    # Filtrar columnas que existen en el df
+    cols_drop = [c for c in cols_drop if c in df.columns]
+    df_feat = df.drop(columns=cols_drop).select_dtypes(include=[np.number])
+    
+    # 2. Calcular Matriz de Correlación
+    # Spearman es mejor para detectar relaciones monótonas no lineales
+    corr_matrix = df_feat.corr(method=method)
+    
+    # Manejo de NaNs en la correlación (si una feature es constante, da NaN)
+    corr_matrix = corr_matrix.fillna(0)
+    
+    # 3. Clustering Jerárquico
+    # Convertimos correlación a distancia (1 - |corr|)
+    # Si corr es 1 (idénticos), distancia es 0.
+    distance_matrix = 1 - corr_matrix.abs()
+    
+    # Para hierarchy.linkage, necesitamos la forma condensada o cuadrada
+    # A veces hay errores de punto flotante generando distancias negativas minúsculas, corregimos:
+    distance_matrix = distance_matrix.clip(lower=0)
+    condensed_dist = squareform(distance_matrix)
+    
+    Z = hierarchy.linkage(condensed_dist, method=metric)
+    
+    # 4. Plot
+    plt.figure(figsize=(12, 6))
+    plt.title(f"Dendrograma de Redundancia de Features (Correlación: {method}, Linkage: {metric})", fontsize=14)
+    plt.xlabel("Índice de Features")
+    plt.ylabel("Distancia (1 - Correlación)")
+    
+    # Dendrograma
+    # color_threshold=0.3 significa: corta clusters si la correlación es > 0.7 (dist < 0.3)
+    dn = hierarchy.dendrogram(Z, no_labels=True, color_threshold=0.3)
+    
+    plt.axhline(y=0.3, c='r', ls='--', alpha=0.5, label='Umbral de Redundancia (corr > 0.7)')
+    plt.legend()
+    plt.show()
+    
+    return corr_matrix, Z
+
+def listar_features_redundantes(corr_matrix, threshold=0.90):
+    """
+    Devuelve pares de variables con correlación absoluta mayor al threshold.
+    """
+    # Usamos la matriz triangular superior para no repetir pares
+    upper = corr_matrix.where(np.triu(np.ones(corr_matrix.shape), k=1).astype(bool))
+    
+    # Buscar colinealidad
+    redundantes = []
+    
+    for column in upper.columns:
+        # Qué filas (índice) tienen alta correlación con esta columna
+        feat_correlacionadas = upper.index[upper[column].abs() > threshold].tolist()
+        
+        for feat in feat_correlacionadas:
+            val = upper.loc[feat, column]
+            redundantes.append({
+                'Feature A': feat,
+                'Feature B': column,
+                'Correlación': val
+            })
+            
+    df_red = pd.DataFrame(redundantes)
+    if not df_red.empty:
+        df_red = df_red.sort_values('Correlación', ascending=False)
+        
+    return df_red

@@ -1,0 +1,22 @@
+2026-01-20 22:49:34 [INFO] Logging inicializado: features/exp_slow_7/logs/pipeline_20260120_224934.log
+2026-01-20 22:49:34 [INFO] Experimento: exp_slow_7
+2026-01-20 22:49:34 [INFO] Iniciando preparación para target: 'target_binary_risk'
+2026-01-20 22:49:34 [WARNING] 21710 valores NaN encontrados. Eliminando filas...
+2026-01-20 22:49:34 [INFO] Después de eliminar NaN: 9632 muestras restantes
+2026-01-20 22:49:34 [INFO] Distribución de clases: {0: 7653, 1: 1979}
+2026-01-20 22:49:34 [INFO] Número de grupos únicos: 3368
+2026-01-20 22:49:34 [INFO] Datos SIN escalar (cada selector manejará su escalado). Train shape: (7679, 256), Test shape: (1953, 256)
+2026-01-20 22:49:34 [DEBUG] Grupos en train: 2694, Test: 674
+2026-01-20 22:49:34 [INFO] Selectores a ejecutar: ['Genetic']
+2026-01-20 22:49:34 [INFO] Iniciando evaluación de 1 métodos (n_jobs=-1)...
+2026-01-20 22:49:34 [INFO] Modo paralelo: ejecutando selectores en todos los cores
+2026-01-20 22:49:34 [WARNING] En modo paralelo, los logs pueden aparecer desordenados
+2026-01-20 22:50:42 [INFO] [Genetic] Completado exitosamente
+2026-01-20 22:50:42 [INFO] Resultados detallados (con metadatos recuperados) guardados en: features/exp_slow_7/results_selectors_target_binary_risk_exp_slow_7_20260120_225042.json
+2026-01-20 22:50:42 [INFO] Generando matriz de selección CSV...
+2026-01-20 22:50:42 [INFO] Matriz de selección guardada: features/exp_slow_7/f_summary_target_binary_risk_exp_slow_7_20260120_225042.csv
+2026-01-20 22:50:42 [DEBUG] 116 features únicas, 1 métodos
+2026-01-20 22:50:42 [INFO] Generando CSVs individuales por método...
+2026-01-20 22:50:42 [DEBUG] Genetic: 116 features → features/exp_slow_7/Genetic_target_binary_risk_exp_slow_7_20260120_225042.csv
+2026-01-20 22:50:42 [INFO] Exportación CSV completada: 2 archivos generados
+2026-01-20 22:50:42 [INFO] Archivos guardados en: features/exp_slow_7/

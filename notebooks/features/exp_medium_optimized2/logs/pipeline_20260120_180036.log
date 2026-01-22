@@ -1,0 +1,28 @@
+2026-01-20 18:00:36 [INFO] Logging inicializado: features/exp_medium_optimized2/logs/pipeline_20260120_180036.log
+2026-01-20 18:00:36 [INFO] Experimento: exp_medium_optimized2
+2026-01-20 18:00:36 [INFO] Iniciando preparación para target: 'target_binary_risk'
+2026-01-20 18:00:36 [WARNING] 21710 valores NaN encontrados. Eliminando filas...
+2026-01-20 18:00:36 [INFO] Después de eliminar NaN: 9632 muestras restantes
+2026-01-20 18:00:36 [INFO] Distribución de clases: {0: 7653, 1: 1979}
+2026-01-20 18:00:36 [INFO] Número de grupos únicos: 3368
+2026-01-20 18:00:36 [INFO] Datos SIN escalar (cada selector manejará su escalado). Train shape: (7679, 256), Test shape: (1953, 256)
+2026-01-20 18:00:36 [DEBUG] Grupos en train: 2694, Test: 674
+2026-01-20 18:00:36 [INFO] Selectores a ejecutar: ['Lasso (L1)', 'SVM Linear (L1)', 'ElasticNet (L1+L2)', 'SVM Radial (Permutation)']
+2026-01-20 18:00:36 [INFO] Iniciando evaluación de 4 métodos (n_jobs=-1)...
+2026-01-20 18:00:36 [INFO] Modo paralelo: ejecutando selectores en todos los cores
+2026-01-20 18:00:36 [WARNING] En modo paralelo, los logs pueden aparecer desordenados
+2026-01-20 18:56:30 [INFO] [Lasso (L1)] Completado exitosamente
+2026-01-20 18:56:30 [INFO] [SVM Linear (L1)] Completado exitosamente
+2026-01-20 18:56:30 [INFO] [ElasticNet (L1+L2)] Completado exitosamente
+2026-01-20 18:56:30 [INFO] [SVM Radial (Permutation)] Completado exitosamente
+2026-01-20 18:56:30 [INFO] Resultados detallados (con metadatos recuperados) guardados en: features/exp_medium_optimized2/results_selectors_target_binary_risk_exp_medium_optimized2_20260120_185630.json
+2026-01-20 18:56:30 [INFO] Generando matriz de selección CSV...
+2026-01-20 18:56:30 [INFO] Matriz de selección guardada: features/exp_medium_optimized2/features_summary_target_binary_risk_exp_medium_optimized2_20260120_185630.csv
+2026-01-20 18:56:30 [DEBUG] 211 features únicas, 4 métodos
+2026-01-20 18:56:30 [INFO] Generando CSVs individuales por método...
+2026-01-20 18:56:30 [DEBUG] Lasso (L1): 28 features → features/exp_medium_optimized2/features_Lasso_L1_target_binary_risk_exp_medium_optimized2_20260120_185630.csv
+2026-01-20 18:56:30 [DEBUG] SVM Linear (L1): 8 features → features/exp_medium_optimized2/features_SVM_Linear_L1_target_binary_risk_exp_medium_optimized2_20260120_185630.csv
+2026-01-20 18:56:30 [DEBUG] ElasticNet (L1+L2): 78 features → features/exp_medium_optimized2/features_ElasticNet_L1+L2_target_binary_risk_exp_medium_optimized2_20260120_185630.csv
+2026-01-20 18:56:30 [DEBUG] SVM Radial (Permutation): 179 features → features/exp_medium_optimized2/features_SVM_Radial_Permutation_target_binary_risk_exp_medium_optimized2_20260120_185630.csv
+2026-01-20 18:56:30 [INFO] Exportación CSV completada: 5 archivos generados
+2026-01-20 18:56:30 [INFO] Archivos guardados en: features/exp_medium_optimized2/

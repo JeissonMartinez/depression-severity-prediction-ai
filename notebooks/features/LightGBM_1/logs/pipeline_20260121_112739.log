@@ -1,0 +1,22 @@
+2026-01-21 11:27:39 [INFO] Logging inicializado: features/LightGBM_1/logs/pipeline_20260121_112739.log
+2026-01-21 11:27:39 [INFO] Experimento: LightGBM_1
+2026-01-21 11:27:39 [INFO] Iniciando preparación para target: 'target_binary_risk'
+2026-01-21 11:27:39 [WARNING] 21710 valores NaN encontrados. Eliminando filas...
+2026-01-21 11:27:39 [INFO] Después de eliminar NaN: 9632 muestras restantes
+2026-01-21 11:27:39 [INFO] Distribución de clases: {0: 7653, 1: 1979}
+2026-01-21 11:27:39 [INFO] Número de grupos únicos: 3368
+2026-01-21 11:27:39 [INFO] Datos SIN escalar (cada selector manejará su escalado). Train shape: (7679, 256), Test shape: (1953, 256)
+2026-01-21 11:27:39 [DEBUG] Grupos en train: 2694, Test: 674
+2026-01-21 11:27:39 [INFO] Selectores a ejecutar: ['LightGBM Importance']
+2026-01-21 11:27:39 [INFO] Iniciando evaluación de 1 métodos (n_jobs=-1)...
+2026-01-21 11:27:39 [INFO] Modo paralelo: ejecutando selectores en todos los cores
+2026-01-21 11:27:39 [WARNING] En modo paralelo, los logs pueden aparecer desordenados
+2026-01-21 11:27:53 [INFO] [LightGBM Importance] Completado exitosamente
+2026-01-21 11:27:53 [INFO] Resultados detallados (con metadatos recuperados) guardados en: features/LightGBM_1/results_selectors_target_binary_risk_LightGBM_1_20260121_112753.json
+2026-01-21 11:27:53 [INFO] Generando matriz de selección CSV...
+2026-01-21 11:27:53 [INFO] Matriz de selección guardada: features/LightGBM_1/f_summary_target_binary_risk_LightGBM_1_20260121_112753.csv
+2026-01-21 11:27:53 [DEBUG] 62 features únicas, 1 métodos
+2026-01-21 11:27:53 [INFO] Generando CSVs individuales por método...
+2026-01-21 11:27:53 [DEBUG] LightGBM Importance: 62 features → features/LightGBM_1/LightGBM_Importance_target_binary_risk_LightGBM_1_20260121_112753.csv
+2026-01-21 11:27:53 [INFO] Exportación CSV completada: 2 archivos generados
+2026-01-21 11:27:53 [INFO] Archivos guardados en: features/LightGBM_1/

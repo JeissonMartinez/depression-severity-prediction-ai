@@ -1,0 +1,24 @@
+2026-01-21 15:23:18 [INFO] Logging inicializado: features/LightGBM_GenCatBoost2/logs/pipeline_20260121_152318.log
+2026-01-21 15:23:18 [INFO] Experimento: LightGBM_GenCatBoost2
+2026-01-21 15:23:18 [INFO] Iniciando preparación para target: 'target_binary_risk'
+2026-01-21 15:23:18 [WARNING] 21710 valores NaN encontrados. Eliminando filas...
+2026-01-21 15:23:18 [INFO] Después de eliminar NaN: 9632 muestras restantes
+2026-01-21 15:23:18 [INFO] Distribución de clases: {0: 7653, 1: 1979}
+2026-01-21 15:23:18 [INFO] Número de grupos únicos: 3368
+2026-01-21 15:23:18 [INFO] Datos SIN escalar (cada selector manejará su escalado). Train shape: (7679, 256), Test shape: (1953, 256)
+2026-01-21 15:23:18 [DEBUG] Grupos en train: 2694, Test: 674
+2026-01-21 15:23:18 [INFO] Selectores a ejecutar: ['LightGBM Importance', 'Genetic (CatBoost)']
+2026-01-21 15:23:18 [INFO] Iniciando evaluación de 2 métodos (n_jobs=-1)...
+2026-01-21 15:23:18 [INFO] Modo paralelo: ejecutando selectores en todos los cores
+2026-01-21 15:23:18 [WARNING] En modo paralelo, los logs pueden aparecer desordenados
+2026-01-21 15:48:57 [INFO] [LightGBM Importance] Completado exitosamente
+2026-01-21 15:48:57 [INFO] [Genetic (CatBoost)] Completado exitosamente
+2026-01-21 15:48:57 [INFO] Resultados detallados (con metadatos recuperados) guardados en: features/LightGBM_GenCatBoost2/results_selectors_target_binary_risk_LightGBM_GenCatBoost2_20260121_154857.json
+2026-01-21 15:48:57 [INFO] Generando matriz de selección CSV...
+2026-01-21 15:48:57 [INFO] Matriz de selección guardada: features/LightGBM_GenCatBoost2/f_summary_target_binary_risk_LightGBM_GenCatBoost2_20260121_154857.csv
+2026-01-21 15:48:57 [DEBUG] 127 features únicas, 2 métodos
+2026-01-21 15:48:57 [INFO] Generando CSVs individuales por método...
+2026-01-21 15:48:57 [DEBUG] LightGBM Importance: 15 features → features/LightGBM_GenCatBoost2/LightGBM_Importance_target_binary_risk_LightGBM_GenCatBoost2_20260121_154857.csv
+2026-01-21 15:48:57 [DEBUG] Genetic (CatBoost): 122 features → features/LightGBM_GenCatBoost2/Genetic_CatBoost_target_binary_risk_LightGBM_GenCatBoost2_20260121_154857.csv
+2026-01-21 15:48:57 [INFO] Exportación CSV completada: 3 archivos generados
+2026-01-21 15:48:57 [INFO] Archivos guardados en: features/LightGBM_GenCatBoost2/

@@ -1,0 +1,2145 @@
+{
+    "Lasso (L1)": {
+        "metrics": {
+            "n_features": 28,
+            "linear_acc": 0.6200716845878136,
+            "linear_bal_acc": 0.6230245413815394,
+            "linear_mcc": 0.20149808918467943,
+            "linear_log_loss": 0.6520321956434719,
+            "linear_aic": 2604.8377561834013,
+            "linear_f1": 0.4073482428115016,
+            "linear_auprc": 0.3573270566459243,
+            "linear_roc_auc": 0.6586417060192777,
+            "rf_acc": 0.6267281105990783,
+            "rf_bal_acc": 0.6181430131734391,
+            "rf_mcc": 0.19451294708656353,
+            "rf_log_loss": 0.6462782248592199,
+            "rf_f1": 0.40196882690730107,
+            "rf_auprc": 0.34758305090566705,
+            "rf_roc_auc": 0.6657840855174961
+        },
+        "feature_count": 28,
+        "selected_features_details": [
+            {
+                "name": "sex",
+                "original_base_name": "sex",
+                "category": "Demographic",
+                "subcategory": "Static",
+                "theme": "Basic_Profile"
+            },
+            {
+                "name": "race_black",
+                "original_base_name": "race_black",
+                "category": "Demographic",
+                "subcategory": "Static",
+                "theme": "Race"
+            },
+            {
+                "name": "money_first",
+                "original_base_name": "money",
+                "category": "Demographic",
+                "subcategory": "Static",
+                "theme": "Socioeconomic"
+            },
+            {
+                "name": "comorbid_cancer_first",
+                "original_base_name": "comorbid_cancer",
+                "category": "Demographic",
+                "subcategory": "Static",
+                "theme": "Medical_History"
+            },
+            {
+                "name": "comorbid_migraines_first",
+                "original_base_name": "comorbid_migraines",
+                "category": "Demographic",
+                "subcategory": "Static",
+                "theme": "Medical_History"
+            },
+            {
+                "name": "comorbid_neuropathic_first",
+                "original_base_name": "comorbid_neuropathic",
+                "category": "Demographic",
+                "subcategory": "Static",
+                "theme": "Medical_History"
+            },
+            {
+                "name": "num_migraine_days_first",
+                "original_base_name": "num_migraine_days",
+                "category": "Demographic",
+                "subcategory": "Static",
+                "theme": "Medical_History"
+            },
+            {
+                "name": "med_start_sum",
+                "original_base_name": "med_start",
+                "category": "Demographic",
+                "subcategory": "Dynamic",
+                "theme": "Medication"
+            },
+            {
+                "name": "med_stop_max",
+                "original_base_name": "med_stop",
+                "category": "Demographic",
+                "subcategory": "Dynamic",
+                "theme": "Medication"
+            },
+            {
+                "name": "med_dose_sum",
+                "original_base_name": "med_dose",
+                "category": "Demographic",
+                "subcategory": "Dynamic",
+                "theme": "Medication"
+            },
+            {
+                "name": "nonmed_stop_sum",
+                "original_base_name": "nonmed_stop",
+                "category": "Demographic",
+                "subcategory": "Dynamic",
+                "theme": "Therapy"
+            },
+            {
+                "name": "med_nonmed_dnu_last",
+                "original_base_name": "med_nonmed_dnu",
+                "category": "Demographic",
+                "subcategory": "Dynamic",
+                "theme": "Therapy"
+            },
+            {
+                "name": "med_nonmed_dnu_mean",
+                "original_base_name": "med_nonmed_dnu",
+                "category": "Demographic",
+                "subcategory": "Dynamic",
+                "theme": "Therapy"
+            },
+            {
+                "name": "life_red_stop_alcoh_max",
+                "original_base_name": "life_red_stop_alcoh",
+                "category": "Demographic",
+                "subcategory": "Dynamic",
+                "theme": "Lifestyle"
+            },
+            {
+                "name": "sleep_in_bed_weekend_mean_std",
+                "original_base_name": "sleep_in_bed_weekend_mean",
+                "category": "Sleep",
+                "subcategory": "Statistics",
+                "theme": "Basic_Habits"
+            },
+            {
+                "name": "sleep_in_bed_iqr_mean",
+                "original_base_name": "sleep_in_bed_iqr",
+                "category": "Sleep",
+                "subcategory": "Statistics",
+                "theme": "Rhythm"
+            },
+            {
+                "name": "sleep_ratio_asleep_in_bed_iqr_mean",
+                "original_base_name": "sleep_ratio_asleep_in_bed_iqr",
+                "category": "Sleep",
+                "subcategory": "Statistics",
+                "theme": "Rhythm"
+            },
+            {
+                "name": "sleep_main_start_hour_adj_range_mean",
+                "original_base_name": "sleep_main_start_hour_adj_range",
+                "category": "Sleep",
+                "subcategory": "Statistics",
+                "theme": "Synchronization"
+            },
+            {
+                "name": "sleep__hypersomnia_count__max",
+                "original_base_name": "sleep__hypersomnia_count_",
+                "category": "Sleep",
+                "subcategory": "Statistics",
+                "theme": "Indicators"
+            },
+            {
+                "name": "sleep_ratio_asleep_in_bed_mean_recent_std",
+                "original_base_name": "sleep_ratio_asleep_in_bed_mean_recent",
+                "category": "Sleep",
+                "subcategory": "Statistics",
+                "theme": "Indicators"
+            },
+            {
+                "name": "sleep__main_start_hour_adj__intercept__mean",
+                "original_base_name": "sleep__main_start_hour_adj__intercept_",
+                "category": "Sleep",
+                "subcategory": "Linear_Regression",
+                "theme": "Main_Start_Hour"
+            },
+            {
+                "name": "sleep__nap_count__score_mean",
+                "original_base_name": "sleep__nap_count__score",
+                "category": "Sleep",
+                "subcategory": "Linear_Regression",
+                "theme": "Nap_Count"
+            },
+            {
+                "name": "sleep__nap_count__intercept_mean",
+                "original_base_name": "sleep__nap_count__intercept",
+                "category": "Sleep",
+                "subcategory": "Linear_Regression",
+                "theme": "Nap_Count"
+            },
+            {
+                "name": "sleep__nap_count__intercept__mean",
+                "original_base_name": "sleep__nap_count__intercept_",
+                "category": "Sleep",
+                "subcategory": "Linear_Regression",
+                "theme": "Nap_Count"
+            },
+            {
+                "name": "steps_awake_mean_slope",
+                "original_base_name": "steps_awake_mean",
+                "category": "Steps",
+                "subcategory": "Statistics",
+                "theme": "Capacity_Intensity"
+            },
+            {
+                "name": "steps__sedentary_day_count__max",
+                "original_base_name": "steps__sedentary_day_count_",
+                "category": "Steps",
+                "subcategory": "Statistics",
+                "theme": "Persistence_Alerts"
+            },
+            {
+                "name": "steps__rolling_6_sum__max__intercept_mean",
+                "original_base_name": "steps__rolling_6_sum__max__intercept",
+                "category": "Steps",
+                "subcategory": "Linear_Regression",
+                "theme": "Rolling_Max"
+            },
+            {
+                "name": "phq9_cat_start",
+                "original_base_name": "phq9_cat_start",
+                "category": "PHQ-9",
+                "subcategory": "Category",
+                "theme": "Severity_Category"
+            }
+        ]
+    },
+    "SVM Linear (L1)": {
+        "metrics": {
+            "n_features": 8,
+            "linear_acc": 0.6026625704045059,
+            "linear_bal_acc": 0.6102188886164546,
+            "linear_mcc": 0.17985987701154038,
+            "linear_log_loss": 0.6614167321770044,
+            "linear_aic": 2601.493755883379,
+            "linear_f1": 0.39469578783151327,
+            "linear_auprc": 0.35300909702522293,
+            "linear_roc_auc": 0.6407188870243057,
+            "rf_acc": 0.5852534562211982,
+            "rf_bal_acc": 0.615579653612108,
+            "rf_mcc": 0.1876978311580343,
+            "rf_log_loss": 0.6493639082763799,
+            "rf_f1": 0.40088757396449703,
+            "rf_auprc": 0.34250134905499396,
+            "rf_roc_auc": 0.6649768660779961
+        },
+        "feature_count": 8,
+        "selected_features_details": [
+            {
+                "name": "sex",
+                "original_base_name": "sex",
+                "category": "Demographic",
+                "subcategory": "Static",
+                "theme": "Basic_Profile"
+            },
+            {
+                "name": "money_first",
+                "original_base_name": "money",
+                "category": "Demographic",
+                "subcategory": "Static",
+                "theme": "Socioeconomic"
+            },
+            {
+                "name": "comorbid_migraines_first",
+                "original_base_name": "comorbid_migraines",
+                "category": "Demographic",
+                "subcategory": "Static",
+                "theme": "Medical_History"
+            },
+            {
+                "name": "comorbid_neuropathic_first",
+                "original_base_name": "comorbid_neuropathic",
+                "category": "Demographic",
+                "subcategory": "Static",
+                "theme": "Medical_History"
+            },
+            {
+                "name": "med_nonmed_dnu_mean",
+                "original_base_name": "med_nonmed_dnu",
+                "category": "Demographic",
+                "subcategory": "Dynamic",
+                "theme": "Therapy"
+            },
+            {
+                "name": "sleep__nap_count__intercept_mean",
+                "original_base_name": "sleep__nap_count__intercept",
+                "category": "Sleep",
+                "subcategory": "Linear_Regression",
+                "theme": "Nap_Count"
+            },
+            {
+                "name": "steps__rolling_6_sum__max__intercept_mean",
+                "original_base_name": "steps__rolling_6_sum__max__intercept",
+                "category": "Steps",
+                "subcategory": "Linear_Regression",
+                "theme": "Rolling_Max"
+            },
+            {
+                "name": "phq9_cat_start",
+                "original_base_name": "phq9_cat_start",
+                "category": "PHQ-9",
+                "subcategory": "Category",
+                "theme": "Severity_Category"
+            }
+        ]
+    },
+    "ElasticNet (L1+L2)": {
+        "metrics": {
+            "n_features": 78,
+            "linear_acc": 0.6180235535074244,
+            "linear_bal_acc": 0.6035652987985645,
+            "linear_mcc": 0.17060305630815267,
+            "linear_log_loss": 0.6559609226526295,
+            "linear_aic": 2720.183363881171,
+            "linear_f1": 0.38651315789473684,
+            "linear_auprc": 0.3288990331535625,
+            "linear_roc_auc": 0.6366859741243978,
+            "rf_acc": 0.6543778801843319,
+            "rf_bal_acc": 0.5929050665358981,
+            "rf_mcc": 0.1591141539267896,
+            "rf_log_loss": 0.6531007038965022,
+            "rf_f1": 0.3697478991596639,
+            "rf_auprc": 0.29027331153097014,
+            "rf_roc_auc": 0.629704401654561
+        },
+        "feature_count": 78,
+        "selected_features_details": [
+            {
+                "name": "sex",
+                "original_base_name": "sex",
+                "category": "Demographic",
+                "subcategory": "Static",
+                "theme": "Basic_Profile"
+            },
+            {
+                "name": "educ_first",
+                "original_base_name": "educ",
+                "category": "Demographic",
+                "subcategory": "Static",
+                "theme": "Basic_Profile"
+            },
+            {
+                "name": "race_black",
+                "original_base_name": "race_black",
+                "category": "Demographic",
+                "subcategory": "Static",
+                "theme": "Race"
+            },
+            {
+                "name": "race_hispanic",
+                "original_base_name": "race_hispanic",
+                "category": "Demographic",
+                "subcategory": "Static",
+                "theme": "Race"
+            },
+            {
+                "name": "race_other",
+                "original_base_name": "race_other",
+                "category": "Demographic",
+                "subcategory": "Static",
+                "theme": "Race"
+            },
+            {
+                "name": "height_first",
+                "original_base_name": "height",
+                "category": "Demographic",
+                "subcategory": "Static",
+                "theme": "Physical"
+            },
+            {
+                "name": "money_first",
+                "original_base_name": "money",
+                "category": "Demographic",
+                "subcategory": "Static",
+                "theme": "Socioeconomic"
+            },
+            {
+                "name": "comorbid_cancer_first",
+                "original_base_name": "comorbid_cancer",
+                "category": "Demographic",
+                "subcategory": "Static",
+                "theme": "Medical_History"
+            },
+            {
+                "name": "comorbid_diabetes_typ1_first",
+                "original_base_name": "comorbid_diabetes_typ1",
+                "category": "Demographic",
+                "subcategory": "Static",
+                "theme": "Medical_History"
+            },
+            {
+                "name": "comorbid_diabetes_typ2_first",
+                "original_base_name": "comorbid_diabetes_typ2",
+                "category": "Demographic",
+                "subcategory": "Static",
+                "theme": "Medical_History"
+            },
+            {
+                "name": "comorbid_migraines_first",
+                "original_base_name": "comorbid_migraines",
+                "category": "Demographic",
+                "subcategory": "Static",
+                "theme": "Medical_History"
+            },
+            {
+                "name": "comorbid_neuropathic_first",
+                "original_base_name": "comorbid_neuropathic",
+                "category": "Demographic",
+                "subcategory": "Static",
+                "theme": "Medical_History"
+            },
+            {
+                "name": "num_migraine_days_first",
+                "original_base_name": "num_migraine_days",
+                "category": "Demographic",
+                "subcategory": "Static",
+                "theme": "Medical_History"
+            },
+            {
+                "name": "med_start_sum",
+                "original_base_name": "med_start",
+                "category": "Demographic",
+                "subcategory": "Dynamic",
+                "theme": "Medication"
+            },
+            {
+                "name": "med_stop_max",
+                "original_base_name": "med_stop",
+                "category": "Demographic",
+                "subcategory": "Dynamic",
+                "theme": "Medication"
+            },
+            {
+                "name": "med_dose_max",
+                "original_base_name": "med_dose",
+                "category": "Demographic",
+                "subcategory": "Dynamic",
+                "theme": "Medication"
+            },
+            {
+                "name": "med_dose_sum",
+                "original_base_name": "med_dose",
+                "category": "Demographic",
+                "subcategory": "Dynamic",
+                "theme": "Medication"
+            },
+            {
+                "name": "nonmed_start_max",
+                "original_base_name": "nonmed_start",
+                "category": "Demographic",
+                "subcategory": "Dynamic",
+                "theme": "Therapy"
+            },
+            {
+                "name": "nonmed_stop_sum",
+                "original_base_name": "nonmed_stop",
+                "category": "Demographic",
+                "subcategory": "Dynamic",
+                "theme": "Therapy"
+            },
+            {
+                "name": "med_nonmed_dnu_last",
+                "original_base_name": "med_nonmed_dnu",
+                "category": "Demographic",
+                "subcategory": "Dynamic",
+                "theme": "Therapy"
+            },
+            {
+                "name": "med_nonmed_dnu_mean",
+                "original_base_name": "med_nonmed_dnu",
+                "category": "Demographic",
+                "subcategory": "Dynamic",
+                "theme": "Therapy"
+            },
+            {
+                "name": "life_activity_eating_sum",
+                "original_base_name": "life_activity_eating",
+                "category": "Demographic",
+                "subcategory": "Dynamic",
+                "theme": "Lifestyle"
+            },
+            {
+                "name": "life_red_stop_alcoh_max",
+                "original_base_name": "life_red_stop_alcoh",
+                "category": "Demographic",
+                "subcategory": "Dynamic",
+                "theme": "Lifestyle"
+            },
+            {
+                "name": "life_red_stop_alcoh_sum",
+                "original_base_name": "life_red_stop_alcoh",
+                "category": "Demographic",
+                "subcategory": "Dynamic",
+                "theme": "Lifestyle"
+            },
+            {
+                "name": "sleep_asleep_weekend_mean_slope",
+                "original_base_name": "sleep_asleep_weekend_mean",
+                "category": "Sleep",
+                "subcategory": "Statistics",
+                "theme": "Basic_Habits"
+            },
+            {
+                "name": "sleep_in_bed_weekend_mean_std",
+                "original_base_name": "sleep_in_bed_weekend_mean",
+                "category": "Sleep",
+                "subcategory": "Statistics",
+                "theme": "Basic_Habits"
+            },
+            {
+                "name": "sleep_ratio_asleep_in_bed_weekday_mean_slope",
+                "original_base_name": "sleep_ratio_asleep_in_bed_weekday_mean",
+                "category": "Sleep",
+                "subcategory": "Statistics",
+                "theme": "Basic_Habits"
+            },
+            {
+                "name": "sleep_asleep_iqr_mean",
+                "original_base_name": "sleep_asleep_iqr",
+                "category": "Sleep",
+                "subcategory": "Statistics",
+                "theme": "Rhythm"
+            },
+            {
+                "name": "sleep_asleep_iqr_slope",
+                "original_base_name": "sleep_asleep_iqr",
+                "category": "Sleep",
+                "subcategory": "Statistics",
+                "theme": "Rhythm"
+            },
+            {
+                "name": "sleep_ratio_asleep_in_bed_iqr_mean",
+                "original_base_name": "sleep_ratio_asleep_in_bed_iqr",
+                "category": "Sleep",
+                "subcategory": "Statistics",
+                "theme": "Rhythm"
+            },
+            {
+                "name": "sleep_main_start_hour_adj_iqr_slope",
+                "original_base_name": "sleep_main_start_hour_adj_iqr",
+                "category": "Sleep",
+                "subcategory": "Statistics",
+                "theme": "Synchronization"
+            },
+            {
+                "name": "sleep_main_start_hour_adj_range_mean",
+                "original_base_name": "sleep_main_start_hour_adj_range",
+                "category": "Sleep",
+                "subcategory": "Statistics",
+                "theme": "Synchronization"
+            },
+            {
+                "name": "sleep__hypersomnia_count__max",
+                "original_base_name": "sleep__hypersomnia_count_",
+                "category": "Sleep",
+                "subcategory": "Statistics",
+                "theme": "Indicators"
+            },
+            {
+                "name": "sleep_ratio_asleep_in_bed_mean_recent_std",
+                "original_base_name": "sleep_ratio_asleep_in_bed_mean_recent",
+                "category": "Sleep",
+                "subcategory": "Statistics",
+                "theme": "Indicators"
+            },
+            {
+                "name": "sleep_ratio_asleep_in_bed_mean_recent_slope",
+                "original_base_name": "sleep_ratio_asleep_in_bed_mean_recent",
+                "category": "Sleep",
+                "subcategory": "Statistics",
+                "theme": "Indicators"
+            },
+            {
+                "name": "sleep__main_start_hour_adj__score_mean",
+                "original_base_name": "sleep__main_start_hour_adj__score",
+                "category": "Sleep",
+                "subcategory": "Linear_Regression",
+                "theme": "Main_Start_Hour"
+            },
+            {
+                "name": "sleep__main_start_hour_adj__score__mean",
+                "original_base_name": "sleep__main_start_hour_adj__score_",
+                "category": "Sleep",
+                "subcategory": "Linear_Regression",
+                "theme": "Main_Start_Hour"
+            },
+            {
+                "name": "sleep__main_start_hour_adj__intercept__mean",
+                "original_base_name": "sleep__main_start_hour_adj__intercept_",
+                "category": "Sleep",
+                "subcategory": "Linear_Regression",
+                "theme": "Main_Start_Hour"
+            },
+            {
+                "name": "sleep__main_start_hour_adj__coeff__slope",
+                "original_base_name": "sleep__main_start_hour_adj__coeff_",
+                "category": "Sleep",
+                "subcategory": "Linear_Regression",
+                "theme": "Main_Start_Hour"
+            },
+            {
+                "name": "sleep__nap_count__score_mean",
+                "original_base_name": "sleep__nap_count__score",
+                "category": "Sleep",
+                "subcategory": "Linear_Regression",
+                "theme": "Nap_Count"
+            },
+            {
+                "name": "sleep__nap_count__score_min",
+                "original_base_name": "sleep__nap_count__score",
+                "category": "Sleep",
+                "subcategory": "Linear_Regression",
+                "theme": "Nap_Count"
+            },
+            {
+                "name": "sleep__nap_count__intercept_mean",
+                "original_base_name": "sleep__nap_count__intercept",
+                "category": "Sleep",
+                "subcategory": "Linear_Regression",
+                "theme": "Nap_Count"
+            },
+            {
+                "name": "sleep__nap_count__coeff_slope",
+                "original_base_name": "sleep__nap_count__coeff",
+                "category": "Sleep",
+                "subcategory": "Linear_Regression",
+                "theme": "Nap_Count"
+            },
+            {
+                "name": "sleep__nap_count__coeff__slope",
+                "original_base_name": "sleep__nap_count__coeff_",
+                "category": "Sleep",
+                "subcategory": "Linear_Regression",
+                "theme": "Nap_Count"
+            },
+            {
+                "name": "sleep__total_asleep_minutes__score_min",
+                "original_base_name": "sleep__total_asleep_minutes__score",
+                "category": "Sleep",
+                "subcategory": "Linear_Regression",
+                "theme": "Total_Asleep_Minutes"
+            },
+            {
+                "name": "sleep__main_efficiency__score_mean",
+                "original_base_name": "sleep__main_efficiency__score",
+                "category": "Sleep",
+                "subcategory": "Linear_Regression",
+                "theme": "Main_Efficiency"
+            },
+            {
+                "name": "sleep__main_efficiency__coeff__slope",
+                "original_base_name": "sleep__main_efficiency__coeff_",
+                "category": "Sleep",
+                "subcategory": "Linear_Regression",
+                "theme": "Main_Efficiency"
+            },
+            {
+                "name": "sleep__awake__sum__coeff_slope",
+                "original_base_name": "sleep__awake__sum__coeff",
+                "category": "Sleep",
+                "subcategory": "Linear_Regression",
+                "theme": "Awake_Sum"
+            },
+            {
+                "name": "sleep__total_in_bed_minutes__score_min",
+                "original_base_name": "sleep__total_in_bed_minutes__score",
+                "category": "Sleep",
+                "subcategory": "Linear_Regression",
+                "theme": "Total_In_Bed_Minutes"
+            },
+            {
+                "name": "sleep__total_in_bed_minutes__coeff_slope",
+                "original_base_name": "sleep__total_in_bed_minutes__coeff",
+                "category": "Sleep",
+                "subcategory": "Linear_Regression",
+                "theme": "Total_In_Bed_Minutes"
+            },
+            {
+                "name": "sleep__total_in_bed_minutes__coeff__slope",
+                "original_base_name": "sleep__total_in_bed_minutes__coeff_",
+                "category": "Sleep",
+                "subcategory": "Linear_Regression",
+                "theme": "Total_In_Bed_Minutes"
+            },
+            {
+                "name": "sleep__awake_regions__countDistinct__score__mean",
+                "original_base_name": "sleep__awake_regions__countDistinct__score_",
+                "category": "Sleep",
+                "subcategory": "Linear_Regression",
+                "theme": "Awake_Regions_Count"
+            },
+            {
+                "name": "sleep_ratio_asleep_in_bed__score_min",
+                "original_base_name": "sleep_ratio_asleep_in_bed__score",
+                "category": "Sleep",
+                "subcategory": "Linear_Regression",
+                "theme": "Ratio_Asleep_In_Bed"
+            },
+            {
+                "name": "sleep_ratio_asleep_in_bed__score__mean",
+                "original_base_name": "sleep_ratio_asleep_in_bed__score_",
+                "category": "Sleep",
+                "subcategory": "Linear_Regression",
+                "theme": "Ratio_Asleep_In_Bed"
+            },
+            {
+                "name": "sleep_ratio_asleep_in_bed__coeff__mean",
+                "original_base_name": "sleep_ratio_asleep_in_bed__coeff_",
+                "category": "Sleep",
+                "subcategory": "Linear_Regression",
+                "theme": "Ratio_Asleep_In_Bed"
+            },
+            {
+                "name": "steps_mvpa_sum_recent_std",
+                "original_base_name": "steps_mvpa_sum_recent",
+                "category": "Steps",
+                "subcategory": "Statistics",
+                "theme": "Capacity_Intensity"
+            },
+            {
+                "name": "steps_lpa_sum_recent_mean",
+                "original_base_name": "steps_lpa_sum_recent",
+                "category": "Steps",
+                "subcategory": "Statistics",
+                "theme": "Capacity_Intensity"
+            },
+            {
+                "name": "steps_lpa_sum_recent_std",
+                "original_base_name": "steps_lpa_sum_recent",
+                "category": "Steps",
+                "subcategory": "Statistics",
+                "theme": "Capacity_Intensity"
+            },
+            {
+                "name": "steps_lpa_sum_recent_slope",
+                "original_base_name": "steps_lpa_sum_recent",
+                "category": "Steps",
+                "subcategory": "Statistics",
+                "theme": "Capacity_Intensity"
+            },
+            {
+                "name": "steps_awake_mean_std",
+                "original_base_name": "steps_awake_mean",
+                "category": "Steps",
+                "subcategory": "Statistics",
+                "theme": "Capacity_Intensity"
+            },
+            {
+                "name": "steps_awake_mean_slope",
+                "original_base_name": "steps_awake_mean",
+                "category": "Steps",
+                "subcategory": "Statistics",
+                "theme": "Capacity_Intensity"
+            },
+            {
+                "name": "steps_rolling_6_max_recent_std",
+                "original_base_name": "steps_rolling_6_max_recent",
+                "category": "Steps",
+                "subcategory": "Statistics",
+                "theme": "Persistence_Alerts"
+            },
+            {
+                "name": "steps_rolling_6_max_recent_slope",
+                "original_base_name": "steps_rolling_6_max_recent",
+                "category": "Steps",
+                "subcategory": "Statistics",
+                "theme": "Persistence_Alerts"
+            },
+            {
+                "name": "steps__sedentary_day_count__max",
+                "original_base_name": "steps__sedentary_day_count_",
+                "category": "Steps",
+                "subcategory": "Statistics",
+                "theme": "Persistence_Alerts"
+            },
+            {
+                "name": "steps__awake__sum__score_min",
+                "original_base_name": "steps__awake__sum__score",
+                "category": "Steps",
+                "subcategory": "Linear_Regression",
+                "theme": "Awake_Sum"
+            },
+            {
+                "name": "steps__awake__sum__coeff_mean",
+                "original_base_name": "steps__awake__sum__coeff",
+                "category": "Steps",
+                "subcategory": "Linear_Regression",
+                "theme": "Awake_Sum"
+            },
+            {
+                "name": "steps__rolling_6_sum__max__score__mean",
+                "original_base_name": "steps__rolling_6_sum__max__score_",
+                "category": "Steps",
+                "subcategory": "Linear_Regression",
+                "theme": "Rolling_Max"
+            },
+            {
+                "name": "steps__rolling_6_sum__max__score__min",
+                "original_base_name": "steps__rolling_6_sum__max__score_",
+                "category": "Steps",
+                "subcategory": "Linear_Regression",
+                "theme": "Rolling_Max"
+            },
+            {
+                "name": "steps__mvpa__sum__score_mean",
+                "original_base_name": "steps__mvpa__sum__score",
+                "category": "Steps",
+                "subcategory": "Linear_Regression",
+                "theme": "MVPA_Sum"
+            },
+            {
+                "name": "steps__mvpa__sum__coeff_mean",
+                "original_base_name": "steps__mvpa__sum__coeff",
+                "category": "Steps",
+                "subcategory": "Linear_Regression",
+                "theme": "MVPA_Sum"
+            },
+            {
+                "name": "steps__mvpa__sum__coeff__mean",
+                "original_base_name": "steps__mvpa__sum__coeff_",
+                "category": "Steps",
+                "subcategory": "Linear_Regression",
+                "theme": "MVPA_Sum"
+            },
+            {
+                "name": "steps__light_activity__sum__score_min",
+                "original_base_name": "steps__light_activity__sum__score",
+                "category": "Steps",
+                "subcategory": "Linear_Regression",
+                "theme": "Light_Activity_Sum"
+            },
+            {
+                "name": "steps__not_moving__sum__score_mean",
+                "original_base_name": "steps__not_moving__sum__score",
+                "category": "Steps",
+                "subcategory": "Linear_Regression",
+                "theme": "Not_Moving_Sum"
+            },
+            {
+                "name": "steps__not_moving__sum__coeff__slope",
+                "original_base_name": "steps__not_moving__sum__coeff_",
+                "category": "Steps",
+                "subcategory": "Linear_Regression",
+                "theme": "Not_Moving_Sum"
+            },
+            {
+                "name": "steps__streaks__countDistinct__score_min",
+                "original_base_name": "steps__streaks__countDistinct__score",
+                "category": "Steps",
+                "subcategory": "Linear_Regression",
+                "theme": "Streaks_Count"
+            },
+            {
+                "name": "steps__streaks__countDistinct__score__min",
+                "original_base_name": "steps__streaks__countDistinct__score_",
+                "category": "Steps",
+                "subcategory": "Linear_Regression",
+                "theme": "Streaks_Count"
+            },
+            {
+                "name": "steps__streaks__countDistinct__intercept__mean",
+                "original_base_name": "steps__streaks__countDistinct__intercept_",
+                "category": "Steps",
+                "subcategory": "Linear_Regression",
+                "theme": "Streaks_Count"
+            },
+            {
+                "name": "phq9_cat_start",
+                "original_base_name": "phq9_cat_start",
+                "category": "PHQ-9",
+                "subcategory": "Category",
+                "theme": "Severity_Category"
+            }
+        ]
+    },
+    "SVM Radial (Permutation)": {
+        "metrics": {
+            "n_features": 179,
+            "linear_acc": 0.6272401433691757,
+            "linear_bal_acc": 0.611199652274703,
+            "linear_mcc": 0.1836616091861021,
+            "linear_log_loss": 0.6489271646773991,
+            "linear_aic": 2894.709505229921,
+            "linear_f1": 0.39434276206322794,
+            "linear_auprc": 0.31791870985543375,
+            "linear_roc_auc": 0.6310258851551231,
+            "rf_acc": 0.6758832565284179,
+            "rf_bal_acc": 0.5665136080957582,
+            "rf_mcc": 0.12104132526446566,
+            "rf_log_loss": 0.6555581336087859,
+            "rf_f1": 0.3273113708820404,
+            "rf_auprc": 0.29292597332989123,
+            "rf_roc_auc": 0.612072945889231
+        },
+        "feature_count": 179,
+        "selected_features_details": [
+            {
+                "name": "educ_first",
+                "original_base_name": "educ",
+                "category": "Demographic",
+                "subcategory": "Static",
+                "theme": "Basic_Profile"
+            },
+            {
+                "name": "race_white",
+                "original_base_name": "race_white",
+                "category": "Demographic",
+                "subcategory": "Static",
+                "theme": "Race"
+            },
+            {
+                "name": "race_black",
+                "original_base_name": "race_black",
+                "category": "Demographic",
+                "subcategory": "Static",
+                "theme": "Race"
+            },
+            {
+                "name": "race_hispanic",
+                "original_base_name": "race_hispanic",
+                "category": "Demographic",
+                "subcategory": "Static",
+                "theme": "Race"
+            },
+            {
+                "name": "race_asian",
+                "original_base_name": "race_asian",
+                "category": "Demographic",
+                "subcategory": "Static",
+                "theme": "Race"
+            },
+            {
+                "name": "race_other",
+                "original_base_name": "race_other",
+                "category": "Demographic",
+                "subcategory": "Static",
+                "theme": "Race"
+            },
+            {
+                "name": "height_first",
+                "original_base_name": "height",
+                "category": "Demographic",
+                "subcategory": "Static",
+                "theme": "Physical"
+            },
+            {
+                "name": "weight_first",
+                "original_base_name": "weight",
+                "category": "Demographic",
+                "subcategory": "Static",
+                "theme": "Physical"
+            },
+            {
+                "name": "bmi_first",
+                "original_base_name": "bmi",
+                "category": "Demographic",
+                "subcategory": "Static",
+                "theme": "Physical"
+            },
+            {
+                "name": "pregnant_first",
+                "original_base_name": "pregnant",
+                "category": "Demographic",
+                "subcategory": "Static",
+                "theme": "Physical"
+            },
+            {
+                "name": "birth_first",
+                "original_base_name": "birth",
+                "category": "Demographic",
+                "subcategory": "Static",
+                "theme": "Physical"
+            },
+            {
+                "name": "insurance_first",
+                "original_base_name": "insurance",
+                "category": "Demographic",
+                "subcategory": "Static",
+                "theme": "Socioeconomic"
+            },
+            {
+                "name": "money_first",
+                "original_base_name": "money",
+                "category": "Demographic",
+                "subcategory": "Static",
+                "theme": "Socioeconomic"
+            },
+            {
+                "name": "money_assistance_first",
+                "original_base_name": "money_assistance",
+                "category": "Demographic",
+                "subcategory": "Static",
+                "theme": "Socioeconomic"
+            },
+            {
+                "name": "household_first",
+                "original_base_name": "household",
+                "category": "Demographic",
+                "subcategory": "Static",
+                "theme": "Socioeconomic"
+            },
+            {
+                "name": "trauma_first",
+                "original_base_name": "trauma",
+                "category": "Demographic",
+                "subcategory": "Static",
+                "theme": "Medical_History"
+            },
+            {
+                "name": "comorbid_cancer_first",
+                "original_base_name": "comorbid_cancer",
+                "category": "Demographic",
+                "subcategory": "Static",
+                "theme": "Medical_History"
+            },
+            {
+                "name": "comorbid_diabetes_typ1_first",
+                "original_base_name": "comorbid_diabetes_typ1",
+                "category": "Demographic",
+                "subcategory": "Static",
+                "theme": "Medical_History"
+            },
+            {
+                "name": "comorbid_diabetes_typ2_first",
+                "original_base_name": "comorbid_diabetes_typ2",
+                "category": "Demographic",
+                "subcategory": "Static",
+                "theme": "Medical_History"
+            },
+            {
+                "name": "comorbid_gout_first",
+                "original_base_name": "comorbid_gout",
+                "category": "Demographic",
+                "subcategory": "Static",
+                "theme": "Medical_History"
+            },
+            {
+                "name": "comorbid_ms_first",
+                "original_base_name": "comorbid_ms",
+                "category": "Demographic",
+                "subcategory": "Static",
+                "theme": "Medical_History"
+            },
+            {
+                "name": "comorbid_osteoporosis_first",
+                "original_base_name": "comorbid_osteoporosis",
+                "category": "Demographic",
+                "subcategory": "Static",
+                "theme": "Medical_History"
+            },
+            {
+                "name": "comorbid_neuropathic_first",
+                "original_base_name": "comorbid_neuropathic",
+                "category": "Demographic",
+                "subcategory": "Static",
+                "theme": "Medical_History"
+            },
+            {
+                "name": "comorbid_arthritis_first",
+                "original_base_name": "comorbid_arthritis",
+                "category": "Demographic",
+                "subcategory": "Static",
+                "theme": "Medical_History"
+            },
+            {
+                "name": "num_migraine_days_first",
+                "original_base_name": "num_migraine_days",
+                "category": "Demographic",
+                "subcategory": "Static",
+                "theme": "Medical_History"
+            },
+            {
+                "name": "meds_migraine_first",
+                "original_base_name": "meds_migraine",
+                "category": "Demographic",
+                "subcategory": "Static",
+                "theme": "Medical_History"
+            },
+            {
+                "name": "med_start_max",
+                "original_base_name": "med_start",
+                "category": "Demographic",
+                "subcategory": "Dynamic",
+                "theme": "Medication"
+            },
+            {
+                "name": "med_start_sum",
+                "original_base_name": "med_start",
+                "category": "Demographic",
+                "subcategory": "Dynamic",
+                "theme": "Medication"
+            },
+            {
+                "name": "med_stop_max",
+                "original_base_name": "med_stop",
+                "category": "Demographic",
+                "subcategory": "Dynamic",
+                "theme": "Medication"
+            },
+            {
+                "name": "med_stop_sum",
+                "original_base_name": "med_stop",
+                "category": "Demographic",
+                "subcategory": "Dynamic",
+                "theme": "Medication"
+            },
+            {
+                "name": "med_dose_max",
+                "original_base_name": "med_dose",
+                "category": "Demographic",
+                "subcategory": "Dynamic",
+                "theme": "Medication"
+            },
+            {
+                "name": "med_dose_sum",
+                "original_base_name": "med_dose",
+                "category": "Demographic",
+                "subcategory": "Dynamic",
+                "theme": "Medication"
+            },
+            {
+                "name": "nonmed_start_sum",
+                "original_base_name": "nonmed_start",
+                "category": "Demographic",
+                "subcategory": "Dynamic",
+                "theme": "Therapy"
+            },
+            {
+                "name": "nonmed_stop_max",
+                "original_base_name": "nonmed_stop",
+                "category": "Demographic",
+                "subcategory": "Dynamic",
+                "theme": "Therapy"
+            },
+            {
+                "name": "life_meditation_max",
+                "original_base_name": "life_meditation",
+                "category": "Demographic",
+                "subcategory": "Dynamic",
+                "theme": "Lifestyle"
+            },
+            {
+                "name": "life_meditation_sum",
+                "original_base_name": "life_meditation",
+                "category": "Demographic",
+                "subcategory": "Dynamic",
+                "theme": "Lifestyle"
+            },
+            {
+                "name": "life_stress_max",
+                "original_base_name": "life_stress",
+                "category": "Demographic",
+                "subcategory": "Dynamic",
+                "theme": "Lifestyle"
+            },
+            {
+                "name": "life_stress_sum",
+                "original_base_name": "life_stress",
+                "category": "Demographic",
+                "subcategory": "Dynamic",
+                "theme": "Lifestyle"
+            },
+            {
+                "name": "life_activity_eating_max",
+                "original_base_name": "life_activity_eating",
+                "category": "Demographic",
+                "subcategory": "Dynamic",
+                "theme": "Lifestyle"
+            },
+            {
+                "name": "life_activity_eating_sum",
+                "original_base_name": "life_activity_eating",
+                "category": "Demographic",
+                "subcategory": "Dynamic",
+                "theme": "Lifestyle"
+            },
+            {
+                "name": "life_red_stop_alcoh_max",
+                "original_base_name": "life_red_stop_alcoh",
+                "category": "Demographic",
+                "subcategory": "Dynamic",
+                "theme": "Lifestyle"
+            },
+            {
+                "name": "life_red_stop_alcoh_sum",
+                "original_base_name": "life_red_stop_alcoh",
+                "category": "Demographic",
+                "subcategory": "Dynamic",
+                "theme": "Lifestyle"
+            },
+            {
+                "name": "sleep_asleep_weekday_mean_std",
+                "original_base_name": "sleep_asleep_weekday_mean",
+                "category": "Sleep",
+                "subcategory": "Statistics",
+                "theme": "Basic_Habits"
+            },
+            {
+                "name": "sleep_asleep_weekend_mean_mean",
+                "original_base_name": "sleep_asleep_weekend_mean",
+                "category": "Sleep",
+                "subcategory": "Statistics",
+                "theme": "Basic_Habits"
+            },
+            {
+                "name": "sleep_asleep_weekend_mean_std",
+                "original_base_name": "sleep_asleep_weekend_mean",
+                "category": "Sleep",
+                "subcategory": "Statistics",
+                "theme": "Basic_Habits"
+            },
+            {
+                "name": "sleep_asleep_weekend_mean_slope",
+                "original_base_name": "sleep_asleep_weekend_mean",
+                "category": "Sleep",
+                "subcategory": "Statistics",
+                "theme": "Basic_Habits"
+            },
+            {
+                "name": "sleep_in_bed_weekday_mean_std",
+                "original_base_name": "sleep_in_bed_weekday_mean",
+                "category": "Sleep",
+                "subcategory": "Statistics",
+                "theme": "Basic_Habits"
+            },
+            {
+                "name": "sleep_in_bed_weekday_mean_slope",
+                "original_base_name": "sleep_in_bed_weekday_mean",
+                "category": "Sleep",
+                "subcategory": "Statistics",
+                "theme": "Basic_Habits"
+            },
+            {
+                "name": "sleep_in_bed_weekend_mean_mean",
+                "original_base_name": "sleep_in_bed_weekend_mean",
+                "category": "Sleep",
+                "subcategory": "Statistics",
+                "theme": "Basic_Habits"
+            },
+            {
+                "name": "sleep_in_bed_weekend_mean_std",
+                "original_base_name": "sleep_in_bed_weekend_mean",
+                "category": "Sleep",
+                "subcategory": "Statistics",
+                "theme": "Basic_Habits"
+            },
+            {
+                "name": "sleep_in_bed_weekend_mean_slope",
+                "original_base_name": "sleep_in_bed_weekend_mean",
+                "category": "Sleep",
+                "subcategory": "Statistics",
+                "theme": "Basic_Habits"
+            },
+            {
+                "name": "sleep_ratio_asleep_in_bed_weekday_mean_mean",
+                "original_base_name": "sleep_ratio_asleep_in_bed_weekday_mean",
+                "category": "Sleep",
+                "subcategory": "Statistics",
+                "theme": "Basic_Habits"
+            },
+            {
+                "name": "sleep_ratio_asleep_in_bed_weekday_mean_std",
+                "original_base_name": "sleep_ratio_asleep_in_bed_weekday_mean",
+                "category": "Sleep",
+                "subcategory": "Statistics",
+                "theme": "Basic_Habits"
+            },
+            {
+                "name": "sleep_ratio_asleep_in_bed_weekend_mean_mean",
+                "original_base_name": "sleep_ratio_asleep_in_bed_weekend_mean",
+                "category": "Sleep",
+                "subcategory": "Statistics",
+                "theme": "Basic_Habits"
+            },
+            {
+                "name": "sleep_in_bed_iqr_mean",
+                "original_base_name": "sleep_in_bed_iqr",
+                "category": "Sleep",
+                "subcategory": "Statistics",
+                "theme": "Rhythm"
+            },
+            {
+                "name": "sleep_in_bed_iqr_slope",
+                "original_base_name": "sleep_in_bed_iqr",
+                "category": "Sleep",
+                "subcategory": "Statistics",
+                "theme": "Rhythm"
+            },
+            {
+                "name": "sleep_asleep_iqr_mean",
+                "original_base_name": "sleep_asleep_iqr",
+                "category": "Sleep",
+                "subcategory": "Statistics",
+                "theme": "Rhythm"
+            },
+            {
+                "name": "sleep_ratio_asleep_in_bed_iqr_mean",
+                "original_base_name": "sleep_ratio_asleep_in_bed_iqr",
+                "category": "Sleep",
+                "subcategory": "Statistics",
+                "theme": "Rhythm"
+            },
+            {
+                "name": "sleep_ratio_asleep_in_bed_iqr_slope",
+                "original_base_name": "sleep_ratio_asleep_in_bed_iqr",
+                "category": "Sleep",
+                "subcategory": "Statistics",
+                "theme": "Rhythm"
+            },
+            {
+                "name": "sleep_main_start_hour_adj_median_mean",
+                "original_base_name": "sleep_main_start_hour_adj_median",
+                "category": "Sleep",
+                "subcategory": "Statistics",
+                "theme": "Synchronization"
+            },
+            {
+                "name": "sleep_main_start_hour_adj_median_std",
+                "original_base_name": "sleep_main_start_hour_adj_median",
+                "category": "Sleep",
+                "subcategory": "Statistics",
+                "theme": "Synchronization"
+            },
+            {
+                "name": "sleep_main_start_hour_adj_iqr_mean",
+                "original_base_name": "sleep_main_start_hour_adj_iqr",
+                "category": "Sleep",
+                "subcategory": "Statistics",
+                "theme": "Synchronization"
+            },
+            {
+                "name": "sleep_main_start_hour_adj_iqr_slope",
+                "original_base_name": "sleep_main_start_hour_adj_iqr",
+                "category": "Sleep",
+                "subcategory": "Statistics",
+                "theme": "Synchronization"
+            },
+            {
+                "name": "sleep_main_start_hour_adj_range_slope",
+                "original_base_name": "sleep_main_start_hour_adj_range",
+                "category": "Sleep",
+                "subcategory": "Statistics",
+                "theme": "Synchronization"
+            },
+            {
+                "name": "sleep__hypersomnia_count__sum",
+                "original_base_name": "sleep__hypersomnia_count_",
+                "category": "Sleep",
+                "subcategory": "Statistics",
+                "theme": "Indicators"
+            },
+            {
+                "name": "sleep__hypersomnia_count__max",
+                "original_base_name": "sleep__hypersomnia_count_",
+                "category": "Sleep",
+                "subcategory": "Statistics",
+                "theme": "Indicators"
+            },
+            {
+                "name": "sleep__hyposomnia_count__sum",
+                "original_base_name": "sleep__hyposomnia_count_",
+                "category": "Sleep",
+                "subcategory": "Statistics",
+                "theme": "Indicators"
+            },
+            {
+                "name": "sleep__hyposomnia_count__max",
+                "original_base_name": "sleep__hyposomnia_count_",
+                "category": "Sleep",
+                "subcategory": "Statistics",
+                "theme": "Indicators"
+            },
+            {
+                "name": "sleep_asleep_mean_recent_std",
+                "original_base_name": "sleep_asleep_mean_recent",
+                "category": "Sleep",
+                "subcategory": "Statistics",
+                "theme": "Indicators"
+            },
+            {
+                "name": "sleep_in_bed_mean_recent_slope",
+                "original_base_name": "sleep_in_bed_mean_recent",
+                "category": "Sleep",
+                "subcategory": "Statistics",
+                "theme": "Indicators"
+            },
+            {
+                "name": "sleep_ratio_asleep_in_bed_mean_recent_mean",
+                "original_base_name": "sleep_ratio_asleep_in_bed_mean_recent",
+                "category": "Sleep",
+                "subcategory": "Statistics",
+                "theme": "Indicators"
+            },
+            {
+                "name": "sleep_ratio_asleep_in_bed_mean_recent_std",
+                "original_base_name": "sleep_ratio_asleep_in_bed_mean_recent",
+                "category": "Sleep",
+                "subcategory": "Statistics",
+                "theme": "Indicators"
+            },
+            {
+                "name": "sleep__main_start_hour_adj__score_min",
+                "original_base_name": "sleep__main_start_hour_adj__score",
+                "category": "Sleep",
+                "subcategory": "Linear_Regression",
+                "theme": "Main_Start_Hour"
+            },
+            {
+                "name": "sleep__main_start_hour_adj__intercept_mean",
+                "original_base_name": "sleep__main_start_hour_adj__intercept",
+                "category": "Sleep",
+                "subcategory": "Linear_Regression",
+                "theme": "Main_Start_Hour"
+            },
+            {
+                "name": "sleep__main_start_hour_adj__coeff_slope",
+                "original_base_name": "sleep__main_start_hour_adj__coeff",
+                "category": "Sleep",
+                "subcategory": "Linear_Regression",
+                "theme": "Main_Start_Hour"
+            },
+            {
+                "name": "sleep__main_start_hour_adj__score__mean",
+                "original_base_name": "sleep__main_start_hour_adj__score_",
+                "category": "Sleep",
+                "subcategory": "Linear_Regression",
+                "theme": "Main_Start_Hour"
+            },
+            {
+                "name": "sleep__main_start_hour_adj__score__min",
+                "original_base_name": "sleep__main_start_hour_adj__score_",
+                "category": "Sleep",
+                "subcategory": "Linear_Regression",
+                "theme": "Main_Start_Hour"
+            },
+            {
+                "name": "sleep__nap_count__score_mean",
+                "original_base_name": "sleep__nap_count__score",
+                "category": "Sleep",
+                "subcategory": "Linear_Regression",
+                "theme": "Nap_Count"
+            },
+            {
+                "name": "sleep__nap_count__intercept_mean",
+                "original_base_name": "sleep__nap_count__intercept",
+                "category": "Sleep",
+                "subcategory": "Linear_Regression",
+                "theme": "Nap_Count"
+            },
+            {
+                "name": "sleep__nap_count__coeff_mean",
+                "original_base_name": "sleep__nap_count__coeff",
+                "category": "Sleep",
+                "subcategory": "Linear_Regression",
+                "theme": "Nap_Count"
+            },
+            {
+                "name": "sleep__nap_count__coeff_slope",
+                "original_base_name": "sleep__nap_count__coeff",
+                "category": "Sleep",
+                "subcategory": "Linear_Regression",
+                "theme": "Nap_Count"
+            },
+            {
+                "name": "sleep__nap_count__score__mean",
+                "original_base_name": "sleep__nap_count__score_",
+                "category": "Sleep",
+                "subcategory": "Linear_Regression",
+                "theme": "Nap_Count"
+            },
+            {
+                "name": "sleep__nap_count__score__min",
+                "original_base_name": "sleep__nap_count__score_",
+                "category": "Sleep",
+                "subcategory": "Linear_Regression",
+                "theme": "Nap_Count"
+            },
+            {
+                "name": "sleep__nap_count__intercept__mean",
+                "original_base_name": "sleep__nap_count__intercept_",
+                "category": "Sleep",
+                "subcategory": "Linear_Regression",
+                "theme": "Nap_Count"
+            },
+            {
+                "name": "sleep__nap_count__coeff__slope",
+                "original_base_name": "sleep__nap_count__coeff_",
+                "category": "Sleep",
+                "subcategory": "Linear_Regression",
+                "theme": "Nap_Count"
+            },
+            {
+                "name": "sleep__total_asleep_minutes__score_mean",
+                "original_base_name": "sleep__total_asleep_minutes__score",
+                "category": "Sleep",
+                "subcategory": "Linear_Regression",
+                "theme": "Total_Asleep_Minutes"
+            },
+            {
+                "name": "sleep__total_asleep_minutes__coeff_mean",
+                "original_base_name": "sleep__total_asleep_minutes__coeff",
+                "category": "Sleep",
+                "subcategory": "Linear_Regression",
+                "theme": "Total_Asleep_Minutes"
+            },
+            {
+                "name": "sleep__total_asleep_minutes__score__mean",
+                "original_base_name": "sleep__total_asleep_minutes__score_",
+                "category": "Sleep",
+                "subcategory": "Linear_Regression",
+                "theme": "Total_Asleep_Minutes"
+            },
+            {
+                "name": "sleep__total_asleep_minutes__score__min",
+                "original_base_name": "sleep__total_asleep_minutes__score_",
+                "category": "Sleep",
+                "subcategory": "Linear_Regression",
+                "theme": "Total_Asleep_Minutes"
+            },
+            {
+                "name": "sleep__total_asleep_minutes__intercept__mean",
+                "original_base_name": "sleep__total_asleep_minutes__intercept_",
+                "category": "Sleep",
+                "subcategory": "Linear_Regression",
+                "theme": "Total_Asleep_Minutes"
+            },
+            {
+                "name": "sleep__total_asleep_minutes__coeff__slope",
+                "original_base_name": "sleep__total_asleep_minutes__coeff_",
+                "category": "Sleep",
+                "subcategory": "Linear_Regression",
+                "theme": "Total_Asleep_Minutes"
+            },
+            {
+                "name": "sleep__main_efficiency__score_min",
+                "original_base_name": "sleep__main_efficiency__score",
+                "category": "Sleep",
+                "subcategory": "Linear_Regression",
+                "theme": "Main_Efficiency"
+            },
+            {
+                "name": "sleep__main_efficiency__intercept_mean",
+                "original_base_name": "sleep__main_efficiency__intercept",
+                "category": "Sleep",
+                "subcategory": "Linear_Regression",
+                "theme": "Main_Efficiency"
+            },
+            {
+                "name": "sleep__main_efficiency__coeff_mean",
+                "original_base_name": "sleep__main_efficiency__coeff",
+                "category": "Sleep",
+                "subcategory": "Linear_Regression",
+                "theme": "Main_Efficiency"
+            },
+            {
+                "name": "sleep__main_efficiency__coeff_slope",
+                "original_base_name": "sleep__main_efficiency__coeff",
+                "category": "Sleep",
+                "subcategory": "Linear_Regression",
+                "theme": "Main_Efficiency"
+            },
+            {
+                "name": "sleep__main_efficiency__score__mean",
+                "original_base_name": "sleep__main_efficiency__score_",
+                "category": "Sleep",
+                "subcategory": "Linear_Regression",
+                "theme": "Main_Efficiency"
+            },
+            {
+                "name": "sleep__main_efficiency__score__min",
+                "original_base_name": "sleep__main_efficiency__score_",
+                "category": "Sleep",
+                "subcategory": "Linear_Regression",
+                "theme": "Main_Efficiency"
+            },
+            {
+                "name": "sleep__main_efficiency__intercept__mean",
+                "original_base_name": "sleep__main_efficiency__intercept_",
+                "category": "Sleep",
+                "subcategory": "Linear_Regression",
+                "theme": "Main_Efficiency"
+            },
+            {
+                "name": "sleep__main_efficiency__coeff__slope",
+                "original_base_name": "sleep__main_efficiency__coeff_",
+                "category": "Sleep",
+                "subcategory": "Linear_Regression",
+                "theme": "Main_Efficiency"
+            },
+            {
+                "name": "sleep__awake__sum__score_mean",
+                "original_base_name": "sleep__awake__sum__score",
+                "category": "Sleep",
+                "subcategory": "Linear_Regression",
+                "theme": "Awake_Sum"
+            },
+            {
+                "name": "sleep__awake__sum__score_min",
+                "original_base_name": "sleep__awake__sum__score",
+                "category": "Sleep",
+                "subcategory": "Linear_Regression",
+                "theme": "Awake_Sum"
+            },
+            {
+                "name": "sleep__awake__sum__intercept_mean",
+                "original_base_name": "sleep__awake__sum__intercept",
+                "category": "Sleep",
+                "subcategory": "Linear_Regression",
+                "theme": "Awake_Sum"
+            },
+            {
+                "name": "sleep__awake__sum__score__mean",
+                "original_base_name": "sleep__awake__sum__score_",
+                "category": "Sleep",
+                "subcategory": "Linear_Regression",
+                "theme": "Awake_Sum"
+            },
+            {
+                "name": "sleep__awake__sum__score__min",
+                "original_base_name": "sleep__awake__sum__score_",
+                "category": "Sleep",
+                "subcategory": "Linear_Regression",
+                "theme": "Awake_Sum"
+            },
+            {
+                "name": "sleep__awake__sum__intercept__mean",
+                "original_base_name": "sleep__awake__sum__intercept_",
+                "category": "Sleep",
+                "subcategory": "Linear_Regression",
+                "theme": "Awake_Sum"
+            },
+            {
+                "name": "sleep__total_in_bed_minutes__score_mean",
+                "original_base_name": "sleep__total_in_bed_minutes__score",
+                "category": "Sleep",
+                "subcategory": "Linear_Regression",
+                "theme": "Total_In_Bed_Minutes"
+            },
+            {
+                "name": "sleep__total_in_bed_minutes__intercept_mean",
+                "original_base_name": "sleep__total_in_bed_minutes__intercept",
+                "category": "Sleep",
+                "subcategory": "Linear_Regression",
+                "theme": "Total_In_Bed_Minutes"
+            },
+            {
+                "name": "sleep__total_in_bed_minutes__coeff_mean",
+                "original_base_name": "sleep__total_in_bed_minutes__coeff",
+                "category": "Sleep",
+                "subcategory": "Linear_Regression",
+                "theme": "Total_In_Bed_Minutes"
+            },
+            {
+                "name": "sleep__total_in_bed_minutes__score__mean",
+                "original_base_name": "sleep__total_in_bed_minutes__score_",
+                "category": "Sleep",
+                "subcategory": "Linear_Regression",
+                "theme": "Total_In_Bed_Minutes"
+            },
+            {
+                "name": "sleep__total_in_bed_minutes__intercept__mean",
+                "original_base_name": "sleep__total_in_bed_minutes__intercept_",
+                "category": "Sleep",
+                "subcategory": "Linear_Regression",
+                "theme": "Total_In_Bed_Minutes"
+            },
+            {
+                "name": "sleep__total_in_bed_minutes__coeff__mean",
+                "original_base_name": "sleep__total_in_bed_minutes__coeff_",
+                "category": "Sleep",
+                "subcategory": "Linear_Regression",
+                "theme": "Total_In_Bed_Minutes"
+            },
+            {
+                "name": "sleep__total_in_bed_minutes__coeff__slope",
+                "original_base_name": "sleep__total_in_bed_minutes__coeff_",
+                "category": "Sleep",
+                "subcategory": "Linear_Regression",
+                "theme": "Total_In_Bed_Minutes"
+            },
+            {
+                "name": "sleep__awake_regions__countDistinct__score_mean",
+                "original_base_name": "sleep__awake_regions__countDistinct__score",
+                "category": "Sleep",
+                "subcategory": "Linear_Regression",
+                "theme": "Awake_Regions_Count"
+            },
+            {
+                "name": "sleep__awake_regions__countDistinct__score_min",
+                "original_base_name": "sleep__awake_regions__countDistinct__score",
+                "category": "Sleep",
+                "subcategory": "Linear_Regression",
+                "theme": "Awake_Regions_Count"
+            },
+            {
+                "name": "sleep__awake_regions__countDistinct__intercept_mean",
+                "original_base_name": "sleep__awake_regions__countDistinct__intercept",
+                "category": "Sleep",
+                "subcategory": "Linear_Regression",
+                "theme": "Awake_Regions_Count"
+            },
+            {
+                "name": "sleep__awake_regions__countDistinct__coeff_mean",
+                "original_base_name": "sleep__awake_regions__countDistinct__coeff",
+                "category": "Sleep",
+                "subcategory": "Linear_Regression",
+                "theme": "Awake_Regions_Count"
+            },
+            {
+                "name": "sleep__awake_regions__countDistinct__coeff_slope",
+                "original_base_name": "sleep__awake_regions__countDistinct__coeff",
+                "category": "Sleep",
+                "subcategory": "Linear_Regression",
+                "theme": "Awake_Regions_Count"
+            },
+            {
+                "name": "sleep__awake_regions__countDistinct__score__mean",
+                "original_base_name": "sleep__awake_regions__countDistinct__score_",
+                "category": "Sleep",
+                "subcategory": "Linear_Regression",
+                "theme": "Awake_Regions_Count"
+            },
+            {
+                "name": "sleep__awake_regions__countDistinct__score__min",
+                "original_base_name": "sleep__awake_regions__countDistinct__score_",
+                "category": "Sleep",
+                "subcategory": "Linear_Regression",
+                "theme": "Awake_Regions_Count"
+            },
+            {
+                "name": "sleep__awake_regions__countDistinct__intercept__mean",
+                "original_base_name": "sleep__awake_regions__countDistinct__intercept_",
+                "category": "Sleep",
+                "subcategory": "Linear_Regression",
+                "theme": "Awake_Regions_Count"
+            },
+            {
+                "name": "sleep__awake_regions__countDistinct__coeff__mean",
+                "original_base_name": "sleep__awake_regions__countDistinct__coeff_",
+                "category": "Sleep",
+                "subcategory": "Linear_Regression",
+                "theme": "Awake_Regions_Count"
+            },
+            {
+                "name": "sleep__awake_regions__countDistinct__coeff__slope",
+                "original_base_name": "sleep__awake_regions__countDistinct__coeff_",
+                "category": "Sleep",
+                "subcategory": "Linear_Regression",
+                "theme": "Awake_Regions_Count"
+            },
+            {
+                "name": "sleep_ratio_asleep_in_bed__score_min",
+                "original_base_name": "sleep_ratio_asleep_in_bed__score",
+                "category": "Sleep",
+                "subcategory": "Linear_Regression",
+                "theme": "Ratio_Asleep_In_Bed"
+            },
+            {
+                "name": "sleep_ratio_asleep_in_bed__intercept_mean",
+                "original_base_name": "sleep_ratio_asleep_in_bed__intercept",
+                "category": "Sleep",
+                "subcategory": "Linear_Regression",
+                "theme": "Ratio_Asleep_In_Bed"
+            },
+            {
+                "name": "sleep_ratio_asleep_in_bed__coeff_slope",
+                "original_base_name": "sleep_ratio_asleep_in_bed__coeff",
+                "category": "Sleep",
+                "subcategory": "Linear_Regression",
+                "theme": "Ratio_Asleep_In_Bed"
+            },
+            {
+                "name": "sleep_ratio_asleep_in_bed__score__mean",
+                "original_base_name": "sleep_ratio_asleep_in_bed__score_",
+                "category": "Sleep",
+                "subcategory": "Linear_Regression",
+                "theme": "Ratio_Asleep_In_Bed"
+            },
+            {
+                "name": "sleep_ratio_asleep_in_bed__score__min",
+                "original_base_name": "sleep_ratio_asleep_in_bed__score_",
+                "category": "Sleep",
+                "subcategory": "Linear_Regression",
+                "theme": "Ratio_Asleep_In_Bed"
+            },
+            {
+                "name": "sleep_ratio_asleep_in_bed__intercept__mean",
+                "original_base_name": "sleep_ratio_asleep_in_bed__intercept_",
+                "category": "Sleep",
+                "subcategory": "Linear_Regression",
+                "theme": "Ratio_Asleep_In_Bed"
+            },
+            {
+                "name": "sleep_ratio_asleep_in_bed__coeff__slope",
+                "original_base_name": "sleep_ratio_asleep_in_bed__coeff_",
+                "category": "Sleep",
+                "subcategory": "Linear_Regression",
+                "theme": "Ratio_Asleep_In_Bed"
+            },
+            {
+                "name": "steps_awake_mean_std",
+                "original_base_name": "steps_awake_mean",
+                "category": "Steps",
+                "subcategory": "Statistics",
+                "theme": "Capacity_Intensity"
+            },
+            {
+                "name": "steps_lpa_iqr_mean",
+                "original_base_name": "steps_lpa_iqr",
+                "category": "Steps",
+                "subcategory": "Statistics",
+                "theme": "Stability_Routine"
+            },
+            {
+                "name": "steps_rolling_6_median_recent_std",
+                "original_base_name": "steps_rolling_6_median_recent",
+                "category": "Steps",
+                "subcategory": "Statistics",
+                "theme": "Persistence_Alerts"
+            },
+            {
+                "name": "steps_rolling_6_median_recent_slope",
+                "original_base_name": "steps_rolling_6_median_recent",
+                "category": "Steps",
+                "subcategory": "Statistics",
+                "theme": "Persistence_Alerts"
+            },
+            {
+                "name": "steps_rolling_6_max_recent_mean",
+                "original_base_name": "steps_rolling_6_max_recent",
+                "category": "Steps",
+                "subcategory": "Statistics",
+                "theme": "Persistence_Alerts"
+            },
+            {
+                "name": "steps_rolling_6_max_recent_std",
+                "original_base_name": "steps_rolling_6_max_recent",
+                "category": "Steps",
+                "subcategory": "Statistics",
+                "theme": "Persistence_Alerts"
+            },
+            {
+                "name": "steps__sedentary_day_count__sum",
+                "original_base_name": "steps__sedentary_day_count_",
+                "category": "Steps",
+                "subcategory": "Statistics",
+                "theme": "Persistence_Alerts"
+            },
+            {
+                "name": "steps__awake__sum__score_mean",
+                "original_base_name": "steps__awake__sum__score",
+                "category": "Steps",
+                "subcategory": "Linear_Regression",
+                "theme": "Awake_Sum"
+            },
+            {
+                "name": "steps__awake__sum__coeff_mean",
+                "original_base_name": "steps__awake__sum__coeff",
+                "category": "Steps",
+                "subcategory": "Linear_Regression",
+                "theme": "Awake_Sum"
+            },
+            {
+                "name": "steps__awake__sum__coeff_slope",
+                "original_base_name": "steps__awake__sum__coeff",
+                "category": "Steps",
+                "subcategory": "Linear_Regression",
+                "theme": "Awake_Sum"
+            },
+            {
+                "name": "steps__awake__sum__score__mean",
+                "original_base_name": "steps__awake__sum__score_",
+                "category": "Steps",
+                "subcategory": "Linear_Regression",
+                "theme": "Awake_Sum"
+            },
+            {
+                "name": "steps__awake__sum__score__min",
+                "original_base_name": "steps__awake__sum__score_",
+                "category": "Steps",
+                "subcategory": "Linear_Regression",
+                "theme": "Awake_Sum"
+            },
+            {
+                "name": "steps__awake__sum__intercept__mean",
+                "original_base_name": "steps__awake__sum__intercept_",
+                "category": "Steps",
+                "subcategory": "Linear_Regression",
+                "theme": "Awake_Sum"
+            },
+            {
+                "name": "steps__awake__sum__coeff__slope",
+                "original_base_name": "steps__awake__sum__coeff_",
+                "category": "Steps",
+                "subcategory": "Linear_Regression",
+                "theme": "Awake_Sum"
+            },
+            {
+                "name": "steps__rolling_6_sum__max__score_mean",
+                "original_base_name": "steps__rolling_6_sum__max__score",
+                "category": "Steps",
+                "subcategory": "Linear_Regression",
+                "theme": "Rolling_Max"
+            },
+            {
+                "name": "steps__rolling_6_sum__max__score_min",
+                "original_base_name": "steps__rolling_6_sum__max__score",
+                "category": "Steps",
+                "subcategory": "Linear_Regression",
+                "theme": "Rolling_Max"
+            },
+            {
+                "name": "steps__rolling_6_sum__max__coeff_mean",
+                "original_base_name": "steps__rolling_6_sum__max__coeff",
+                "category": "Steps",
+                "subcategory": "Linear_Regression",
+                "theme": "Rolling_Max"
+            },
+            {
+                "name": "steps__rolling_6_sum__max__coeff_slope",
+                "original_base_name": "steps__rolling_6_sum__max__coeff",
+                "category": "Steps",
+                "subcategory": "Linear_Regression",
+                "theme": "Rolling_Max"
+            },
+            {
+                "name": "steps__rolling_6_sum__max__score__mean",
+                "original_base_name": "steps__rolling_6_sum__max__score_",
+                "category": "Steps",
+                "subcategory": "Linear_Regression",
+                "theme": "Rolling_Max"
+            },
+            {
+                "name": "steps__rolling_6_sum__max__score__min",
+                "original_base_name": "steps__rolling_6_sum__max__score_",
+                "category": "Steps",
+                "subcategory": "Linear_Regression",
+                "theme": "Rolling_Max"
+            },
+            {
+                "name": "steps__rolling_6_sum__max__intercept__mean",
+                "original_base_name": "steps__rolling_6_sum__max__intercept_",
+                "category": "Steps",
+                "subcategory": "Linear_Regression",
+                "theme": "Rolling_Max"
+            },
+            {
+                "name": "steps__rolling_6_sum__max__coeff__mean",
+                "original_base_name": "steps__rolling_6_sum__max__coeff_",
+                "category": "Steps",
+                "subcategory": "Linear_Regression",
+                "theme": "Rolling_Max"
+            },
+            {
+                "name": "steps__rolling_6_sum__max__coeff__slope",
+                "original_base_name": "steps__rolling_6_sum__max__coeff_",
+                "category": "Steps",
+                "subcategory": "Linear_Regression",
+                "theme": "Rolling_Max"
+            },
+            {
+                "name": "steps__mvpa__sum__score_mean",
+                "original_base_name": "steps__mvpa__sum__score",
+                "category": "Steps",
+                "subcategory": "Linear_Regression",
+                "theme": "MVPA_Sum"
+            },
+            {
+                "name": "steps__mvpa__sum__intercept_mean",
+                "original_base_name": "steps__mvpa__sum__intercept",
+                "category": "Steps",
+                "subcategory": "Linear_Regression",
+                "theme": "MVPA_Sum"
+            },
+            {
+                "name": "steps__mvpa__sum__coeff_mean",
+                "original_base_name": "steps__mvpa__sum__coeff",
+                "category": "Steps",
+                "subcategory": "Linear_Regression",
+                "theme": "MVPA_Sum"
+            },
+            {
+                "name": "steps__mvpa__sum__coeff_slope",
+                "original_base_name": "steps__mvpa__sum__coeff",
+                "category": "Steps",
+                "subcategory": "Linear_Regression",
+                "theme": "MVPA_Sum"
+            },
+            {
+                "name": "steps__mvpa__sum__score__mean",
+                "original_base_name": "steps__mvpa__sum__score_",
+                "category": "Steps",
+                "subcategory": "Linear_Regression",
+                "theme": "MVPA_Sum"
+            },
+            {
+                "name": "steps__mvpa__sum__intercept__mean",
+                "original_base_name": "steps__mvpa__sum__intercept_",
+                "category": "Steps",
+                "subcategory": "Linear_Regression",
+                "theme": "MVPA_Sum"
+            },
+            {
+                "name": "steps__mvpa__sum__coeff__slope",
+                "original_base_name": "steps__mvpa__sum__coeff_",
+                "category": "Steps",
+                "subcategory": "Linear_Regression",
+                "theme": "MVPA_Sum"
+            },
+            {
+                "name": "steps__light_activity__sum__score_mean",
+                "original_base_name": "steps__light_activity__sum__score",
+                "category": "Steps",
+                "subcategory": "Linear_Regression",
+                "theme": "Light_Activity_Sum"
+            },
+            {
+                "name": "steps__light_activity__sum__score__mean",
+                "original_base_name": "steps__light_activity__sum__score_",
+                "category": "Steps",
+                "subcategory": "Linear_Regression",
+                "theme": "Light_Activity_Sum"
+            },
+            {
+                "name": "steps__light_activity__sum__score__min",
+                "original_base_name": "steps__light_activity__sum__score_",
+                "category": "Steps",
+                "subcategory": "Linear_Regression",
+                "theme": "Light_Activity_Sum"
+            },
+            {
+                "name": "steps__light_activity__sum__intercept__mean",
+                "original_base_name": "steps__light_activity__sum__intercept_",
+                "category": "Steps",
+                "subcategory": "Linear_Regression",
+                "theme": "Light_Activity_Sum"
+            },
+            {
+                "name": "steps__not_moving__sum__score_mean",
+                "original_base_name": "steps__not_moving__sum__score",
+                "category": "Steps",
+                "subcategory": "Linear_Regression",
+                "theme": "Not_Moving_Sum"
+            },
+            {
+                "name": "steps__not_moving__sum__intercept_mean",
+                "original_base_name": "steps__not_moving__sum__intercept",
+                "category": "Steps",
+                "subcategory": "Linear_Regression",
+                "theme": "Not_Moving_Sum"
+            },
+            {
+                "name": "steps__not_moving__sum__coeff_mean",
+                "original_base_name": "steps__not_moving__sum__coeff",
+                "category": "Steps",
+                "subcategory": "Linear_Regression",
+                "theme": "Not_Moving_Sum"
+            },
+            {
+                "name": "steps__not_moving__sum__coeff_slope",
+                "original_base_name": "steps__not_moving__sum__coeff",
+                "category": "Steps",
+                "subcategory": "Linear_Regression",
+                "theme": "Not_Moving_Sum"
+            },
+            {
+                "name": "steps__not_moving__sum__score__mean",
+                "original_base_name": "steps__not_moving__sum__score_",
+                "category": "Steps",
+                "subcategory": "Linear_Regression",
+                "theme": "Not_Moving_Sum"
+            },
+            {
+                "name": "steps__not_moving__sum__score__min",
+                "original_base_name": "steps__not_moving__sum__score_",
+                "category": "Steps",
+                "subcategory": "Linear_Regression",
+                "theme": "Not_Moving_Sum"
+            },
+            {
+                "name": "steps__not_moving__sum__coeff__mean",
+                "original_base_name": "steps__not_moving__sum__coeff_",
+                "category": "Steps",
+                "subcategory": "Linear_Regression",
+                "theme": "Not_Moving_Sum"
+            },
+            {
+                "name": "steps__streaks__countDistinct__score_mean",
+                "original_base_name": "steps__streaks__countDistinct__score",
+                "category": "Steps",
+                "subcategory": "Linear_Regression",
+                "theme": "Streaks_Count"
+            },
+            {
+                "name": "steps__streaks__countDistinct__score_min",
+                "original_base_name": "steps__streaks__countDistinct__score",
+                "category": "Steps",
+                "subcategory": "Linear_Regression",
+                "theme": "Streaks_Count"
+            },
+            {
+                "name": "steps__streaks__countDistinct__coeff_mean",
+                "original_base_name": "steps__streaks__countDistinct__coeff",
+                "category": "Steps",
+                "subcategory": "Linear_Regression",
+                "theme": "Streaks_Count"
+            },
+            {
+                "name": "steps__streaks__countDistinct__score__mean",
+                "original_base_name": "steps__streaks__countDistinct__score_",
+                "category": "Steps",
+                "subcategory": "Linear_Regression",
+                "theme": "Streaks_Count"
+            },
+            {
+                "name": "steps__streaks__countDistinct__score__min",
+                "original_base_name": "steps__streaks__countDistinct__score_",
+                "category": "Steps",
+                "subcategory": "Linear_Regression",
+                "theme": "Streaks_Count"
+            },
+            {
+                "name": "steps__streaks__countDistinct__intercept__mean",
+                "original_base_name": "steps__streaks__countDistinct__intercept_",
+                "category": "Steps",
+                "subcategory": "Linear_Regression",
+                "theme": "Streaks_Count"
+            },
+            {
+                "name": "steps__streaks__countDistinct__coeff__mean",
+                "original_base_name": "steps__streaks__countDistinct__coeff_",
+                "category": "Steps",
+                "subcategory": "Linear_Regression",
+                "theme": "Streaks_Count"
+            },
+            {
+                "name": "steps__streaks__countDistinct__coeff__slope",
+                "original_base_name": "steps__streaks__countDistinct__coeff_",
+                "category": "Steps",
+                "subcategory": "Linear_Regression",
+                "theme": "Streaks_Count"
+            },
+            {
+                "name": "phq9_cat_start",
+                "original_base_name": "phq9_cat_start",
+                "category": "PHQ-9",
+                "subcategory": "Category",
+                "theme": "Severity_Category"
+            }
+        ]
+    }
+}

@@ -1,0 +1,28 @@
+2026-01-20 19:56:18 [INFO] Logging inicializado: features/exp_slow_ultra_exigente2/logs/pipeline_20260120_195618.log
+2026-01-20 19:56:18 [INFO] Experimento: exp_slow_ultra_exigente2
+2026-01-20 19:56:18 [INFO] Iniciando preparación para target: 'target_binary_risk'
+2026-01-20 19:56:18 [WARNING] 21710 valores NaN encontrados. Eliminando filas...
+2026-01-20 19:56:18 [INFO] Después de eliminar NaN: 9632 muestras restantes
+2026-01-20 19:56:18 [INFO] Distribución de clases: {0: 7653, 1: 1979}
+2026-01-20 19:56:18 [INFO] Número de grupos únicos: 3368
+2026-01-20 19:56:18 [INFO] Datos SIN escalar (cada selector manejará su escalado). Train shape: (7679, 256), Test shape: (1953, 256)
+2026-01-20 19:56:18 [DEBUG] Grupos en train: 2694, Test: 674
+2026-01-20 19:56:18 [INFO] Selectores a ejecutar: ['RFECV (Random Forest)', 'SFS (Forward)', 'Boruta', 'Genetic']
+2026-01-20 19:56:18 [INFO] Iniciando evaluación de 4 métodos (n_jobs=-1)...
+2026-01-20 19:56:18 [INFO] Modo paralelo: ejecutando selectores en todos los cores
+2026-01-20 19:56:18 [WARNING] En modo paralelo, los logs pueden aparecer desordenados
+2026-01-20 20:04:10 [INFO] [RFECV (Random Forest)] Completado exitosamente
+2026-01-20 20:04:10 [INFO] [SFS (Forward)] Completado exitosamente
+2026-01-20 20:04:10 [INFO] [Boruta] Completado exitosamente
+2026-01-20 20:04:10 [INFO] [Genetic] Completado exitosamente
+2026-01-20 20:04:10 [INFO] Resultados detallados (con metadatos recuperados) guardados en: features/exp_slow_ultra_exigente2/results_selectors_target_binary_risk_exp_slow_ultra_exigente2_20260120_200410.json
+2026-01-20 20:04:10 [INFO] Generando matriz de selección CSV...
+2026-01-20 20:04:10 [INFO] Matriz de selección guardada: features/exp_slow_ultra_exigente2/features_summary_target_binary_risk_exp_slow_ultra_exigente2_20260120_200410.csv
+2026-01-20 20:04:10 [DEBUG] 131 features únicas, 4 métodos
+2026-01-20 20:04:10 [INFO] Generando CSVs individuales por método...
+2026-01-20 20:04:10 [DEBUG] RFECV (Random Forest): 10 features → features/exp_slow_ultra_exigente2/features_RFECV_Random_Forest_target_binary_risk_exp_slow_ultra_exigente2_20260120_200410.csv
+2026-01-20 20:04:10 [DEBUG] SFS (Forward): 2 features → features/exp_slow_ultra_exigente2/features_SFS_Forward_target_binary_risk_exp_slow_ultra_exigente2_20260120_200410.csv
+2026-01-20 20:04:10 [DEBUG] Boruta: 8 features → features/exp_slow_ultra_exigente2/features_Boruta_target_binary_risk_exp_slow_ultra_exigente2_20260120_200410.csv
+2026-01-20 20:04:10 [DEBUG] Genetic: 125 features → features/exp_slow_ultra_exigente2/features_Genetic_target_binary_risk_exp_slow_ultra_exigente2_20260120_200410.csv
+2026-01-20 20:04:10 [INFO] Exportación CSV completada: 5 archivos generados
+2026-01-20 20:04:10 [INFO] Archivos guardados en: features/exp_slow_ultra_exigente2/

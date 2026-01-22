@@ -1,0 +1,81 @@
+{
+    "Boruta": {
+        "metrics": {
+            "n_features": 8,
+            "linear_acc": 0.5611879160266257,
+            "linear_bal_acc": 0.5731393353097207,
+            "linear_mcc": 0.11883606720413936,
+            "linear_log_loss": 0.6731382919912169,
+            "linear_aic": 2647.2781685176933,
+            "linear_f1": 0.35997012696041825,
+            "linear_auprc": 0.31118598646116524,
+            "linear_roc_auc": 0.6121334475434737,
+            "rf_acc": 0.6323604710701485,
+            "rf_bal_acc": 0.6144317143302944,
+            "rf_mcc": 0.18938163974009392,
+            "rf_log_loss": 0.6481267323154118,
+            "rf_f1": 0.3976510067114094,
+            "rf_auprc": 0.3161564673924596,
+            "rf_roc_auc": 0.6493690314322016
+        },
+        "feature_count": 8,
+        "selected_features_details": [
+            {
+                "name": "med_nonmed_dnu_mean",
+                "original_base_name": "med_nonmed_dnu",
+                "category": "Demographic",
+                "subcategory": "Dynamic",
+                "theme": "Therapy"
+            },
+            {
+                "name": "sleep_in_bed_weekend_mean_std",
+                "original_base_name": "sleep_in_bed_weekend_mean",
+                "category": "Sleep",
+                "subcategory": "Statistics",
+                "theme": "Basic_Habits"
+            },
+            {
+                "name": "sleep__nap_count__intercept_mean",
+                "original_base_name": "sleep__nap_count__intercept",
+                "category": "Sleep",
+                "subcategory": "Linear_Regression",
+                "theme": "Nap_Count"
+            },
+            {
+                "name": "steps_lpa_sum_recent_mean",
+                "original_base_name": "steps_lpa_sum_recent",
+                "category": "Steps",
+                "subcategory": "Statistics",
+                "theme": "Capacity_Intensity"
+            },
+            {
+                "name": "steps_rolling_6_median_recent_mean",
+                "original_base_name": "steps_rolling_6_median_recent",
+                "category": "Steps",
+                "subcategory": "Statistics",
+                "theme": "Persistence_Alerts"
+            },
+            {
+                "name": "steps__rolling_6_sum__max__intercept_mean",
+                "original_base_name": "steps__rolling_6_sum__max__intercept",
+                "category": "Steps",
+                "subcategory": "Linear_Regression",
+                "theme": "Rolling_Max"
+            },
+            {
+                "name": "steps__light_activity__sum__intercept_mean",
+                "original_base_name": "steps__light_activity__sum__intercept",
+                "category": "Steps",
+                "subcategory": "Linear_Regression",
+                "theme": "Light_Activity_Sum"
+            },
+            {
+                "name": "phq9_cat_start",
+                "original_base_name": "phq9_cat_start",
+                "category": "PHQ-9",
+                "subcategory": "Category",
+                "theme": "Severity_Category"
+            }
+        ]
+    }
+}
